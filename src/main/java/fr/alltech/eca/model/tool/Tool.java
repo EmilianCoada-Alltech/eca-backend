@@ -1,42 +1,32 @@
-
 package fr.alltech.eca.model.tool;
 
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Représente un outil mis à disposition des collaborateurs dans l'application ECA,
- * associé à une catégorie et disposant d'un statut d'activité.
- */
 @Document(collection = "tools")
 public class Tool {
 
     @Id
+    @NotBlank
     private String id;
 
+    @NotBlank
     private String name;
+
     private String description;
+
+    @NotBlank
     private String url;
-    private String categoryId;
-    private boolean active;
 
     public Tool() {
     }
 
-    public Tool(
-            String id,
-            String name,
-            String description,
-            String url,
-            String categoryId,
-            boolean active
-    ) {
+    public Tool(String id, String name, String description, String url) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.url = url;
-        this.categoryId = categoryId;
-        this.active = active;
     }
 
     public String getId() {
@@ -69,21 +59,5 @@ public class Tool {
 
     public void setUrl(String url) {
         this.url = url;
-    }
-
-    public String getCategoryId() {
-        return categoryId;
-    }
-
-    public void setCategoryId(String categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
     }
 }
