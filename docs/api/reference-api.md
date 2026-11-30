@@ -1,6 +1,6 @@
 # Référence API — ECA Backend
 
-**Version :** 0.3  
+**Version :** 0.4  
 **Date :** 30/11/2026  
 **Statut :** En cours de développement
 
@@ -332,41 +332,234 @@ Les tests sont répartis sur les couches suivantes :
 
 L'API Agencies est implémentée et ses tests automatisés sont validés.
 
-La suite complète de tests du projet a été exécutée avec succès : **97 tests passés**.
+La suite complète de tests du projet a été exécutée avec succès : **108 tests passés**.
 
 ---
 
 ## 4. Tools
 
-Cette API permettra de consulter le catalogue officiel des outils mis à disposition des collaborateurs.
+Cette API permet de consulter le catalogue officiel des outils mis à disposition des collaborateurs.
 
 Les outils sont enregistrés dans la collection MongoDB `tools`.
 
-Les endpoints et les DTO de cette API restent à définir et à implémenter.
+Chaque outil possède un identifiant métier, un nom, une description facultative et une URL permettant d'accéder à
+l'outil.
 
-## 5. Collaborators
+**Périmètre actuel**
 
-Cette API permettra de consulter et de gérer les profils des collaborateurs.
+L'API propose actuellement deux opérations de consultation :
 
-Les collaborateurs sont enregistrés dans la collection MongoDB `collaborators`. Leur document contient notamment les
-informations de profil, les tags, les préférences d'outils et les outils personnels.
+- Récupérer la liste des outils.
+- Récupérer un outil à partir de son identifiant.
 
-Les endpoints et les DTO de cette API restent à définir et à implémenter.
+Les opérations de création, de modification et de suppression ne sont pas incluses dans le périmètre actuel. Les
+modalités de gestion du catalogue restent à confirmer.
 
-## 6. Notifications
+### 4.1 Récupérer tous les outils
 
-Cette API permettra de consulter et de gérer les notifications destinées aux collaborateurs.
+| Propriété             | Valeur                        |
+|-----------------------|-------------------------------|
+| Méthode HTTP          | `GET`                         |
+| Endpoint              | `/api/tools`                  |
+| Description           | Récupérer la liste des outils |
+| Paramètres de chemin  | Aucun                         |
+| Paramètres de requête | Aucun                         |
+| Corps de la requête   | Aucun                         |
+| Réponse nominale      | `200 OK`                      |
 
-Les notifications sont enregistrées dans la collection MongoDB `notifications`.
+**Exemple de requête**
 
-Les endpoints et les DTO de cette API restent à définir et à implémenter.
+```http
+GET /api/tools
+```
 
-## 7. Audit Logs
+**Fonctionnement**
 
-La collection MongoDB `audit_logs` est prévue pour conserver l'historique des opérations et des modifications effectuées
-sur les données de l'application.
+L'endpoint retourne l'ensemble des outils enregistrés dans la collection MongoDB `tools`.
 
-Les règles fonctionnelles de journalisation, les événements concernés et les modalités d'exposition éventuelle de cette
-information par l'API restent à confirmer.
+Aucun filtrage n'est appliqué.
 
-Aucun endpoint d'audit n'est défini à ce stade.
+Si aucun outil n'est enregistré, l'API retourne une liste vide.
+
+**Exemple de réponse**
+
+```json
+[
+  {
+    "id": "MOOCIT",
+    "name": "MOOCit",
+    "description": "Online learning platform",
+    "url": "https://moocit.example.com"
+  },
+  {
+    "id": "TEAMS",
+    "name": "Microsoft Teams",
+    "description": "Collaboration platform",
+    "url": "https://teams.microsoft.com"
+  }
+]
+```
+
+*Les données ci-dessus sont illustratives. La réponse réelle dépend des outils enregistrés en base.*
+
+**Implémentation technique**
+
+La récupération utilise les composants suivants :
+
+- `ToolRepository` pour accéder aux documents MongoDB.
+- `ToolService` pour gérer la récupération des outils.
+- `ToolController` pour exposer l'endpoint HTTP.
+- `ToolMapper` pour convertir les modèles en DTO.
+- `ToolResponse` pour définir la structure de réponse.
+
+Le service utilise la méthode `findAll()` du `ToolRepository`.
+
+**Tests automatisés**
+
+Le comportement est couvert par :
+
+- `ToolServiceTest`
+- `ToolMapperTest`
+- `ToolControllerTest`
+
+Les tests vérifient notamment la récupération des outils, le retour d'une liste vide et la conversion des modèles en
+DTO.
+
+### 4.2 Récupérer un outil par son identifiant
+
+| Propriété             | Valeur                                         |
+|-----------------------|------------------------------------------------|
+| Méthode HTTP          | `GET`                                          |
+| Endpoint              | `/api/tools/{id}`                              |
+| Description           | Récupérer un outil à partir de son identifiant |
+| Paramètre de chemin   | `id` : identifiant de l'outil                  |
+| Paramètres de requête | Aucun                                          |
+| Corps de la requête   | Aucun                                          |
+| Réponse nominale      | `200 OK`                                       |
+
+**Exemple de requête**
+
+```http
+GET /api/tools/MOOCIT
+```
+
+**Fonctionnement**
+
+L'endpoint recherche un outil dans la collection MongoDB `tools` à partir de son identifiant.
+
+L'identifiant correspond à la valeur du champ `_id` du document MongoDB. Il s'agit d'un identifiant métier, par exemple
+`MOOCIT`, `ELEVO` ou `TEAMS`.
+
+Si un outil correspond à l'identifiant fourni, il est retourné sous la forme d'un DTO `ToolResponse`.
+
+Si aucun outil ne correspond à l'identifiant fourni, l'API retourne une réponse `404 Not Found`.
+
+**Exemple de réponse**
+
+```json
+{
+  "id": "MOOCIT",
+  "name": "MOOCit",
+  "description": "Online learning platform",
+  "url": "https://moocit.example.com"
+}
+```
+
+*Les données ci-dessus sont illustratives.*
+
+**Codes de réponse**
+
+| Code HTTP       | Signification                                     |
+|-----------------|---------------------------------------------------|
+| `200 OK`        | Outil récupéré avec succès.                       |
+| `404 Not Found` | Aucun outil ne correspond à l'identifiant fourni. |
+
+**Implémentation technique**
+
+La recherche utilise la méthode `findById()` du `ToolRepository`.
+
+Le `ToolService` retourne un `Optional<Tool>` afin de représenter la présence ou l'absence de l'outil recherché.
+
+Le `ToolController` convertit ce résultat en réponse HTTP :
+
+- `200 OK` si l'outil existe.
+- `404 Not Found` si aucun outil ne correspond à l'identifiant fourni.
+
+Le `ToolMapper` convertit le modèle en DTO de réponse.
+
+**Tests automatisés**
+
+Le comportement est couvert par :
+
+- `ToolServiceTest`
+- `ToolMapperTest`
+- `ToolControllerTest`
+
+Les tests vérifient notamment la récupération d'un outil existant et le retour d'une erreur `404 Not Found` lorsqu'il
+est introuvable.
+
+### 4.3 DTO de réponse
+
+L'API utilise un DTO afin de contrôler les données exposées aux applications clientes indépendamment de la structure
+interne de persistance.
+
+Aucun DTO de requête n'est nécessaire pour le périmètre actuel, puisque les endpoints sont uniquement des opérations de
+consultation.
+
+**DTO de réponse : `ToolResponse`**
+
+```java
+public record ToolResponse(
+        String id,
+        String name,
+        String description,
+        String url
+) {
+}
+```
+
+| Champ         | Type   | Description                         |
+|---------------|--------|-------------------------------------|
+| `id`          | String | Identifiant métier de l'outil.      |
+| `name`        | String | Nom de l'outil.                     |
+| `description` | String | Description facultative de l'outil. |
+| `url`         | String | URL permettant d'accéder à l'outil. |
+
+La propriété `description` peut être nulle lorsqu'aucune description n'est renseignée.
+
+### 4.4 Implémentation technique et tests automatisés
+
+**Architecture technique**
+
+L'API Tools suit une architecture en couches afin de séparer les responsabilités :
+
+| Couche     | Classe           | Responsabilité                                  |
+|------------|------------------|-------------------------------------------------|
+| Controller | `ToolController` | Expose les endpoints HTTP et gère les réponses. |
+| Service    | `ToolService`    | Contient la logique de consultation des outils. |
+| Repository | `ToolRepository` | Assure l'accès aux données MongoDB.             |
+| Mapper     | `ToolMapper`     | Convertit les modèles en DTO de réponse.        |
+| DTO        | `ToolResponse`   | Définit la structure de réponse d'un outil.     |
+| Modèle     | `Tool`           | Représente un outil dans MongoDB.               |
+
+**Collection MongoDB utilisée**
+
+| Collection | Utilisation                                |
+|------------|--------------------------------------------|
+| `tools`    | Stockage du catalogue officiel des outils. |
+
+**Tests automatisés**
+
+Les tests sont répartis sur les couches suivantes :
+
+| Couche     | Classe de test       | Vérifications                                                                      |
+|------------|----------------------|------------------------------------------------------------------------------------|
+| Service    | `ToolServiceTest`    | Consultation, récupération par identifiant et gestion des ressources introuvables. |
+| Mapper     | `ToolMapperTest`     | Conversion des modèles Tool en DTO, y compris avec une description nulle.          |
+| Controller | `ToolControllerTest` | Endpoints HTTP, structures JSON, codes de réponse et gestion des erreurs.          |
+
+**État actuel**
+
+L'API Tools est implémentée et ses tests automatisés sont validés.
+
+La suite complète de tests du projet a été exécutée avec succès : **108 tests passés**.
