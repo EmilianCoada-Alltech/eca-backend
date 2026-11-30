@@ -4,7 +4,6 @@ package fr.alltech.eca.repository.agency;
 import fr.alltech.eca.model.agency.Agency;
 import fr.alltech.eca.model.agency.AgencyAddress;
 import fr.alltech.eca.model.agency.GeoLocation;
-import fr.alltech.eca.repository.AgencyRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

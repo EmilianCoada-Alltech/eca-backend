@@ -2,7 +2,6 @@
 package fr.alltech.eca.repository.tool;
 
 import fr.alltech.eca.model.tool.Tool;
-import fr.alltech.eca.repository.ToolRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
