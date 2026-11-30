@@ -22,8 +22,8 @@ public class LiquibaseConfiguration {
     /**
      * Chemin vers le changelog principal contenant les scripts d'initialisation.
      */
-    private static final String CHANGELOG =
-            "db/changelog/db.changelog-master.xml";
+    @Value("${eca.liquibase.changelog:db/changelog/db.changelog-master.xml}")
+    private String changelog;
 
     private static final Logger log =
             LoggerFactory.getLogger(LiquibaseConfiguration.class);
@@ -58,7 +58,7 @@ public class LiquibaseConfiguration {
                     )) {
 
                 try (Liquibase liquibase = new Liquibase(
-                        CHANGELOG,
+                        changelog,
                         new ClassLoaderResourceAccessor(),
                         database
                 )) {
