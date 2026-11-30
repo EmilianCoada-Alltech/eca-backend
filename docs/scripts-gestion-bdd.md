@@ -1,36 +1,37 @@
 ## 1. Objectif et périmètre
 
-Ce document décrit les scripts PowerShell mis à disposition pour faciliter la gestion de la base de données MongoDB du
+Ce document présente les scripts PowerShell mis à disposition pour faciliter la gestion de la base de données MongoDB du
 projet ECA Backend.
 
-Ces scripts permettent d'effectuer les opérations courantes suivantes :
+Ces scripts automatisent les principales opérations de gestion de la base de développement :
 
-- **Initialisation (`db-init`)** : création de la structure de la base de données, notamment les collections et les
-  index définis dans les changelogs Liquibase.
-- **Insertion des données de référence (`db-seed`)** : insertion des données initiales nécessaires au fonctionnement de
-  l'application.
-- **Réinitialisation (`db-reset`)** : suppression et recréation de la base de développement `eca_test`, suivies de son
-  initialisation et de l'insertion des données de référence.
-- **Vérification de l'état (`db-status`)** : contrôle de la connexion à MongoDB et de l'état d'initialisation de la base
-  de données.
+- **Initialisation (`db-init`)** : création de la structure de la base de données à partir des changelogs Liquibase,
+  notamment les collections et les index.
+- **Insertion des données initiales (`db-seed`)** : exécution des changelogs Liquibase contenant les données de
+  référence et les données initiales du projet.
+- **Réinitialisation (`db-reset`)** : suppression complète de la base de développement `eca_test`, suivie de la
+  recréation de sa structure et de l'insertion des données initiales.
+- **Vérification de l'état (`db-status`)** : contrôle de la connexion à MongoDB et affichage d'informations sur la base
+  `eca_test`, notamment ses collections et le nombre de changesets Liquibase enregistrés.
 
-L'objectif est de simplifier les opérations de maintenance et de développement, tout en limitant les manipulations
-manuelles et les risques d'intervention sur une mauvaise base de données.
+L'objectif est de simplifier les opérations courantes de développement, de limiter les manipulations manuelles et de
+réduire les risques d'intervention sur une mauvaise base de données.
 
 ### Bases de données concernées
 
-Les scripts distinguent les bases de données suivantes :
+Le projet distingue trois bases de données :
 
-| Base de données      | Utilisation                                                         |
-|----------------------|---------------------------------------------------------------------|
-| `eca`                | Base de données principale de l'application                         |
-| `eca_test`           | Base de données utilisée pour le développement et les tests manuels |
-| `eca_automated_test` | Base de données réservée aux tests automatisés                      |
+| Base de données      | Utilisation                                                                                                                                 |
+|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `eca`                | Base principale de l'application. Elle doit être préservée.                                                                                 |
+| `eca_test`           | Base utilisée pour le développement et les tests manuels. C'est la seule base ciblée par les scripts de gestion présentés dans ce document. |
+| `eca_automated_test` | Base isolée, réservée à l'exécution des tests automatisés.                                                                                  |
 
-La base `eca_test` est la cible par défaut des opérations de développement. La base `eca_automated_test` est isolée afin
-que les tests automatisés ne modifient pas les données utilisées pendant le développement.
+Les scripts de gestion sont volontairement limités à `eca_test`. Cette restriction est appliquée directement dans les
+scripts PowerShell et dans leur mécanisme commun d'exécution Liquibase.
 
-La base principale `eca` doit être protégée contre toute opération destructive.
+La base `eca` ne doit pas être ciblée par ces scripts. De même, les opérations manuelles de développement ne doivent pas
+être effectuées sur `eca_automated_test`, afin de préserver l'isolation des tests automatisés.
 
 ## 2. Prérequis
 
@@ -39,12 +40,14 @@ configurés sur le poste de développement.
 
 ### Environnement logiciel
 
-- **Java 21** : version du JDK nécessaire à l'exécution de l'application Spring Boot.
+- **Java 21 (JDK)** : nécessaire à l'exécution de l'application Spring Boot.
 - **MongoDB Community Server** : serveur de base de données MongoDB installé et démarré localement.
-- **MongoDB Compass** : outil graphique permettant de consulter et de vérifier le contenu des bases de données.
+- **mongosh** : shell MongoDB requis par les scripts `db-reset.ps1` et `db-status.ps1`.
 - **PowerShell** : environnement utilisé pour exécuter les scripts de gestion.
 - **Maven Wrapper** : fichiers `mvnw` et `mvnw.cmd` présents à la racine du projet. Ils permettent d'exécuter les
   commandes Maven sans nécessiter une installation globale de Maven.
+- **MongoDB Compass (facultatif)** : outil graphique permettant de consulter et de vérifier le contenu des bases de
+  données.
 
 ### Vérifications préalables
 
@@ -60,36 +63,46 @@ Les scripts s'appuient sur le Maven Wrapper pour lancer l'application Spring Boo
 
 ## 3. Configuration et base de données cible
 
-Les scripts utilisent la configuration MongoDB du projet pour déterminer la base de données sur laquelle les opérations
-doivent être exécutées.
+Les scripts de gestion définissent explicitement la base de données cible afin de garantir que les opérations sont
+exécutées sur l'environnement de développement `eca_test`.
 
 ### Configuration de connexion
 
-La connexion au serveur MongoDB est définie à l'aide de la propriété :
+La connexion au serveur MongoDB est transmise à l'application Spring Boot à l'aide de la propriété :
 
 `spring.mongodb.uri`
 
-Pour l'environnement de développement, la configuration habituelle est :
+Les scripts de gestion utilisent explicitement l'URI suivante :
 
 `mongodb://localhost:27017/eca_test`
 
-Le nom de la base de données est indiqué directement dans l'URI. Il détermine la cible de l'opération Liquibase.
+Le nom de la base de données est donc défini directement par le script d'exécution commun `Invoke-EcaLiquibase.ps1`.
+
+Les opérations Liquibase exécutées par ces scripts ciblent ainsi exclusivement la base `eca_test`, indépendamment de la
+configuration MongoDB habituelle de l'application.
 
 ### Configuration de Liquibase
 
-L'initialisation de la base de données repose sur Liquibase, activé à l'aide de la propriété :
+L'exécution de Liquibase est contrôlée par la propriété :
 
 `eca.liquibase.enabled`
 
-Lorsque cette propriété vaut `true`, le composant `LiquibaseConfiguration` exécute le changelog indiqué dans la
-configuration.
+Les scripts activent explicitement cette propriété avec la valeur `true` lors du lancement de l'application Spring Boot.
 
-Les scripts peuvent sélectionner un changelog spécifique selon l'opération :
+Le composant `LiquibaseConfiguration` utilise également la propriété :
 
-- `db.changelog-structure.xml` pour la création des collections et des index.
-- `db.changelog-seed.xml` pour l'insertion des données initiales.
-- `db.changelog-master.xml` pour l'exécution de l'ensemble des opérations, dans l'ordre défini par le changelog
-  principal.
+`eca.liquibase.changelog`
+
+Elle permet de sélectionner le changelog à exécuter. Si aucune valeur n'est fournie, le changelog principal
+`db/changelog/db.changelog-master.xml` est utilisé par défaut.
+
+Les scripts de gestion sélectionnent directement l'un des deux changelogs suivants :
+
+- `db.changelog-structure.xml` : exécution des opérations de création des collections et des index.
+- `db.changelog-seed.xml` : insertion des données initiales.
+
+Le changelog principal `db.changelog-master.xml` regroupe ces deux étapes dans l'ordre suivant : structure de la base,
+puis insertion des données initiales.
 
 ### Règles de sécurité
 
@@ -105,93 +118,128 @@ Avant toute opération, il est donc important de vérifier la base sélectionné
 
 ## 4. Présentation des scripts
 
-Les scripts de gestion de la base de données sont regroupés dans le répertoire `scripts/` du projet. Ils sont exécutés
-depuis PowerShell et s'appuient sur le Maven Wrapper pour lancer les opérations nécessaires.
+Les scripts de gestion de la base de données sont regroupés dans le répertoire `scripts/db/` du projet.
 
-Chaque script correspond à une opération précise.
+Ils sont exécutés depuis PowerShell et utilisent MongoDB ainsi que le Maven Wrapper selon les opérations effectuées.
 
 ### `db-init.ps1` — Initialisation de la base
 
-Ce script exécute le changelog Liquibase dédié à la structure de la base de données.
+Ce script lance l'initialisation de la structure de la base de données en appelant `Invoke-EcaLiquibase.ps1` avec le
+changelog `structure`.
 
-Il permet de créer les collections et les index définis dans les fichiers de configuration Liquibase, sans insérer les
-données de référence.
+Il permet de créer les collections et les index définis dans les changelogs Liquibase, sans insérer les données
+initiales.
 
 ### `db-seed.ps1` — Insertion des données initiales
 
-Ce script exécute le changelog Liquibase dédié aux données initiales.
+Ce script appelle `Invoke-EcaLiquibase.ps1` avec le changelog `seed`.
 
-Il permet d'insérer les données de référence nécessaires au projet ECA, à partir des fichiers de seed présents dans le
-répertoire `db/changelog/data/`.
+Il exécute les fichiers Liquibase contenant les données initiales du projet, regroupés dans le répertoire
+`src/main/resources/db/changelog/data/`.
 
 ### `db-reset.ps1` — Réinitialisation de la base de développement
 
-Ce script réinitialise la base de développement `eca_test`.
+Ce script réinitialise intégralement la base de développement `eca_test`.
 
 Il enchaîne les opérations suivantes :
 
-1. Suppression de la base de données cible.
-2. Initialisation de sa structure.
-3. Insertion des données initiales.
+1. Demande une confirmation en exigeant la saisie de `eca_test`.
+2. Supprime la base de données avec `mongosh`.
+3. Recrée sa structure en appelant `db-init.ps1`.
+4. Insère les données initiales en appelant `db-seed.ps1`.
 
-**Attention : cette opération est destructive.** Les données présentes dans `eca_test` sont supprimées avant sa
-recréation. Ce script ne doit pas être utilisé sur la base principale `eca`.
+**Attention : cette opération est destructive.** Toutes les collections et toutes les données présentes dans `eca_test`
+sont supprimées avant sa recréation.
 
 ### `db-status.ps1` — Vérification de l'état de la base
 
-Ce script permet de contrôler l'état de la base de données et sa disponibilité.
+Ce script utilise `mongosh` pour vérifier la connexion à la base `eca_test`.
 
-Il sert notamment à vérifier que le serveur MongoDB est accessible et à obtenir des informations sur l'état de la base
-ciblée.
+Il affiche notamment :
+
+- Le nom de la base de données.
+- L'état de la connexion.
+- Le nombre de collections.
+- Le nombre de changesets enregistrés dans `DATABASECHANGELOG`.
+- La liste des collections présentes dans la base.
+
+### `Invoke-EcaLiquibase.ps1` — Exécution commune de Liquibase
+
+Ce script constitue le mécanisme commun d'exécution des opérations Liquibase.
+
+Il est appelé par `db-init.ps1` et `db-seed.ps1` avec le type de changelog à exécuter (`structure` ou `seed`).
+
+Il effectue notamment les opérations suivantes :
+
+- Vérification que la base cible est bien `eca_test`.
+- Vérification de la présence du Maven Wrapper.
+- Construction de l'URI de connexion MongoDB.
+- Sélection du changelog Liquibase correspondant à l'opération demandée.
+- Lancement de l'application Spring Boot avec Liquibase activé et le changelog sélectionné.
+- Vérification du code de retour de l'exécution.
 
 ## 5. Utilisation des commandes
 
+Les commandes suivantes doivent être exécutées depuis un terminal PowerShell ouvert à la racine du projet `eca-backend`.
+
 ### 5.1. Initialiser la structure de la base
 
-Pour créer les collections et les index définis dans les changelogs Liquibase, exécuter la commande suivante :
+Pour créer les collections et les index définis dans les changelogs Liquibase, exécuter :
 
-`.\scripts\db-init.ps1`
+```powershell
+.\scripts\db\db-init.ps1
+```
 
-Cette commande initialise la structure de la base ciblée par la configuration du script.
+Cette commande exécute le changelog `db.changelog-structure.xml` sur la base `eca_test`.
 
 ### 5.2. Insérer les données initiales
 
-Pour insérer les données de référence dans la base de données, exécuter la commande suivante :
+Pour insérer les données initiales dans la base de données, exécuter :
 
-`.\scripts\db-seed.ps1`
+```powershell
+.\scripts\db\db-seed.ps1
+```
 
-Cette commande exécute le changelog Liquibase dédié aux données initiales (`db.changelog-seed.xml`). Elle permet
-d'insérer les données de référence définies dans les fichiers du répertoire `db/changelog/data/`.
+Cette commande exécute le changelog `db.changelog-seed.xml` sur la base `eca_test`.
 
 ### 5.3. Réinitialiser la base de développement
 
-Pour supprimer puis recréer la base de développement `eca_test`, exécuter :
+Pour supprimer puis recréer intégralement la base de développement `eca_test`, exécuter :
 
-`.\scripts\db-reset.ps1`
+```powershell
+.\scripts\db\db-reset.ps1
+```
 
-Cette opération enchaîne les étapes suivantes :
+Le script demande de saisir `eca_test` pour confirmer l'opération.
 
-1. Suppression de la base de données cible.
+Après confirmation, il enchaîne les étapes suivantes :
+
+1. Suppression de la base `eca_test`.
 2. Initialisation de sa structure.
-3. Insertion des données de référence.
+3. Insertion des données initiales.
 
-**Attention : cette opération est destructive. Toutes les données présentes dans `eca_test` seront supprimées.**
+**Attention : cette opération est destructive. Toutes les collections et toutes les données présentes dans `eca_test`
+seront supprimées.**
 
 ### 5.4. Vérifier l'état de la base
 
 Pour contrôler la disponibilité et l'état de la base de données, exécuter :
 
-`.\scripts\db-status.ps1`
+```powershell
+.\scripts\db\db-status.ps1
+```
 
-Cette commande permet de vérifier la connexion au serveur MongoDB et d'obtenir des informations sur l'état de la base
-ciblée.
+Cette commande vérifie la connexion à `eca_test` et affiche les informations disponibles sur ses collections et son
+suivi Liquibase.
 
 ### 5.5. Exécution des scripts PowerShell
 
 Si PowerShell bloque l'exécution des scripts en raison de la stratégie d'exécution, il est possible d'autoriser
-temporairement les scripts pour la session en cours avec la commande suivante :
+temporairement leur exécution pour la session en cours avec la commande suivante :
 
-`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
 Cette modification s'applique uniquement au processus PowerShell courant. Elle ne modifie pas la stratégie d'exécution
 permanente du système.
@@ -269,7 +317,7 @@ Si PowerShell refuse d'exécuter un script en raison de la stratégie d'exécuti
 temporairement son exécution dans la session courante.
 
 Vérifier également que le terminal est ouvert à la racine du projet et que le fichier PowerShell demandé existe dans le
-répertoire `scripts/`.
+répertoire `scripts/db/`.
 
 ### 7.3. Échec de l'exécution Maven
 
@@ -325,7 +373,6 @@ Les évolutions envisageables comprennent notamment :
 
 - Une meilleure gestion des erreurs et des messages de retour.
 - Des contrôles supplémentaires avant les opérations destructives.
-- Une possibilité de sélectionner explicitement la base cible pour les opérations autorisées.
 - Une amélioration des informations affichées par le script de vérification de l'état de la base.
 
 ### 8.3. Maintenance des données initiales
