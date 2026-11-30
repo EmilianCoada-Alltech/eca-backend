@@ -9,47 +9,35 @@
             http://www.liquibase.org/xml/ns/mongodb
             http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
 
-    <changeSet id="070-insert-tools" author="eca">
+    <changeSet id="015-insert-tools" author="eca">
+
         <mongodb:insertMany collectionName="tools">
             <mongodb:documents>
                 [
                 {
-                "_id": "TOOL-001",
+                "_id": "MOOCIT",
                 "name": "MOOCit",
                 "description": "Plateforme de formation en ligne et d'apprentissage.",
-                "url": "https://just.moocit.fr/",
-                "categoryId": "TC-001",
-                "active": true
+                "url": "https://just.moocit.fr/"
                 },
                 {
-                "_id": "TOOL-002",
+                "_id": "ELEVO",
                 "name": "Elevo",
                 "description": "Plateforme de gestion des ressources humaines, des compétences et du développement
                 professionnel.",
-                "url": "https://app.elevo.fr/",
-                "categoryId": "TC-002",
-                "active": true
+                "url": "https://app.elevo.fr/"
                 },
                 {
-                "_id": "TOOL-003",
-                "name": "VSA",
-                "description": "Outil de gestion d'activité.",
-                "url": null,
-                "categoryId": "TC-003",
-                "active": true
-                },
-                {
-                "_id": "TOOL-004",
+                "_id": "TEAMS",
                 "name": "Microsoft Teams",
                 "description": "Plateforme de communication et de collaboration permettant notamment les échanges et les
                 réunions.",
-                "url": "https://teams.microsoft.com/",
-                "categoryId": "TC-004",
-                "active": true
+                "url": "https://teams.microsoft.com/"
                 }
                 ]
             </mongodb:documents>
         </mongodb:insertMany>
+
     </changeSet>
 
 </databaseChangeLog>

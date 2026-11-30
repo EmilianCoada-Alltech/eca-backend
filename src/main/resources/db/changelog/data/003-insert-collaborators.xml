@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:mongodb="http://www.liquibase.org/xml/ns/mongodb"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+            http://www.liquibase.org/xml/ns/mongodb
+            http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
+
+    <changeSet id="016-insert-collaborators" author="eca">
+        <mongodb:insertMany collectionName="collaborators">
+            <mongodb:documents>
+                [
+                {
+                "_id": "cxavier",
+                "firstName": "Charles",
+                "lastName": "Xavier",
+                "email": "charles.xavier@alltech.fr",
+                "agencyCode": "NIORT",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Directeur technique / CTO"
+                },
+                {
+                "type": "competence",
+                "value": "Stratégie numérique"
+                },
+                {
+                "type": "competence",
+                "value": "Leadership technique"
+                },
+                {
+                "type": "competence",
+                "value": "Accompagnement des équipes"
+                }
+                ],
+                "toolPreferences": [
+                {
+                "toolId": "TEAMS",
+                "visible": true,
+                "position": 0
+                },
+                {
+                "toolId": "ELEVO",
+                "visible": true,
+                "position": 1
+                },
+                {
+                "toolId": "MOOCIT",
+                "visible": false,
+                "position": 2
+                }
+                ],
+                "personalTools": [
+                {
+                "name": "Strategic Planning Dashboard",
+                "description": "Personal dashboard for tracking strategic initiatives, priorities and team objectives.",
+                "url": "https://example.com/strategic-planning"
+                }
+                ],
+                "presentation": "Je suis passionné par l'innovation, la stratégie numérique et l'accompagnement des
+                équipes. J'aime donner une direction claire aux projets, faire émerger les talents et aider chacun à
+                atteindre son potentiel. Je préfère anticiper les problèmes plutôt que les laisser prendre le contrôle.
+                On me dit parfois que je comprends les gens sans qu'ils aient besoin de parler… disons que c'est un
+                avantage appréciable en réunion !"
+                },
+                {
+                "_id": "ssummers",
+                "firstName": "Scott",
+                "lastName": "Summers",
+                "email": "scott.summers@alltech.fr",
+                "agencyCode": "NIORT",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Chef de projet IT"
+                },
+                {
+                "type": "competence",
+                "value": "Gestion de projet"
+                },
+                {
+                "type": "competence",
+                "value": "Planification"
+                },
+                {
+                "type": "competence",
+                "value": "Coordination d’équipe"
+                }
+                ],
+                "toolPreferences": [
+                {
+                "toolId": "TEAMS",
+                "visible": true,
+                "position": 0
+                },
+                {
+                "toolId": "MOOCIT",
+                "visible": true,
+                "position": 1
+                }
+                ],
+                "personalTools": [
+                {
+                "name": "Project Roadmap",
+                "description": "Personal workspace for planning milestones, monitoring deadlines and coordinating
+                project tasks.",
+                "url": "https://example.com/project-roadmap"
+                }
+                ],
+                "presentation": "J'aime organiser, planifier et mener les projets jusqu'à leur réussite. Je suis
+                particulièrement attentif aux délais, aux priorités et à la coordination des équipes. Même lorsque la
+                situation devient explosive, je garde le cap et je veille à ce que chacun sache où regarder. Les
+                réunions interminables ? Je préfère les garder dans mon viseur et les terminer à l'heure."
+                },
+                {
+                "_id": "jgrey",
+                "firstName": "Jean",
+                "lastName": "Grey",
+                "email": "jean.grey@alltech.fr",
+                "agencyCode": "NANTES",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Responsable RH"
+                },
+                {
+                "type": "competence",
+                "value": "Ressources humaines"
+                },
+                {
+                "type": "competence",
+                "value": "Recrutement"
+                },
+                {
+                "type": "competence",
+                "value": "Accompagnement des collaborateurs"
+                }
+                ],
+                "toolPreferences": [
+                {
+                "toolId": "TEAMS",
+                "visible": true,
+                "position": 0
+                },
+                {
+                "toolId": "ELEVO",
+                "visible": true,
+                "position": 1
+                }
+                ],
+                "personalTools": [
+                {
+                "name": "Talent Development Tracker",
+                "description": "Personal tracker for recruitment activities, employee development and follow-up
+                actions.",
+                "url": "https://example.com/talent-development"
+                }
+                ],
+                "presentation": "J'aime découvrir les talents, accompagner les parcours professionnels et contribuer au
+                bien-être des collaborateurs. Je suis convaincue que chaque personne possède un potentiel qui mérite
+                d'être révélé. Je privilégie l'écoute, l'empathie et le dialogue pour trouver les bonnes solutions. Et
+                rassurez-vous, je ne lis pas réellement dans vos pensées pendant les entretiens… enfin, pas toujours !"
+                },
+                {
+                "_id": "lhowlett",
+                "firstName": "Logan",
+                "lastName": "Howlett",
+                "email": "logan.howlett@alltech.fr",
+                "agencyCode": "BAYONNE",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Ingénieur cybersécurité"
+                },
+                {
+                "type": "competence",
+                "value": "Cybersécurité"
+                },
+                {
+                "type": "competence",
+                "value": "Sécurité des systèmes"
+                },
+                {
+                "type": "competence",
+                "value": "Gestion des incidents"
+                }
+                ],
+                "toolPreferences": [
+                {
+                "toolId": "TEAMS",
+                "visible": true,
+                "position": 0
+                },
+                {
+                "toolId": "MOOCIT",
+                "visible": false,
+                "position": 1
+                },
+                {
+                "toolId": "ELEVO",
+                "visible": true,
+                "position": 2
+                }
+                ],
+                "personalTools": [
+                {
+                "name": "Security Incident Notebook",
+                "description": "Personal workspace for documenting security alerts, investigations and remediation
+                actions.",
+                "url": "https://example.com/security-notebook"
+                }
+                ],
+                "presentation": "Je veille à la sécurité des systèmes et des infrastructures avec une vigilance
+                permanente. J'aime traquer les vulnérabilités, comprendre les menaces et intervenir lorsque les choses
+                tournent mal. Je préfère les solutions solides aux grandes présentations et je ne lâche jamais un
+                incident avant de l'avoir résolu. Les hackers peuvent essayer de passer, mais ils risquent de trouver
+                mes griffes sur leur chemin."
+                },
+                {
+                "_id": "omunroe",
+                "firstName": "Ororo",
+                "lastName": "Munroe",
+                "email": "ororo.munroe@alltech.fr",
+                "agencyCode": "BORDEAUX",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Responsable d'équipe"
+                },
+                {
+                "type": "competence",
+                "value": "Management d’équipe"
+                },
+                {
+                "type": "competence",
+                "value": "Leadership"
+                },
+                {
+                "type": "competence",
+                "value": "Collaboration"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime fédérer les équipes, encourager la collaboration et aider chacun à donner le
+                meilleur de lui-même. Je crois au leadership par l'écoute, la confiance et l'exemplarité. Même lorsque
+                la pression monte, je garde mon calme et aide l'équipe à retrouver son équilibre. Mon objectif :
+                maintenir un climat de travail serein, avec une météo toujours favorable à la réussite collective."
+                },
+                {
+                "_id": "hmcCoy",
+                "firstName": "Hank",
+                "lastName": "McCoy",
+                "email": "hank.mccoy@alltech.fr",
+                "agencyCode": "NANTES",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Data Scientist"
+                },
+                {
+                "type": "competence",
+                "value": "Data science"
+                },
+                {
+                "type": "competence",
+                "value": "Analyse de données"
+                },
+                {
+                "type": "competence",
+                "value": "Intelligence artificielle"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "Je suis passionné par les données, les statistiques et les possibilités offertes par
+                l'intelligence artificielle. J'aime explorer des ensembles de données complexes, découvrir des tendances
+                et construire des modèles capables d'éclairer les décisions. La curiosité est mon principal moteur et je
+                ne résiste jamais à un problème qui mérite une bonne analyse. Mon cerveau est peut-être mon meilleur
+                outil, même si mes collègues prétendent parfois que je suis un peu trop cérébral !"
+                },
+                {
+                "_id": "kwagner",
+                "firstName": "Kurt",
+                "lastName": "Wagner",
+                "email": "kurt.wagner@alltech.fr",
+                "agencyCode": "BAYONNE",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "UX Designer"
+                },
+                {
+                "type": "competence",
+                "value": "UX design"
+                },
+                {
+                "type": "competence",
+                "value": "Expérience utilisateur"
+                },
+                {
+                "type": "competence",
+                "value": "Conception de parcours utilisateur"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime concevoir des expériences numériques intuitives, accessibles et agréables. Je
+                m'intéresse particulièrement aux besoins des utilisateurs et à la manière dont ils interagissent avec
+                les interfaces. Pour moi, une bonne expérience doit sembler naturelle, presque magique. Mon objectif est
+                de faire disparaître les obstacles et les frustrations. Si vous vous perdez dans une application, je
+                trouverai toujours un moyen de vous téléporter vers la bonne page !"
+                },
+                {
+                "_id": "kpryde",
+                "firstName": "Kitty",
+                "lastName": "Pryde",
+                "email": "kitty.pryde@alltech.fr",
+                "agencyCode": "NIORT",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Développeur Frontend"
+                },
+                {
+                "type": "competence",
+                "value": "Développement frontend"
+                },
+                {
+                "type": "competence",
+                "value": "JavaScript"
+                },
+                {
+                "type": "competence",
+                "value": "Conception d’interfaces"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime transformer les idées en interfaces modernes, interactives et faciles à
+                utiliser. Je travaille principalement avec les technologies frontend et j'apprécie particulièrement la
+                création de composants réutilisables. J'aime comprendre comment les différentes couches d'une
+                application s'articulent entre elles. Les bugs peuvent parfois se cacher dans les endroits les plus
+                inattendus, mais je sais passer à travers les abstractions pour les retrouver !"
+                },
+                {
+                "_id": "amarie",
+                "firstName": "Anna Marie",
+                "lastName": "Raven",
+                "email": "anna.marie@alltech.fr",
+                "agencyCode": "TOULOUSE",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Business Analyst"
+                },
+                {
+                "type": "competence",
+                "value": "Analyse métier"
+                },
+                {
+                "type": "competence",
+                "value": "Analyse des besoins"
+                },
+                {
+                "type": "competence",
+                "value": "Analyse des processus"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime comprendre les besoins métier, analyser les processus et aider les équipes à
+                trouver des solutions adaptées. Je suis particulièrement attentive aux échanges avec les utilisateurs et
+                aux détails qui peuvent faire toute la différence dans un projet. J'ai une bonne capacité à absorber les
+                informations et à en extraire l'essentiel. Attention toutefois : je préfère partager mes connaissances
+                plutôt que vous les emprunter définitivement !"
+                },
+                {
+                "_id": "lebeau",
+                "firstName": "Remy",
+                "lastName": "LeBeau",
+                "email": "remy.lebeau@alltech.fr",
+                "agencyCode": "BORDEAUX",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Développeur Full Stack"
+                },
+                {
+                "type": "competence",
+                "value": "Développement full-stack"
+                },
+                {
+                "type": "competence",
+                "value": "Java"
+                },
+                {
+                "type": "competence",
+                "value": "JavaScript"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime travailler aussi bien sur le frontend que sur le backend et trouver le bon
+                équilibre entre les deux. Java, JavaScript, React ou Spring Boot : j'aime jongler avec les technologies
+                et assembler des solutions élégantes. Je suis particulièrement motivé par les défis techniques et les
+                projets qui demandent un peu d'audace. Avec moi, chaque commit est une carte à jouer… et je mise
+                rarement sur une mauvaise main !"
+                },
+                {
+                "_id": "dloneeagle",
+                "firstName": "Daniel",
+                "lastName": "Lone Eagle",
+                "email": "daniel.loneeagle@alltech.fr",
+                "agencyCode": "TOULOUSE",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Développeur Backend"
+                },
+                {
+                "type": "competence",
+                "value": "Développement backend"
+                },
+                {
+                "type": "competence",
+                "value": "Conception d’API"
+                },
+                {
+                "type": "competence",
+                "value": "Architecture logicielle"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime concevoir des systèmes robustes, développer des API fiables et résoudre des
+                problèmes techniques complexes. Je prends plaisir à comprendre le fonctionnement des architectures et à
+                construire des solutions durables. Mon environnement préféré ? Un bon IDE, quelques outils bien choisis
+                et un problème qui semble impossible à résoudre. Je suis plutôt du genre à fabriquer la solution qu'à
+                attendre qu'elle apparaisse par magie."
+                },
+                {
+                "_id": "jlee",
+                "firstName": "Jubilation",
+                "lastName": "Lee",
+                "email": "jubilation.lee@alltech.fr",
+                "agencyCode": "NANTES",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Développeur Frontend"
+                },
+                {
+                "type": "competence",
+                "value": "Développement frontend"
+                },
+                {
+                "type": "competence",
+                "value": "JavaScript"
+                },
+                {
+                "type": "competence",
+                "value": "Conception d’interfaces"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime donner vie aux interfaces avec de la créativité, de l'énergie et une bonne dose
+                d'interactivité. Je travaille avec les technologies frontend modernes et j'aime expérimenter de
+                nouvelles façons de rendre les applications plus agréables à utiliser. Je crois qu'une interface doit
+                être efficace, mais qu'elle peut aussi avoir du caractère. Mes animations font parfois des étincelles,
+                mais promis, je maîtrise le spectacle !"
+                },
+                {
+                "_id": "prasputin",
+                "firstName": "Piotr",
+                "lastName": "Rasputin",
+                "email": "piotr.rasputin@alltech.fr",
+                "agencyCode": "BORDEAUX",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Ingénieur systèmes"
+                },
+                {
+                "type": "competence",
+                "value": "Administration systèmes"
+                },
+                {
+                "type": "competence",
+                "value": "Infrastructure informatique"
+                },
+                {
+                "type": "competence",
+                "value": "Résolution d’incidents"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "Je suis spécialisé dans l'administration des systèmes et la gestion des
+                infrastructures. J'aime construire des environnements fiables, assurer leur stabilité et résoudre les
+                problèmes techniques avec méthode. Je privilégie les solutions robustes et durables, capables de
+                résister aux situations les plus exigeantes. On dit parfois que je suis solide comme un roc… dans mon
+                métier, c'est plutôt un compliment !"
+                },
+                {
+                "_id": "bdrake",
+                "firstName": "Bobby",
+                "lastName": "Drake",
+                "email": "bobby.drake@alltech.fr",
+                "agencyCode": "BAYONNE",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Ingénieur Cloud"
+                },
+                {
+                "type": "competence",
+                "value": "Cloud computing"
+                },
+                {
+                "type": "competence",
+                "value": "DevOps"
+                },
+                {
+                "type": "competence",
+                "value": "Automatisation"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "Je travaille sur les infrastructures Cloud et les pratiques DevOps, avec un intérêt
+                particulier pour l'automatisation, la conteneurisation et la fiabilité des environnements. J'aime
+                simplifier les déploiements, améliorer la supervision et aider les équipes à travailler dans des
+                conditions stables. Je garde toujours la tête froide face aux incidents, même lorsque la température
+                monte dans les environnements de production !"
+                },
+                {
+                "_id": "worthington",
+                "firstName": "Warren",
+                "lastName": "Worthington III",
+                "email": "warren.worthington@alltech.fr",
+                "agencyCode": "TOULOUSE",
+                "onboardingCompleted": true,
+                "tags": [
+                {
+                "type": "profession",
+                "value": "Chef de projet IT"
+                },
+                {
+                "type": "competence",
+                "value": "Gestion de projet"
+                },
+                {
+                "type": "competence",
+                "value": "Planification"
+                },
+                {
+                "type": "competence",
+                "value": "Coordination d’équipe"
+                }
+                ],
+                "toolPreferences": [],
+                "personalTools": [],
+                "presentation": "J'aime accompagner les projets de leur lancement jusqu'à leur réussite, en veillant à
+                la coordination des équipes, à la maîtrise des délais et à la qualité des livrables. Je suis convaincu
+                qu'un bon chef de projet doit savoir prendre de la hauteur, anticiper les difficultés et donner à chacun
+                les moyens de progresser. J'aime aider les équipes à prendre leur envol et faire en sorte que chaque
+                projet puisse atteindre de nouveaux sommets."
+                },
+                {
+                "_id": "cassidy",
+                "firstName": "Sean",
+                "lastName": "Cassidy",
+                "email": "sean.cassidy@alltech.fr",
+                "agencyCode": "TOULOUSE",
+                "onboardingCompleted": false,
+                "tags": [],
+                "toolPreferences": [],
+                "personalTools": []
+                }
+                ]
+            </mongodb:documents>
+        </mongodb:insertMany>
+    </changeSet>
+
+</databaseChangeLog>

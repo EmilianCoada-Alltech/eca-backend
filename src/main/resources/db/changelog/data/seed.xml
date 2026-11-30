@@ -6,74 +6,16 @@
             http://www.liquibase.org/xml/ns/dbchangelog
             http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- Profession reference data -->
-    <include file="001-insert-profession-categories.xml" relativeToChangelogFile="true"/>
-    <include file="002-insert-professions.xml" relativeToChangelogFile="true"/>
-    <include file="003-insert-agencies.xml" relativeToChangelogFile="true"/>
-    <include file="004-insert-experience-levels.xml" relativeToChangelogFile="true"/>
-    <include file="005-insert-roles.xml" relativeToChangelogFile="true"/>
-    <include file="006-insert-domains.xml" relativeToChangelogFile="true"/>
+    <!-- Agencies -->
+    <include file="001-insert-agencies.xml" relativeToChangelogFile="true"/>
 
-    <!-- Competence reference data -->
-    <include file="007-insert-development-competences.xml" relativeToChangelogFile="true"/>
-    <include file="008-insert-architecture-competences.xml" relativeToChangelogFile="true"/>
-    <include file="009-insert-data-ai-competences.xml" relativeToChangelogFile="true"/>
-    <include file="010-insert-cloud-devops-competences.xml" relativeToChangelogFile="true"/>
-    <include file="011-insert-systems-network-competences.xml" relativeToChangelogFile="true"/>
-    <include file="012-insert-cybersecurity-competences.xml" relativeToChangelogFile="true"/>
-    <include file="013-insert-quality-testing-competences.xml" relativeToChangelogFile="true"/>
-    <include file="014-insert-project-product-competences.xml" relativeToChangelogFile="true"/>
-    <include file="015-insert-digital-transformation-competences.xml" relativeToChangelogFile="true"/>
-    <include file="016-insert-ux-ui-design-competences.xml" relativeToChangelogFile="true"/>
-    <include file="017-insert-support-opperations-competences.xml" relativeToChangelogFile="true"/>
-    <include file="018-insert-erp-business-solutions-competences.xml" relativeToChangelogFile="true"/>
-    <include file="019-insert-sales-business-development-competences.xml" relativeToChangelogFile="true"/>
-    <include file="020-insert-managemenet-leadership-competences.xml" relativeToChangelogFile="true"/>
-    <include file="021-insert-support-functions-competences.xml" relativeToChangelogFile="true"/>
+    <!-- Tools -->
+    <include file="002-insert-tools.xml" relativeToChangelogFile="true"/>
 
-    <!-- Competence-domain associations -->
-    <include file="022-insert-development-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="023-insert-architecture-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="024-insert-data-ai-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="025-insert-cloud-devops-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="026-insert-systems-network-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="027-insert-cybersecurity-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="028-insert-quality-testing-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="029-insert-project-product-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="030-insert-digital-transformation-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="031-insert-ux-ui-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="032-insert-support-operations-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="033-insert-erp-business-solutions-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="034-insert-sales-business-development-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="035-insert-management-leadership-competence-domains.xml" relativeToChangelogFile="true"/>
-    <include file="036-insert-support-functions-competence-domains.xml" relativeToChangelogFile="true"/>
+    <!-- Collaborators -->
+    <include file="003-insert-collaborators.xml" relativeToChangelogFile="true"/>
 
-    <!-- Profession-competence associations -->
-    <include file="037-insert-development-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="038-insert-architecture-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="039-insert-data-ai-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="040-insert-cloud-devops-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="041-insert-systems-network-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="042-insert-cybersecurity-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="043-insert-quality-testing-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="044-insert-project-product-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="045-insert-digital-transformation-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="046-insert-ux-ui-design-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="047-insert-support-operations-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="048-insert-erp-business-solutions-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="049-insert-sales-business-development-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="050-insert-management-leadership-profession-competences.xml" relativeToChangelogFile="true"/>
-    <include file="051-insert-support-functions-profession-competences.xml" relativeToChangelogFile="true"/>
-
-    <!-- Tools, clients and missions -->
-    <include file="052-insert-tool-categories.xml" relativeToChangelogFile="true"/>
-    <include file="053-insert-tools.xml" relativeToChangelogFile="true"/>
-    <include file="054-insert-clients.xml" relativeToChangelogFile="true"/>
-    <include file="055-insert-missions.xml" relativeToChangelogFile="true"/>
-
-    <!-- Collaborators and notifications -->
-    <include file="056-insert-collaborators.xml" relativeToChangelogFile="true"/>
-    <include file="057-insert-collaborator-missions.xml" relativeToChangelogFile="true"/>
-    <include file="058-insert-notifications.xml" relativeToChangelogFile="true"/>
+    <!-- Notifications -->
+    <include file="004-insert-notifications.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>
