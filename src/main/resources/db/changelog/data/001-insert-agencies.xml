@@ -21,6 +21,10 @@
                 "streetAddress": "7 Esp. de la République",
                 "postalCode": "79000",
                 "city": "Niort"
+                },
+                "location": {
+                "latitude": 46.32386,
+                "longitude": -0.45937
                 }
                 },
                 {
@@ -30,6 +34,10 @@
                 "streetAddress": "1 Rue du Guesclin",
                 "postalCode": "44000",
                 "city": "Nantes"
+                },
+                "location": {
+                "latitude": 47.21289,
+                "longitude": -1.55606
                 }
                 },
                 {
@@ -39,6 +47,10 @@
                 "streetAddress": "67 Quai Virginie Hériot",
                 "postalCode": "33300",
                 "city": "Bordeaux"
+                },
+                "location": {
+                "latitude": 44.866428,
+                "longitude": -0.561068
                 }
                 },
                 {
@@ -48,6 +60,10 @@
                 "streetAddress": "1 Rue de Donzac",
                 "postalCode": "64100",
                 "city": "Bayonne"
+                },
+                "location": {
+                "latitude": 43.49849,
+                "longitude": -1.48895
                 }
                 },
                 {
@@ -57,6 +73,10 @@
                 "streetAddress": "Boulevard Lascrosses, 8 Esp. Compans Caffarelli",
                 "postalCode": "31000",
                 "city": "Toulouse"
+                },
+                "location": {
+                "latitude": 43.61108,
+                "longitude": 1.43515
                 }
                 }
                 ]

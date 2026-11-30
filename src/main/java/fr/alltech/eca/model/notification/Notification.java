@@ -39,6 +39,22 @@ public class Notification {
         this.message = message;
     }
 
+    public Notification(
+            String id,
+            String collaboratorId,
+            String type,
+            String message,
+            boolean read,
+            Instant createdAt
+    ) {
+        this.id = id;
+        this.collaboratorId = collaboratorId;
+        this.type = type;
+        this.message = message;
+        this.read = read;
+        this.createdAt = createdAt;
+    }
+
     public String getId() {
         return id;
     }
