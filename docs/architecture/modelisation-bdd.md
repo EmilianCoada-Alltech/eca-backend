@@ -22,7 +22,7 @@ Il constitue la référence technique pour la structure des données utilisées 
 - Les règles de validation des données.
 - Les conventions de modélisation retenues.
 
-Il complète `bdd-redesign.md`, qui présente le contexte, les motivations et les décisions ayant conduit à la
+Il complète `architecture-bdd.md`, qui présente le contexte, les motivations et les décisions ayant conduit à la
 simplification du modèle initial.
 
 ### 1.2 Périmètre fonctionnel des données
@@ -1377,7 +1377,8 @@ Les vérifications peuvent notamment porter sur :
 La stratégie d'indexation pourra évoluer en fonction des observations réalisées lors des tests et de l'utilisation de
 l'application.
 
-La liste détaillée des index et leur définition technique sont documentées dans `initialisation-bdd.md`.
+La liste détaillée des index et leur définition technique sont documentées dans
+`../implementation/initialisation-bdd.md`.
 
 ## 8. Points restant à confirmer
 

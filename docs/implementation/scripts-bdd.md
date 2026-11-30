@@ -121,7 +121,7 @@ Avant toute opération, il est donc important de vérifier la base sélectionné
 
 ## 4. Présentation des scripts
 
-Les scripts de gestion de la base de données sont regroupés dans le répertoire `scripts/db/` du projet.
+Les scripts de gestion de la base de données sont regroupés dans le répertoire `../../scripts/db` du projet.
 
 Ils sont exécutés depuis PowerShell et utilisent MongoDB ainsi que le Maven Wrapper selon les opérations effectuées.
 
@@ -138,7 +138,7 @@ initiales.
 Ce script appelle `Invoke-EcaLiquibase.ps1` avec le changelog `seed`.
 
 Il exécute les fichiers Liquibase contenant les données initiales du projet, regroupés dans le répertoire
-`src/main/resources/db/changelog/data/`.
+`../../src/main/resources/db/changelog/data`.
 
 ### `db-reset.ps1` — Réinitialisation de la base de développement
 
@@ -321,7 +321,7 @@ Si PowerShell refuse d'exécuter un script en raison de la stratégie d'exécuti
 temporairement son exécution dans la session courante.
 
 Vérifier également que le terminal est ouvert à la racine du projet et que le fichier PowerShell demandé existe dans le
-répertoire `scripts/db/`.
+répertoire `../../scripts/db`.
 
 ### 7.3. Échec de l'exécution Maven
 

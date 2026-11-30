@@ -205,7 +205,7 @@ implémentées pour l'ensemble des domaines fonctionnels.
 
 ### 3.5 Organisation des tests
 
-Les tests du projet sont regroupés sous `src/test/java/fr/alltech/eca`.
+Les tests du projet sont regroupés sous `../../src/test/java/fr/alltech/eca`.
 
 Ils sont organisés selon trois catégories principales :
 
@@ -1172,7 +1172,7 @@ l'API.
 
 La documentation de l'API est maintenue dans un fichier Markdown distinct :
 
-`api-reference.md`
+`../api/reference-api.md`
 
 Ce document est rédigé en français et décrit les conventions de l'API ainsi que les endpoints de référence implémentés.
 
@@ -1264,7 +1264,7 @@ Lorsque `eca.liquibase.enabled` est désactivée, le mécanisme d'initialisation
 
 ### 8.3 Organisation des fichiers de changelog
 
-Les fichiers Liquibase sont regroupés dans le répertoire `src/main/resources/db/changelog/`.
+Les fichiers Liquibase sont regroupés dans le répertoire `../../src/main/resources/db/changelog`.
 
 Le fichier `db.changelog-master.xml` constitue le point d'entrée de l'initialisation. Il référence les différents
 changelogs à exécuter.
@@ -1487,7 +1487,7 @@ Les tests de persistance MongoDB utilisent une base de données distincte de cel
 
 La connexion à cette base est définie dans le fichier :
 
-`src/test/resources/application.properties`
+`../../src/test/resources/application.properties`
 
 La propriété `spring.mongodb.uri` permet de configurer l'URI de connexion utilisée pendant les tests.
 

@@ -14,7 +14,8 @@ projet ECA.
 Il explique les raisons de l'évolution du modèle initial vers une architecture MongoDB davantage orientée documents,
 ainsi que les principaux choix retenus pour organiser les données.
 
-Il complète le document `conception-bdd.md`, qui constitue la référence détaillée pour la structure des collections, les
+Il complète le document `modelisation-bdd.md`, qui constitue la référence détaillée pour la structure des collections,
+les
 attributs, les objets embarqués et les règles de validation.
 
 ### 1.2 Contexte

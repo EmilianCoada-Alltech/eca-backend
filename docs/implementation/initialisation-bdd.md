@@ -122,7 +122,7 @@ le mécanisme d'initialisation Liquibase n'est pas exécuté.
 
 ## 3. Organisation des fichiers de changelog
 
-Les fichiers Liquibase sont regroupés dans le répertoire `src/main/resources/db/changelog/`.
+Les fichiers Liquibase sont regroupés dans le répertoire `../../src/main/resources/db/changelog`.
 
 L'organisation repose sur une séparation entre les changements structurels de la base de données et le chargement des
 données initiales.
