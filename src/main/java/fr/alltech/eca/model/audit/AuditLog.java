@@ -1,10 +1,11 @@
-
 package fr.alltech.eca.model.audit;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * Représente une entrée du journal d'audit,
@@ -16,16 +17,24 @@ public class AuditLog {
     @Id
     private String id;
 
+    @NotBlank
     private String entityType;
+
+    @NotBlank
     private String entityId;
+
     private String fieldName;
 
     private String oldValue;
     private String newValue;
 
+    @NotBlank
     private String changedBy;
-    private LocalDateTime changedAt;
 
+    @NotNull
+    private Instant changedAt = Instant.now();
+
+    @NotBlank
     private String action;
 
     public AuditLog() {
@@ -39,7 +48,7 @@ public class AuditLog {
             String oldValue,
             String newValue,
             String changedBy,
-            LocalDateTime changedAt,
+            Instant changedAt,
             String action
     ) {
         this.id = id;
@@ -109,11 +118,11 @@ public class AuditLog {
         this.changedBy = changedBy;
     }
 
-    public LocalDateTime getChangedAt() {
+    public Instant getChangedAt() {
         return changedAt;
     }
 
-    public void setChangedAt(LocalDateTime changedAt) {
+    public void setChangedAt(Instant changedAt) {
         this.changedAt = changedAt;
     }
 

@@ -19,68 +19,17 @@
         <mongodb:createCollection collectionName="agencies"/>
     </changeSet>
 
-    <changeSet id="003-create-competences" author="eca">
-        <mongodb:createCollection collectionName="competences"/>
-    </changeSet>
-
-    <changeSet id="004-create-professions" author="eca">
-        <mongodb:createCollection collectionName="professions"/>
-    </changeSet>
-
-    <changeSet id="005-create-profession-categories" author="eca">
-        <mongodb:createCollection collectionName="profession_categories"/>
-    </changeSet>
-
-    <changeSet id="006-create-experience-levels" author="eca">
-        <mongodb:createCollection collectionName="experience_levels"/>
-    </changeSet>
-
-    <changeSet id="007-create-domains" author="eca">
-        <mongodb:createCollection collectionName="domains"/>
-    </changeSet>
-
-    <!-- Collections gérant les associations entre les éléments du référentiel -->
-    <changeSet id="008-create-competence-domains" author="eca">
-        <mongodb:createCollection collectionName="competence_domains"/>
-    </changeSet>
-
-    <changeSet id="009-create-profession-competences" author="eca">
-        <mongodb:createCollection collectionName="profession_competences"/>
-    </changeSet>
-
-    <!-- Collections liées aux clients, missions et affectations des collaborateurs -->
-    <changeSet id="010-create-clients" author="eca">
-        <mongodb:createCollection collectionName="clients"/>
-    </changeSet>
-
-    <changeSet id="011-create-missions" author="eca">
-        <mongodb:createCollection collectionName="missions"/>
-    </changeSet>
-
-    <changeSet id="012-create-collaborator-missions" author="eca">
-        <mongodb:createCollection collectionName="collaborator_missions"/>
-    </changeSet>
-
-    <!-- Collection des rôles attribuables aux collaborateurs -->
-    <changeSet id="013-create-roles" author="eca">
-        <mongodb:createCollection collectionName="roles"/>
-    </changeSet>
-
     <!-- Collections du catalogue des outils et de leurs catégories -->
-    <changeSet id="014-create-tools" author="eca">
+    <changeSet id="003-create-tools" author="eca">
         <mongodb:createCollection collectionName="tools"/>
     </changeSet>
 
-    <changeSet id="015-create-tool-categories" author="eca">
-        <mongodb:createCollection collectionName="tool_categories"/>
-    </changeSet>
-
     <!-- Collections dédiées à la traçabilité et aux notifications -->
-    <changeSet id="016-create-audit-logs" author="eca">
+    <changeSet id="004-create-audit-logs" author="eca">
         <mongodb:createCollection collectionName="audit_logs"/>
     </changeSet>
 
-    <changeSet id="017-create-notifications" author="eca">
+    <changeSet id="005-create-notifications" author="eca">
         <mongodb:createCollection collectionName="notifications"/>
     </changeSet>
 

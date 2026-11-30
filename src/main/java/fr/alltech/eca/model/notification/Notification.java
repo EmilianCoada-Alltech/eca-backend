@@ -1,29 +1,42 @@
 
 package fr.alltech.eca.model.notification;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
-/**
- * Représente une notification destinée à un collaborateur,
- * avec son contenu, son lien éventuel et son statut de lecture.
- */
 @Document(collection = "notifications")
 public class Notification {
 
     @Id
+    @NotBlank
     private String id;
 
+    @NotBlank
     private String collaboratorId;
+
+    @NotBlank
     private String type;
+
+    @NotBlank
     private String message;
-    private String link;
-    private boolean read;
-    private LocalDateTime createdAt;
+
+    private boolean read = false;
+
+    @NotNull
+    private Instant createdAt = Instant.now();
 
     public Notification() {
+    }
+
+    public Notification(String id, String collaboratorId, String type, String message) {
+        this.id = id;
+        this.collaboratorId = collaboratorId;
+        this.type = type;
+        this.message = message;
     }
 
     public Notification(
@@ -31,15 +44,13 @@ public class Notification {
             String collaboratorId,
             String type,
             String message,
-            String link,
             boolean read,
-            LocalDateTime createdAt
+            Instant createdAt
     ) {
         this.id = id;
         this.collaboratorId = collaboratorId;
         this.type = type;
         this.message = message;
-        this.link = link;
         this.read = read;
         this.createdAt = createdAt;
     }
@@ -76,14 +87,6 @@ public class Notification {
         this.message = message;
     }
 
-    public String getLink() {
-        return link;
-    }
-
-    public void setLink(String link) {
-        this.link = link;
-    }
-
     public boolean isRead() {
         return read;
     }
@@ -92,11 +95,11 @@ public class Notification {
         this.read = read;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 }

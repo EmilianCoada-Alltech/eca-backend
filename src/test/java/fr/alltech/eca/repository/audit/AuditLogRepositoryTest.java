@@ -1,3 +1,4 @@
+
 package fr.alltech.eca.repository.audit;
 
 import fr.alltech.eca.model.audit.AuditLog;
@@ -6,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -36,10 +37,8 @@ class AuditLogRepositoryTest {
      */
     @Test
     void shouldSaveAndRetrieveAuditLog() {
-        // Préparation : définit une date fixe pour rendre le test reproductible.
-        LocalDateTime changedAt = LocalDateTime.of(
-                2026, 11, 25, 10, 30
-        );
+        // Préparation : définit une date fixe en UTC pour rendre le test reproductible.
+        Instant changedAt = Instant.parse("2026-11-25T10:30:00Z");
 
         // Préparation : crée un journal décrivant une modification
         // de la présentation d'un collaborateur.
@@ -82,5 +81,40 @@ class AuditLogRepositoryTest {
                     assertThat(found.getChangedAt())
                             .isEqualTo(changedAt);
                 });
+    }
+
+    /**
+     * Vérifie qu'aucun journal n'est retourné lorsqu'un identifiant
+     * ne correspond à aucun document.
+     */
+    @Test
+    void shouldReturnEmptyWhenAuditLogDoesNotExist() {
+        assertThat(auditLogRepository.findById("unknown-id"))
+                .isEmpty();
+    }
+
+    /**
+     * Vérifie qu'un journal d'audit peut être supprimé par son identifiant.
+     */
+    @Test
+    void shouldDeleteAuditLog() {
+        AuditLog auditLog = new AuditLog(
+                "audit-456",
+                "Collaborator",
+                "collaborator-123",
+                "presentation",
+                "Previous presentation",
+                "Updated presentation",
+                "admin-123",
+                Instant.parse("2026-11-25T10:30:00Z"),
+                "UPDATE"
+        );
+
+        auditLogRepository.save(auditLog);
+
+        auditLogRepository.deleteById("audit-456");
+
+        assertThat(auditLogRepository.findById("audit-456"))
+                .isEmpty();
     }
 }

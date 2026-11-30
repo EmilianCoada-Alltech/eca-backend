@@ -1,6 +1,8 @@
+
 package fr.alltech.eca.repository.tool;
 
 import fr.alltech.eca.model.tool.Tool;
+import fr.alltech.eca.repository.ToolRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests d'intégration du repository Tool.
- * Vérifie la persistance et la récupération des outils
- * ainsi que la conservation de leurs informations dans MongoDB.
+ * Vérifie la persistance, la récupération et la suppression
+ * des outils dans MongoDB.
  */
 @DataMongoTest
 class ToolRepositoryTest {
@@ -30,39 +32,75 @@ class ToolRepositoryTest {
 
     /**
      * Vérifie qu'un outil peut être enregistré puis récupéré
-     * avec son identifiant, son nom, sa description, son URL,
-     * sa catégorie et son statut d'activité.
+     * avec toutes ses informations.
      */
     @Test
     void shouldSaveAndRetrieveTool() {
-        // Préparation : crée un outil avec ses informations métier.
         Tool tool = new Tool(
-                "tool-123",
+                "CONFLUENCE",
                 "Confluence",
                 "Internal documentation platform",
-                "https://example.com",
-                "category-123",
-                true
+                "https://example.com"
         );
 
-        // Exécution : enregistre l'outil dans MongoDB.
         Tool savedTool = toolRepository.save(tool);
 
-        // Vérification : confirme que l'identifiant de l'outil est conservé.
-        assertThat(savedTool.getId()).isEqualTo("tool-123");
+        assertThat(savedTool.getId()).isEqualTo("CONFLUENCE");
 
-        // Récupération et vérification : recherche l'outil par son identifiant
-        // et contrôle les informations enregistrées.
-        assertThat(toolRepository.findById("tool-123"))
+        assertThat(toolRepository.findById("CONFLUENCE"))
                 .isPresent()
                 .get()
                 .satisfies(found -> {
+                    assertThat(found.getId()).isEqualTo("CONFLUENCE");
                     assertThat(found.getName()).isEqualTo("Confluence");
                     assertThat(found.getDescription())
                             .isEqualTo("Internal documentation platform");
                     assertThat(found.getUrl()).isEqualTo("https://example.com");
-                    assertThat(found.getCategoryId()).isEqualTo("category-123");
-                    assertThat(found.isActive()).isTrue();
                 });
+    }
+
+    /**
+     * Vérifie qu'un outil peut être enregistré sans description.
+     */
+    @Test
+    void shouldSaveToolWithoutDescription() {
+        Tool tool = new Tool(
+                "TEAMS",
+                "Microsoft Teams",
+                null,
+                "https://teams.microsoft.com"
+        );
+
+        toolRepository.save(tool);
+
+        assertThat(toolRepository.findById("TEAMS"))
+                .isPresent()
+                .get()
+                .satisfies(found -> {
+                    assertThat(found.getName()).isEqualTo("Microsoft Teams");
+                    assertThat(found.getDescription()).isNull();
+                    assertThat(found.getUrl())
+                            .isEqualTo("https://teams.microsoft.com");
+                });
+    }
+
+    /**
+     * Vérifie qu'un outil peut être supprimé directement
+     * à partir de son identifiant.
+     */
+    @Test
+    void shouldDeleteToolById() {
+        Tool tool = new Tool(
+                "CONFLUENCE",
+                "Confluence",
+                "Internal documentation platform",
+                "https://example.com"
+        );
+
+        toolRepository.save(tool);
+
+        toolRepository.deleteById("CONFLUENCE");
+
+        assertThat(toolRepository.findById("CONFLUENCE")).isEmpty();
     }
 }

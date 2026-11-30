@@ -3,17 +3,20 @@
 Backend du projet **ECA (Espace Collaborateur Alltech)**, une plateforme interne destinée à faciliter la collaboration
 entre les collaborateurs Alltech et à centraliser leurs informations professionnelles.
 
-Ce projet constitue le socle technique du futur Espace Collaborateur. Il se concentre sur la modélisation des données,
-leur persistance dans MongoDB et la mise en place des premières fonctionnalités backend.
+Ce projet constitue le socle technique du futur Espace Collaborateur. Il se concentre actuellement sur la modélisation
+des données, leur persistance dans MongoDB et la mise en place des fondations techniques du backend.
 
 Le projet comprend actuellement :
 
-- Une structure de données organisée autour des principales entités métier d'ECA.
+- Une architecture de données organisée autour de cinq collections MongoDB.
 - Des modèles Java et des repositories utilisant Spring Data MongoDB.
-- Des scripts Liquibase pour initialiser la base de données, insérer les données de référence et créer les index.
-- Les premières règles de validation et de cohérence des données.
-- Une API REST de gestion des référentiels, dont les premières fonctionnalités concernent les métiers (*professions*).
-- Des tests automatisés couvrant les différentes couches déjà développées.
+- Des objets embarqués pour regrouper les informations directement liées aux collaborateurs.
+- Des règles de validation des données.
+- Des scripts Liquibase pour initialiser la base de données, insérer les données initiales et créer les index.
+- Des tests automatisés couvrant les modèles et les opérations de persistance.
+
+L'API REST métier reste à développer. L'ancienne implémentation du référentiel des professions a été retirée dans le
+cadre de la simplification de l'architecture.
 
 ## Technologies utilisées
 
@@ -27,13 +30,15 @@ Le backend ECA s'appuie sur les technologies suivantes :
 | **MongoDB Community Server 9.0.8**    | Base de données NoSQL                                       |
 | **Spring Data MongoDB**               | Accès aux données et persistance des documents              |
 | **Liquibase MongoDB Extension 5.0.4** | Initialisation et évolution de la base de données           |
-| **JUnit / Spring Boot Test**          | Tests automatisés                                           |
+| **JUnit 5**                           | Tests automatisés                                           |
+| **Mockito**                           | Simulation des dépendances dans les tests                   |
+| **AssertJ**                           | Assertions dans les tests                                   |
 
 ### Outils de développement
 
 - **IntelliJ IDEA** — Développement Java.
 - **MongoDB Compass** — Consultation et administration de la base MongoDB.
-- **Docker Desktop** — Environnement de développement et conteneurisation.
+- **Docker Desktop** — Outil disponible pour de futurs besoins de conteneurisation.
 - **Git et GitHub** — Gestion du code source et du versionnement.
 
 ## Architecture du projet
@@ -43,40 +48,72 @@ maintenance et les évolutions de l'application.
 
 ### Principales couches
 
-| Couche       | Responsabilité                                                           |
-|--------------|--------------------------------------------------------------------------|
-| `config`     | Contient la configuration technique de l'application.                    |
-| `model`      | Définit les modèles métier et les documents persistés dans MongoDB.      |
-| `repository` | Assure l'accès aux collections MongoDB via Spring Data MongoDB.          |
-| `service`    | Centralise la logique métier et coordonne les opérations applicatives.   |
-| `controller` | Expose les fonctionnalités de l'application au travers d'endpoints REST. |
+| Couche       | Responsabilité                                                                      |
+|--------------|-------------------------------------------------------------------------------------|
+| `config`     | Contient la configuration technique de l'application, notamment celle de Liquibase. |
+| `model`      | Définit les modèles métier et les documents persistés dans MongoDB.                 |
+| `repository` | Assure l'accès aux collections MongoDB via Spring Data MongoDB.                     |
+| `service`    | Accueille la logique métier et les composants applicatifs communs.                  |
+| `dto`        | Destiné aux objets de transfert de données échangés avec les clients de l'API.      |
+| `mapper`     | Destiné à la conversion entre les modèles de persistance et les DTO.                |
+| `controller` | Destiné à l'exposition des fonctionnalités au travers d'endpoints REST.             |
 
-Ces différentes couches sont mises en place progressivement. Elles ne sont pas encore toutes implémentées pour chaque
-domaine fonctionnel.
+Les couches `model` et `repository` constituent actuellement le socle de persistance du projet. Les couches `dto`,
+`mapper` et `controller` sont préparées dans la structure du projet, mais restent à développer dans le cadre de la
+future API REST.
 
 ### Organisation des packages
 
 Le projet utilise `fr.alltech.eca` comme package racine. Les classes sont regroupées selon leur responsabilité et leur
 domaine fonctionnel.
 
-L'organisation principale comprend notamment :
+L'organisation actuelle est la suivante :
 
-- `config` — Configuration de l'application et composants techniques.
-- `model` — Modèles de données et objets embarqués.
-    - `collaborator` — Profils collaborateurs et déclarations de compétences.
-    - `reference` — Référentiels.
-    - `association` — Relations entre documents indépendants.
-    - `mission` — Clients et missions.
-    - `tool` — Outils internes et catégories.
-    - `audit` — Journalisation des modifications.
-    - `notification` — Notifications.
-- `repository` — Repositories Spring Data MongoDB.
+```text
+fr.alltech.eca
+|
++---config
+|
++---controller
+|
++---dto
+|
++---mapper
+|
++---model
+|   +---agency
+|   +---audit
+|   +---collaborator
+|   +---notification
+|   +---tool
+|
++---repository
+|   +---audit
+|   +---collaborator
+|   +---notification
+|
+\---service
+    \---common
+```
 
-Les packages `service` et `controller` accueillent progressivement la logique applicative et les endpoints REST.
+Les principaux domaines métier sont organisés comme suit :
+
+- `model.agency` — Agences, adresses et coordonnées géographiques.
+- `model.audit` — Journaux d'audit.
+- `model.collaborator` — Profils collaborateurs et objets embarqués associés.
+- `model.notification` — Notifications.
+- `model.tool` — Catalogue des outils internes.
+
+Les repositories sont regroupés par domaine fonctionnel. Les repositories des agences et des outils sont directement
+placés dans `repository`, tandis que ceux des collaborateurs, notifications et journaux d'audit disposent de
+sous-packages dédiés.
+
+Le package `service.common` contient les composants techniques communs, notamment `SequenceDefinitions` et
+`SequenceGenerator`.
 
 ### Flux de traitement des requêtes
 
-Le fonctionnement général suit le circuit suivant :
+L'architecture cible suit le circuit suivant :
 
 ```text
 Client HTTP
@@ -88,6 +125,9 @@ Controller
 Service
     |
     v
+Mapper / Model
+    |
+    v
 Repository
     |
     v
@@ -97,111 +137,207 @@ MongoDB
 Chaque couche possède un rôle distinct :
 
 1. **Controller :** reçoit les requêtes HTTP et prépare les réponses.
-2. **Service :** applique les règles métier et coordonne les opérations.
-3. **Repository :** effectue les opérations de lecture et d'écriture en base de données.
-4. **MongoDB :** stocke les documents et fournit les données demandées.
+2. **Service :** applique les règles métier et coordonne les opérations applicatives.
+3. **Mapper :** convertit les objets de persistance en DTO et inversement lorsque nécessaire.
+4. **Repository :** effectue les opérations de lecture et d'écriture dans MongoDB.
+5. **MongoDB :** stocke les documents et fournit les données demandées.
 
 Les réponses suivent le chemin inverse.
 
 Cette séparation permet notamment de ne pas disperser la logique métier dans les contrôleurs ou les repositories.
 
+Ce flux décrit l'architecture cible de l'API ; toutes ces couches ne sont pas encore implémentées.
+
 ### Organisation des tests
 
-Les tests sont regroupés dans `src/test/java/fr/alltech/eca` et répartis en trois grandes catégories :
+Les tests sont regroupés dans `src/test/java/fr/alltech/eca`.
 
-- **Tests des modèles :** vérification du comportement des modèles et de leurs règles de validation.
-- **Tests des repositories :** vérification de la persistance et de la récupération des données.
-- **Tests d'intégration :** vérification des interactions entre plusieurs composants et entités de la base de données.
+Ils couvrent actuellement principalement :
+
+- **Tests des modèles :** vérification du comportement des modèles, des constructeurs, des accesseurs et des règles de
+  validation.
+- **Tests des repositories :** vérification de la persistance, de la récupération et de la suppression des documents
+  dans MongoDB.
+
+Les tests des services et des contrôleurs seront ajoutés au fur et à mesure de l'implémentation de l'API.
 
 ## Structure de la base de données
 
-Le backend ECA utilise **MongoDB** comme système de gestion de base de données. La structure initiale repose sur 17
-collections indépendantes, organisées par domaine fonctionnel.
+Le backend ECA utilise **MongoDB** comme système de gestion de base de données.
+
+La nouvelle architecture repose sur cinq collections applicatives. Elle privilégie une modélisation orientée documents,
+avec le collaborateur comme entité centrale et des objets embarqués lorsque les données appartiennent directement à son
+profil.
 
 ### Collections
 
-#### Collaborateurs et organisation
-
-| Collection              | Modèle               | Description                                                  |
-|-------------------------|----------------------|--------------------------------------------------------------|
-| `collaborators`         | `Collaborator`       | Profils et informations professionnelles des collaborateurs. |
-| `agencies`              | `Agency`             | Informations relatives aux agences Alltech.                  |
-| `professions`           | `Profession`         | Référentiel des métiers.                                     |
-| `profession_categories` | `ProfessionCategory` | Catégories permettant de regrouper les métiers.              |
-| `experience_levels`     | `ExperienceLevel`    | Niveaux d'expérience professionnelle.                        |
-| `roles`                 | `Role`               | Rôles pouvant être attribués aux collaborateurs.             |
-
-#### Compétences et domaines d'expertise
-
-| Collection               | Modèle                 | Description                                 |
-|--------------------------|------------------------|---------------------------------------------|
-| `competences`            | `Competence`           | Catalogue central des compétences.          |
-| `domains`                | `Domain`               | Référentiel des domaines de compétences.    |
-| `competence_domains`     | `CompetenceDomain`     | Associations entre compétences et domaines. |
-| `profession_competences` | `ProfessionCompetence` | Associations entre métiers et compétences.  |
-
-Les déclarations individuelles de compétences sont intégrées directement aux documents `Collaborator` sous forme
-d'objets `CompetenceDeclaration`. Elles ne disposent pas de collection indépendante.
-
-#### Clients et missions
-
-| Collection              | Modèle                | Description                                   |
-|-------------------------|-----------------------|-----------------------------------------------|
-| `clients`               | `Client`              | Informations relatives aux clients.           |
-| `missions`              | `Mission`             | Missions associées aux clients.               |
-| `collaborator_missions` | `CollaboratorMission` | Affectations des collaborateurs aux missions. |
-
-#### Outils internes
-
-| Collection        | Modèle         | Description                                    |
-|-------------------|----------------|------------------------------------------------|
-| `tools`           | `Tool`         | Catalogue des outils et applications internes. |
-| `tool_categories` | `ToolCategory` | Catégories permettant de regrouper les outils. |
-
-#### Fonctionnalités transversales
-
 | Collection      | Modèle         | Description                                                  |
 |-----------------|----------------|--------------------------------------------------------------|
-| `audit_logs`    | `AuditLog`     | Historique des modifications et informations de traçabilité. |
+| `collaborators` | `Collaborator` | Profils et informations professionnelles des collaborateurs. |
+| `agencies`      | `Agency`       | Informations relatives aux agences Alltech.                  |
+| `tools`         | `Tool`         | Catalogue des outils internes officiels.                     |
 | `notifications` | `Notification` | Notifications destinées aux collaborateurs.                  |
+| `audit_logs`    | `AuditLog`     | Journaux des modifications et informations de traçabilité.   |
+
+### Collaborateurs
+
+La collection `collaborators` constitue le cœur de la base de données.
+
+Chaque document représente un collaborateur et contient notamment :
+
+- Son identifiant AD, utilisé comme identifiant MongoDB (`_id`).
+- Son prénom, son nom et son adresse e-mail.
+- Son code agence (`agencyCode`).
+- Sa présentation et l'URL de sa photo.
+- L'état d'avancement de son onboarding.
+- Ses tags professionnels.
+- Ses préférences concernant les outils officiels.
+- Ses outils personnels.
+
+Les informations directement liées au profil sont regroupées dans le document collaborateur lorsque cela est pertinent.
+
+Les collaborateurs sont destinés à être visibles dans l'annuaire dès la création de leur compte, indépendamment de
+l'état de leur onboarding.
+
+### Tags
+
+Les informations professionnelles sont représentées par une liste de tags embarqués dans le document collaborateur.
+
+Chaque tag contient deux propriétés :
+
+- `type` — Catégorie du tag.
+- `value` — Valeur associée.
+
+Les types actuellement utilisés dans les données de développement comprennent notamment :
+
+- `profession`
+- `competence`
+- `client`
+- `mission`
+- `expertise`
+- `solicitable`
+
+Les types et les valeurs sont représentés par des chaînes de caractères. La nomenclature définitive reste susceptible
+d'évoluer selon les besoins fonctionnels.
+
+### Agences
+
+Les agences disposent de leur propre collection.
+
+Chaque agence possède notamment :
+
+- Un identifiant significatif correspondant à son code.
+- Un nom.
+- Une adresse embarquée.
+- Une localisation géographique facultative, représentée par une latitude et une longitude.
+
+Le collaborateur conserve son `agencyCode`, qui permet de retrouver l'agence correspondante.
+
+### Outils
+
+Deux catégories d'informations relatives aux outils sont distinguées.
+
+#### Catalogue officiel
+
+La collection `tools` contient les informations des outils internes gérés par Alltech :
+
+- `id` — Identifiant de l'outil.
+- `name` — Nom de l'outil.
+- `description` — Description facultative.
+- `url` — Adresse de l'outil.
+
+#### Préférences et outils personnels
+
+Les préférences concernant les outils officiels sont stockées dans le document collaborateur sous la forme d'une liste
+`toolPreferences`.
+
+Chaque préférence contient :
+
+- `toolId` — Identifiant de l'outil officiel.
+- `visible` — Indique si l'outil doit être affiché.
+- `position` — Position d'affichage.
+
+Les collaborateurs peuvent également déclarer leurs propres outils dans `personalTools`. Ces objets embarqués
+contiennent :
+
+- `name` — Nom de l'outil.
+- `description` — Description facultative.
+- `url` — Adresse de l'outil.
+- `visible` — Indique si l'outil doit être affiché.
+- `position` — Position d'affichage.
+
+Les informations du catalogue officiel ne sont pas dupliquées dans les préférences individuelles.
+
+### Notifications
+
+Les notifications sont stockées dans une collection indépendante.
+
+Chaque notification est associée à un collaborateur et contient notamment :
+
+- Son identifiant.
+- L'identifiant du collaborateur destinataire (`collaboratorId`).
+- Son type.
+- Son message.
+- Son état de lecture (`read`).
+- Sa date de création (`createdAt`).
+
+### Journalisation des modifications
+
+La collection `audit_logs` est destinée à conserver les informations relatives aux modifications effectuées sur les
+données de l'application.
+
+Un journal peut notamment contenir :
+
+- Le type et l'identifiant de l'entité concernée.
+- Le nom du champ modifié.
+- L'ancienne et la nouvelle valeur.
+- L'identifiant de l'auteur de la modification.
+- La date de modification.
+- Le type d'action effectué.
+
+Les modalités définitives de journalisation restent à préciser.
 
 ### Identifiants et relations
 
-Chaque modèle indépendant possède un identifiant de type `String`, correspondant au champ `_id` de MongoDB. Si aucun
-identifiant n'est fourni lors de la création d'un document, MongoDB en génère automatiquement un.
+Les identifiants des documents indépendants sont représentés par des chaînes de caractères (`String`) dans les modèles
+Java.
 
-Les relations entre documents sont représentées par des identifiants stockés dans des attributs tels que `agencyId`,
-`professionId` ou `clientId`.
+L'identifiant du collaborateur correspond à son identifiant Active Directory et est utilisé comme `_id` dans MongoDB.
 
-Ces références sont **logiques** : contrairement aux clés étrangères d'une base relationnelle, MongoDB ne garantit pas
-automatiquement l'existence des documents référencés. La cohérence de ces relations doit être assurée par la logique
-applicative.
+Les références entre documents sont représentées par des identifiants ou des codes significatifs stockés dans les
+attributs concernés.
 
-Certaines relations sont représentées dans des collections d'association dédiées :
+Par exemple :
 
-- `CompetenceDomain` relie les compétences aux domaines d'expertise.
-- `ProfessionCompetence` relie les métiers aux compétences correspondantes.
-- `CollaboratorMission` relie les collaborateurs aux missions.
+- `agencyCode` permet de retrouver l'agence d'un collaborateur.
+- `toolId` permet de retrouver un outil officiel depuis une préférence individuelle.
+- `collaboratorId` permet d'associer une notification à son destinataire.
+
+Ces références sont **logiques** : MongoDB ne garantit pas automatiquement l'existence des documents référencés. Leur
+cohérence doit être assurée par la logique applicative.
 
 ### Documents embarqués
 
-Le modèle `CompetenceDeclaration` est intégré directement dans le document `Collaborator`, sous forme de tableau.
+Plusieurs objets sont intégrés directement dans les documents qui les contiennent :
 
-Il ne possède ni collection ni identifiant MongoDB indépendant. Son cycle de vie dépend du document collaborateur qui le
-contient.
+- `AgencyAddress` et `GeoLocation` dans `Agency`.
+- `Tag`, `ToolPreference` et `PersonalTool` dans `Collaborator`.
+
+Ces objets ne possèdent pas de collection indépendante. Leur cycle de vie dépend du document qui les contient.
 
 ### Conventions de modélisation
 
-La conception de la base repose sur les conventions suivantes :
+La conception actuelle repose sur les conventions suivantes :
 
 - Les noms techniques des modèles, attributs et collections sont en anglais.
-- Les entités indépendantes disposent de leur propre collection.
-- Les relations entre entités utilisent des identifiants de type `String`.
-- Les relations nécessitant une association dédiée utilisent des collections spécifiques.
-- Les objets appartenant directement à une entité peuvent être intégrés sous forme de documents embarqués.
+- Les documents indépendants disposent de leur propre collection.
+- Les informations étroitement liées à un collaborateur sont embarquées dans son document.
+- Les références entre documents utilisent des identifiants ou codes significatifs.
+- La cohérence des références entre collections est assurée par la logique applicative.
+- Les validations des objets embarqués sont propagées depuis leurs documents parents lorsque nécessaire.
 
-La modélisation initiale est implémentée dans le projet, mais certains choix et règles métier restent à confirmer et
-pourront évoluer selon les besoins fonctionnels.
+Cette architecture privilégie les documents autonomes et limite les collections d'association et les référentiels
+indépendants lorsque leur séparation n'apporte pas de bénéfice fonctionnel identifié.
 
 ## Initialisation de la base de données
 
@@ -209,67 +345,94 @@ L'initialisation et l'évolution de la base de données sont gérées par **Liqu
 `liquibase-mongodb`.
 
 Les changements sont définis dans des fichiers XML appelés *changelogs*. Ils permettent de versionner les opérations de
-création des collections, d'insertion des données initiales et de création des index.
+création des collections, de création des index et d'insertion des données initiales.
 
 ### Organisation des fichiers
 
-Les fichiers Liquibase sont regroupés dans `src/main/resources/db/changelog/` :
+Les changelogs sont regroupés dans `src/main/resources/db/changelog/` :
 
 ```text
-src/main/resources/
-└── db/
-    └── changelog/
-        ├── db.changelog-master.xml
-        ├── changes/
-        │   ├── 001-create-collections.xml
-        │   └── 002-create-indexes.xml
-        └── data/
-            ├── 001-insert-profession-categories.xml
-            ├── 002-insert-professions.xml
-            ├── 003-insert-agencies.xml
-            ├── 004-insert-experience-levels.xml
-            ├── 005-insert-roles.xml
-            └── ...
+db/changelog/
+|
++---db.changelog-master.xml
+|
++---db.changelog-structure.xml
+|
++---db.changelog-seed.xml
+|
++---changes
+|   +---001-create-collections.xml
+|   \---002-create-indexes.xml
+|
+\---data
+    +---seed.xml
+    +---014-insert-agencies.xml
+    +---015-insert-tools.xml
+    +---016-insert-collaborators.xml
+    \---017-insert-notifications.xml
 ```
 
-Le fichier `db.changelog-master.xml` constitue le point d'entrée de Liquibase. Il référence les différents changelogs
-dans leur ordre d'exécution :
+Le fichier `db.changelog-master.xml` constitue le point d'entrée de Liquibase. Il référence les changelogs de structure
+et de données initiales.
 
-1. Création des collections.
-2. Insertion des données initiales.
-3. Création des index.
+Le fichier `db.changelog-structure.xml` regroupe les opérations de création des collections et des index.
+
+Le fichier `db.changelog-seed.xml` référence `data/seed.xml`, qui regroupe les fichiers d'insertion des données
+initiales.
 
 ### Organisation des changesets
 
-Les changesets suivent une numérotation séquentielle :
+Les changements sont organisés selon les catégories suivantes :
 
-| Plage     | Type      | Contenu                                     |
-|-----------|-----------|---------------------------------------------|
-| `001–017` | Structure | Création des 17 collections MongoDB.        |
-| `018–075` | Données   | Insertion des données initiales et de test. |
-| `076–106` | Index     | Création de 31 index.                       |
+| Plage     | Type      | Contenu                                              |
+|-----------|-----------|------------------------------------------------------|
+| `001–005` | Structure | Création des cinq collections applicatives.          |
+| `006–013` | Index     | Création des huit index.                             |
+| `014–017` | Données   | Insertion des données initiales et de démonstration. |
 
-Les données initiales alimentent notamment les référentiels des métiers, catégories, agences, niveaux d'expérience,
-rôles, domaines et compétences.
+Les données initiales comprennent :
 
-Les données de démonstration et de test sont fictives et ne représentent pas des collaborateurs ou clients réels
+- Les agences Alltech.
+- Le catalogue des outils officiels.
+- Les profils collaborateurs de démonstration.
+- Une notification de démonstration.
+
+Les données de démonstration sont fictives et ne représentent pas nécessairement des collaborateurs ou des clients réels
 d'Alltech.
+
+La collection `audit_logs` est initialisée sans entrée artificielle.
+
+### Index MongoDB
+
+Les index sont définis pour soutenir les principales recherches et opérations de consultation.
+
+Ils concernent notamment :
+
+- Les recherches de collaborateurs par prénom et nom.
+- Le filtrage des collaborateurs par agence.
+- Le filtrage par type et valeur de tag.
+- La consultation des notifications par collaborateur, état de lecture et date de création.
+- La consultation des journaux d'audit par entité, date et auteur.
+
+Les index pourront être ajustés lorsque les requêtes réelles de l'API seront définies et que leurs performances auront
+été évaluées.
 
 ### Configuration et activation
 
-L'exécution de Liquibase est contrôlée par la propriété `eca.liquibase.enabled`.
+L'exécution de Liquibase est contrôlée par la propriété :
 
-La configuration documentée distingue deux environnements :
+`eca.liquibase.enabled`
 
-| Environnement            | Base MongoDB | Liquibase |
-|--------------------------|--------------|-----------|
-| Configuration par défaut | `eca`        | Désactivé |
-| Profil de test           | `eca_test`   | Activé    |
+La connexion à MongoDB est configurée à l'aide de :
 
-L'initialisation est assurée par une configuration Java personnalisée, située dans `LiquibaseConfiguration`.
+`spring.mongodb.uri`
 
-Au démarrage de l'application, un `ApplicationRunner` vérifie si Liquibase est activé. Si c'est le cas, il charge le
-changelog principal et exécute les changements non encore appliqués.
+La configuration Java personnalisée est située dans `LiquibaseConfiguration`.
+
+Cette configuration contrôle l'exécution du changelog principal en fonction de l'activation de Liquibase.
+
+L'URI MongoDB détermine la base de données cible. Il est donc important de vérifier la configuration utilisée avant
+toute opération d'initialisation ou de réinitialisation.
 
 ### Suivi des migrations
 
@@ -280,8 +443,8 @@ Liquibase conserve l'historique des changements exécutés dans deux collections
 
 Ce mécanisme permet de suivre les migrations et d'éviter de réexécuter les changesets déjà appliqués.
 
-La structure des changelogs permet également de faire évoluer progressivement la base en ajoutant de nouveaux
-changements sans modifier ceux qui ont déjà été exécutés.
+Les évolutions de la structure de la base doivent être réalisées en ajoutant de nouveaux changements Liquibase plutôt
+qu'en modifiant arbitrairement les changements déjà exécutés.
 
 ## Installation et configuration locale
 
@@ -295,281 +458,257 @@ Avant de lancer le backend, les outils suivants doivent être disponibles :
 
 Le projet utilise Maven Wrapper (`mvnw`), il n'est donc pas nécessaire d'installer Maven globalement.
 
+Les outils suivants sont également utilisés pendant le développement :
+
+- IntelliJ IDEA.
+- MongoDB Compass.
+- Docker Desktop.
+
+### Récupération du projet
+
+Depuis un terminal :
+
+```powershell
+git clone <repository-url>
+cd eca-backend
+```
+
 ### Configuration MongoDB
 
 Le développement repose sur une instance MongoDB locale accessible avec les paramètres suivants :
 
-| Paramètre               | Valeur      |
-|-------------------------|-------------|
-| Hôte                    | `localhost` |
-| Port                    | `27017`     |
-| Base principale         | `eca`       |
-| Base de test            | `eca_test`  |
-| Authentification locale | Désactivée  |
+| Paramètre                                 | Valeur               |
+|-------------------------------------------|----------------------|
+| Hôte                                      | `localhost`          |
+| Port                                      | `27017`              |
+| Base principale                           | `eca`                |
+| Base de développement et d'initialisation | `eca_test`           |
+| Base des tests automatisés                | `eca_automated_test` |
 
-Deux bases distinctes permettent de séparer les données de l'application des données utilisées pour les tests et les
-initialisations expérimentales.
+Ces bases permettent de séparer les données de l'application, les opérations d'initialisation manuelle et les tests
+automatisés.
+
+**Attention :** les scripts de réinitialisation sont destinés à la base `eca_test`. Ne les exécutez pas contre la base
+principale `eca`.
 
 ### Configuration Spring Boot
 
-La connexion MongoDB et l'activation de Liquibase sont contrôlées par deux propriétés :
+La connexion MongoDB et l'activation de Liquibase sont contrôlées par les propriétés suivantes :
 
 | Propriété               | Rôle                                                           |
 |-------------------------|----------------------------------------------------------------|
 | `spring.mongodb.uri`    | Définit l'URI de connexion et la base de données cible.        |
 | `eca.liquibase.enabled` | Active ou désactive l'initialisation de la base par Liquibase. |
 
-La configuration par défaut cible la base `eca`, tandis que la configuration de test utilise `eca_test`.
+La configuration doit être adaptée à l'environnement d'exécution.
 
-L'initialisation Liquibase doit être activée explicitement avec `eca.liquibase.enabled`.
+Avant de lancer l'application ou les scripts d'initialisation, vérifiez toujours la base MongoDB ciblée et l'état
+d'activation de Liquibase.
 
-### Remarque sur les environnements
+### Initialisation de la base de développement
 
-La configuration locale est destinée au développement et aux tests. Elle ne constitue pas une configuration de
-production.
+Les scripts PowerShell d'administration de la base se trouvent dans le répertoire `scripts/db/` :
 
-La sécurisation d'une instance de production — authentification, gestion des droits, chiffrement des communications et
-sauvegardes — relève de l'infrastructure gérée par Alltech.
+| Script                    | Fonction                                                            |
+|---------------------------|---------------------------------------------------------------------|
+| `db-init.ps1`             | Initialise la base de données.                                      |
+| `db-seed.ps1`             | Exécute les opérations d'insertion des données initiales.           |
+| `db-reset.ps1`            | Réinitialise la base de développement après confirmation explicite. |
+| `db-status.ps1`           | Vérifie la connexion, les collections et l'état des changelogs.     |
+| `Invoke-EcaLiquibase.ps1` | Centralise l'exécution de Liquibase.                                |
+
+Pour vérifier l'état de la base :
+
+```powershell
+.\scripts\db\db-status.ps1
+```
+
+Pour initialiser la base :
+
+```powershell
+.\scripts\db\db-init.ps1
+```
+
+Pour exécuter les opérations de seed :
+
+```powershell
+.\scripts\db\db-seed.ps1
+```
+
+La réinitialisation de la base `eca_test` est une opération destructive. Le script demande une confirmation explicite
+avant de poursuivre.
+
+### Lancer l'application
+
+Depuis la racine du projet :
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+### Compiler le projet
+
+```powershell
+.\mvnw.cmd clean compile
+```
 
 ## API REST
 
-Le backend expose progressivement des endpoints REST destinés aux applications clientes.
+L'API REST métier du backend ECA reste à développer.
 
-Les routes utilisent le préfixe `/api`. Les données de référence sont regroupées sous `/api/references`.
+L'ancienne implémentation du référentiel des professions a été retirée dans le cadre de la refonte de l'architecture et
+de la simplification du modèle de données.
 
-Les échanges sont réalisés au format JSON. Les données exposées sont structurées à l'aide de DTO (*Data Transfer
-Objects*) : les modèles de persistance MongoDB ne sont pas directement retournés par l'API.
+La future API devrait couvrir les principaux domaines fonctionnels suivants,
+sous réserve de validation des besoins et des règles métier :
 
-### Référentiel des professions
+- **Collaborateurs** — Consultation de l'annuaire et des profils collaborateurs.
+- **Agences** — Consultation des informations relatives aux agences Alltech.
+- **Outils** — Consultation du catalogue officiel des outils internes.
+- **Notifications** — Consultation et gestion de l'état de lecture des notifications.
+- **Journalisation** — Traçabilité des modifications selon les règles qui seront définies.
 
-La première API de référence implémentée permet de gérer les professions stockées dans la collection `professions`.
+### Architecture cible
 
-Chaque profession est associée à une catégorie (`categoryId`) et possède un champ `active` permettant de contrôler sa
-disponibilité.
+L'API suivra une architecture en couches reposant sur :
 
-#### Endpoints disponibles
+- Des **DTO** pour définir les données reçues et retournées par les endpoints.
+- Des **mappers** pour convertir les modèles de persistance et les DTO.
+- Des **services** pour centraliser la logique métier.
+- Des **controllers** pour exposer les endpoints REST.
 
-| Méthode  | Endpoint                             | Description                                             | Réponse nominale |
-|----------|--------------------------------------|---------------------------------------------------------|------------------|
-| `GET`    | `/api/references/professions/active` | Récupérer les professions actives.                      | `200 OK`         |
-| `GET`    | `/api/references/professions/all`    | Récupérer toutes les professions, actives et inactives. | `200 OK`         |
-| `GET`    | `/api/references/professions/{id}`   | Récupérer une profession par son identifiant.           | `200 OK`         |
-| `POST`   | `/api/references/professions`        | Créer une profession.                                   | `201 Created`    |
-| `PUT`    | `/api/references/professions/{id}`   | Modifier une profession existante.                      | `200 OK`         |
-| `DELETE` | `/api/references/professions/{id}`   | Désactiver une profession.                              | `204 No Content` |
+Les modèles MongoDB ne seront pas directement exposés aux applications clientes.
 
-Les endpoints de consultation retournent une liste vide lorsqu'aucun résultat ne correspond à la recherche. Une
-profession ou une catégorie introuvable entraîne une réponse `404 Not Found` pour les opérations concernées.
+### Authentification et gestion des accès
 
-#### Création et modification
+L'intégration avec Active Directory et Keycloak n'est pas incluse dans le périmètre actuel du développement backend.
 
-Les opérations de création et de modification utilisent le DTO `ProfessionRequest` :
+L'architecture de l'API devra néanmoins permettre une intégration ultérieure avec les mécanismes d'authentification et
+de gestion des autorisations mis en place par Alltech.
 
-```json
-{
-  "name": "Backend Developer",
-  "description": "Develops backend services and APIs.",
-  "categoryId": "CAT-001"
-}
-```
-
-Lors de la création :
-
-- L'existence de la catégorie est vérifiée.
-- Un identifiant est généré à l'aide de `SequenceGenerator`.
-- La profession est créée avec `active` initialisé à `true`.
-- Les modifications sont enregistrées dans `audit_logs`.
-
-Lors d'une modification, seuls les champs ayant effectivement changé sont mis à jour. Le champ `active` n'est pas
-modifié par cet endpoint.
-
-#### Désactivation
-
-La suppression d'une profession est logique (*soft delete*). Le document est conservé dans MongoDB et son champ `active`
-passe à `false`.
-
-Cette opération est également enregistrée dans `audit_logs`. Une profession déjà inactive ne génère pas de nouvelle
-entrée d'audit lors d'une nouvelle demande de désactivation.
-
-### DTO de réponse
-
-Les endpoints utilisent `ProfessionResponse` pour exposer les informations d'une profession :
-
-```json
-{
-  "id": "PROF-063",
-  "name": "Backend Developer",
-  "description": "Develops backend services and APIs.",
-  "categoryId": "CAT-001",
-  "active": true
-}
-```
-
-La conversion entre le modèle `Profession` et le DTO `ProfessionResponse` est assurée par `ProfessionMapper`.
-
-### Journalisation des modifications
-
-Les opérations de création, de modification et de désactivation sont tracées dans la collection `audit_logs`.
-
-Les entrées permettent notamment de conserver :
-
-- Le type et l'identifiant de l'entité concernée.
-- Le nom du champ modifié.
-- L'ancienne et la nouvelle valeur.
-- L'auteur et la date de la modification.
+Les règles d'accès aux différentes fonctionnalités restent à définir avec les interlocuteurs concernés.
 
 ### Évolution de l'API
 
-L'API est encore en développement. Le référentiel des professions constitue la première fonctionnalité exposée. Les
-autres domaines fonctionnels pourront progressivement disposer de leurs propres endpoints.
+Les endpoints et leurs contrats seront définis progressivement à partir des besoins fonctionnels confirmés et du nouveau
+modèle de données.
 
 ## Tests automatisés
 
-Le projet dispose de plusieurs niveaux de tests afin de vérifier le comportement des modèles, la persistance des données
-dans MongoDB et le fonctionnement des fonctionnalités API déjà développées.
+Le projet dispose de tests automatisés couvrant les modèles MongoDB et la couche repository.
 
-Les tests sont regroupés dans `src/test/java/fr/alltech/eca`.
+### Technologies utilisées
 
-### Tests des modèles
+- **JUnit 5** — Exécution des tests.
+- **Mockito** — Simulation des dépendances lorsque nécessaire.
+- **AssertJ** — Vérification des résultats.
+- **Spring Boot Test** — Tests intégrés à l'environnement Spring.
+- **Spring Boot Test** — Tests du contexte Spring et de la couche de persistance MongoDB.
 
-Les tests unitaires vérifient les méthodes de validation des modèles et les règles actuellement implémentées.
+### Couverture actuelle
 
-Deux modèles disposent notamment de tests dédiés :
+Les tests couvrent notamment :
 
-- **`CompetenceDeclaration`** — Vérification de la cohérence des déclarations de compétences, notamment l'utilisation de
-  `competenceId` et `customName`, ainsi que les limites associées aux déclarations.
-- **`Collaborator`** — Vérification des déclarations de compétences embarquées et des limites suivantes :
-    - Trois déclarations maximum avec `expertise = true`.
-    - Deux déclarations maximum avec `solicitable = true`.
+- La création et la validation des modèles.
+- Les valeurs par défaut et les contraintes de validation.
+- Les opérations de persistance des repositories.
+- Les recherches et critères de requête définis dans les repositories.
 
-### Tests des repositories
+Les tests portent sur les modèles et repositories actuellement présents dans le projet : Collaborator, Agency, Tool,
+Notification et AuditLog, ainsi que leurs objets embarqués.
 
-Les tests de persistance vérifient les opérations de création, d'enregistrement et de récupération des documents à
-travers Spring Data MongoDB.
+### Exécution des tests
 
-Les dix-sept modèles indépendants disposent de classes de tests dédiées, couvrant notamment :
+Depuis la racine du projet, exécuter :
 
-- Les entités métier et les référentiels.
-- Les collections d'association.
-- Les outils et leurs catégories.
-- Les données de journalisation et les notifications.
+```powershell
+.\mvnw.cmd clean test
+```
 
-### Tests d'intégration
+Pour compiler le projet sans exécuter les tests :
 
-Les tests d'intégration vérifient les relations logiques entre plusieurs documents MongoDB.
+```powershell
+.\mvnw.cmd clean compile
+```
 
-Les associations couvertes comprennent notamment :
+### Isolation des données de test
 
-| Classe de test                          | Relation vérifiée                     |
-|-----------------------------------------|---------------------------------------|
-| `CollaboratorCompetenceIntegrationTest` | Collaborateur et compétence           |
-| `ProfessionCategoryIntegrationTest`     | Profession et catégorie de profession |
-| `CompetenceDomainIntegrationTest`       | Compétence et domaine                 |
-| `ProfessionCompetenceIntegrationTest`   | Profession et compétence              |
-| `CollaboratorMissionIntegrationTest`    | Collaborateur et mission              |
-| `ToolCategoryIntegrationTest`           | Outil et catégorie d'outil            |
+Les tests automatisés doivent utiliser une base MongoDB dédiée afin de ne pas modifier les données de développement ou
+de production.
 
-Ces tests vérifient que les identifiants stockés dans les documents permettent de retrouver les entités associées. Ils
-ne garantissent pas automatiquement l'existence de toutes les références lors de chaque opération de persistance.
+La base `eca_automated_test` est réservée à cet usage. La base `eca` ne doit jamais être utilisée pour les tests
+automatisés.
 
-### Tests de l'API des professions
-
-L'API des professions dispose de tests répartis sur trois couches :
-
-| Classe de test             | Vérifications                                                                                     |
-|----------------------------|---------------------------------------------------------------------------------------------------|
-| `ProfessionRepositoryTest` | Persistance et récupération des professions.                                                      |
-| `ProfessionServiceTest`    | Consultation, création, modification, désactivation, validation des catégories et journalisation. |
-| `ProfessionControllerTest` | Endpoints HTTP, réponses JSON, codes HTTP et gestion des erreurs.                                 |
-
-Les tests utilisent notamment :
-
-- **JUnit 5** pour l'exécution des tests.
-- **Mockito** pour isoler les composants et simuler leurs dépendances.
-- **AssertJ** pour les assertions.
-- **Spring Boot Test**, `@DataMongoTest`, `@WebMvcTest` et `MockMvc` pour tester les différentes couches.
-
-### Isolation des tests
-
-Les tests de persistance utilisent une base MongoDB distincte :
-
-`eca_test`
-
-Les classes concernées nettoient les données après chaque test, notamment avec `@AfterEach`. Pour les tests impliquant
-plusieurs repositories, chaque repository concerné fait l'objet d'un nettoyage explicite.
-
-Cette organisation limite les interactions entre les tests et évite de modifier accidentellement les données de la base
-principale `eca`.
-
-### Limites de la couverture actuelle
-
-La couverture actuelle ne vérifie pas encore tous les aspects du système. Restent notamment à approfondir :
-
-- La vérification systématique de l'existence des documents référencés.
-- Les règles de suppression ou de désactivation des éléments encore référencés.
-- Les règles métier définitives concernant les déclarations personnalisées.
-- Les recherches multicritères.
-- Les performances sur des volumes représentatifs de données.
-- L'efficacité des index sur les requêtes réelles de l'application.
+Les tests doivent rester indépendants et reproductibles : leur exécution ne doit pas dépendre de données laissées par
+une exécution précédente.
 
 ## Périmètre actuel et évolutions
 
 ### État actuel du projet
 
-La première phase du backend ECA a permis de mettre en place un socle technique comprenant :
+La refonte du backend ECA a permis de mettre en place un socle technique simplifié, organisé autour de cinq collections
+MongoDB :
 
-- Les 17 collections MongoDB et leurs modèles Java.
-- Les 17 repositories Spring Data MongoDB.
-- Les relations entre les principales entités métier.
-- Les scripts Liquibase pour la création des collections, l'insertion des données initiales et la création des index.
-- Les premières règles de validation des collaborateurs et de leurs déclarations de compétences.
-- Les tests unitaires, de persistance et d'intégration.
-- Une première API REST dédiée au référentiel des professions.
+- `collaborators` — Profils des collaborateurs et informations associées.
+- `agencies` — Informations relatives aux agences Alltech.
+- `tools` — Catalogue officiel des outils internes.
+- `notifications` — Notifications destinées aux collaborateurs.
+- `audit_logs` — Journalisation des modifications.
 
-Ce socle constitue la base des développements applicatifs à venir.
+Le socle technique comprend actuellement :
+
+- Les modèles Java et leurs objets embarqués.
+- Les repositories Spring Data MongoDB.
+- Les règles de validation des données.
+- Les scripts Liquibase pour créer les collections et les index, et insérer les données initiales.
+- Des données de référence et de démonstration.
+- Des scripts PowerShell pour initialiser, alimenter, réinitialiser et vérifier la base de développement.
+- Des tests automatisés couvrant les modèles et les repositories.
+
+Cette refonte privilégie une architecture orientée documents : les informations propres à un collaborateur sont
+regroupées dans son document lorsque cela est pertinent, tandis que les données partagées disposent de collections
+indépendantes.
 
 ### Fonctionnalités restant à développer
 
-Les éléments suivants ne font pas encore partie de l'implémentation actuelle :
+Les prochaines étapes du développement comprennent notamment :
 
-- Le développement de l'interface utilisateur et du frontend.
-- L'intégration avec Active Directory et la synchronisation automatique des collaborateurs.
-- L'authentification et la gestion des accès en environnement de production.
-- L'intégration avec Microsoft Teams et les autres outils externes.
-- Le déploiement et l'administration de l'infrastructure de production.
-- La connexion aux systèmes RH et la synchronisation de leurs données.
-- L'extension des services métier et des endpoints REST aux autres domaines fonctionnels.
+- La conception et l'implémentation de l'API REST métier.
+- La définition des DTO, mappers, services et controllers.
+- La mise en place des opérations de consultation et de mise à jour des profils collaborateurs.
+- La consultation des agences et du catalogue officiel des outils.
+- La gestion des notifications.
+- La définition des règles fonctionnelles de journalisation et l'intégration de l'audit.
+- La documentation des contrats et comportements de l'API.
 
-Ces fonctionnalités pourront être développées dans les phases ultérieures, selon les besoins et les décisions
-d'architecture définis avec Alltech.
+Les fonctionnalités frontend, l'intégration avec les systèmes externes et le déploiement en production seront traités
+dans les phases ultérieures du projet.
 
 ### Points restant à confirmer
 
-Certains choix fonctionnels et techniques nécessitent encore une validation auprès des interlocuteurs Alltech,
-notamment :
+Certains choix fonctionnels nécessitent encore une validation auprès des interlocuteurs Alltech :
 
-- Les règles de gestion des collaborateurs et de leurs affectations aux agences.
-- La nomenclature des niveaux d'expérience.
-- Les règles de gestion des compétences personnalisées et des domaines.
-- Les règles d'attribution des rôles.
-- La gestion des outils internes et de leurs catégories.
-- Les événements devant être journalisés ou déclencher des notifications.
-- Les règles de gestion des clients, des missions et des affectations.
-- Les règles de cohérence applicables aux références entre documents.
+- La nomenclature définitive des types de tags et les règles associées.
+- Les modalités de synchronisation des informations collaborateurs depuis Active Directory.
+- Les règles d'attribution et de gestion des accès via les mécanismes externes à ECA.
+- Les règles de gestion du catalogue officiel des outils.
+- Les événements devant être journalisés et les informations à conserver dans les journaux d'audit.
+- Les règles de création, de lecture et de traitement des notifications.
+- Les règles de gestion des références entre les documents MongoDB.
 
 La modélisation et les règles métier pourront évoluer en fonction des réponses apportées et des besoins fonctionnels
-précisés.
+confirmés.
 
 ### Documentation complémentaire
 
-Les documents suivants détaillent les différents aspects du projet :
+La documentation du projet est organisée dans le répertoire `docs/`.
 
-| Document                     | Contenu                                                         |
-|------------------------------|-----------------------------------------------------------------|
-| `documentation-technique.md` | Architecture, environnement technique, implémentation et tests. |
-| `conception-bdd.md`          | Modèles de données, collections et relations.                   |
-| `initialisation-bdd.md`      | Configuration et fonctionnement de Liquibase.                   |
-| `api-reference.md`           | Endpoints REST, DTO et comportements de l'API.                  |
+Elle couvre notamment :
 
-Ces documents constituent les références détaillées pour comprendre et faire évoluer le backend ECA.
+- La conception du modèle de données MongoDB.
+- L'initialisation de la base et le fonctionnement de Liquibase.
+- Les scripts PowerShell de gestion de la base de données.
+- L'architecture technique et les choix d'implémentation.
+
+Les documents seront maintenus à jour au fur et à mesure de l'évolution du backend.
 

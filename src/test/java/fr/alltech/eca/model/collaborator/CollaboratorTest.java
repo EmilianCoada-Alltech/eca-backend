@@ -1,163 +1,173 @@
+
 package fr.alltech.eca.model.collaborator;
 
-import fr.alltech.eca.common.enums.CompetenceSource;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests unitaires des règles de validation du modèle Collaborator.
- * Vérifie notamment les limites concernant les déclarations d'expertise
- * et les compétences pour lesquelles un collaborateur accepte d'être sollicité.
- */
 class CollaboratorTest {
 
-    // Règle 2 : maximum de 3 déclarations d'expertise.
+    private static ValidatorFactory validatorFactory;
+    private static Validator validator;
 
-    /**
-     * Vérifie qu'un collaborateur peut ne déclarer aucune expertise.
-     */
-    @Test
-    void shouldAcceptCollaboratorWithNoExpertise() {
-        Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(false, false),
-                competence(false, false)
-        ));
-
-        // Vérification : aucune exception ne doit être levée.
-        assertThatCode(collaborator::validate)
-                .doesNotThrowAnyException();
+    @BeforeAll
+    static void setUp() {
+        validatorFactory = Validation.buildDefaultValidatorFactory();
+        validator = validatorFactory.getValidator();
     }
 
-    /**
-     * Vérifie qu'un collaborateur peut déclarer une seule expertise.
-     */
-    @Test
-    void shouldAcceptCollaboratorWithOneExpertise() {
-        Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(true, false),
-                competence(false, false)
-        ));
-
-        // Vérification : une déclaration d'expertise est autorisée.
-        assertThatCode(collaborator::validate)
-                .doesNotThrowAnyException();
+    @AfterAll
+    static void tearDown() {
+        validatorFactory.close();
     }
 
-    /**
-     * Vérifie qu'un collaborateur peut déclarer exactement trois expertises.
-     */
     @Test
-    void shouldAcceptCollaboratorWithThreeExpertise() {
-        Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(true, false),
-                competence(true, false),
-                competence(true, false)
-        ));
+    void shouldCreateCollaboratorWithProvidedIdentity() {
+        Collaborator collaborator = new Collaborator(
+                "AD-123456",
+                "Jean",
+                "Dupont",
+                "jean.dupont@alltech.fr",
+                "NIORT"
+        );
 
-        // Vérification : la limite maximale est respectée.
-        assertThatCode(collaborator::validate)
-                .doesNotThrowAnyException();
+        assertEquals("AD-123456", collaborator.getAdIdentifier());
+        assertEquals("Jean", collaborator.getFirstName());
+        assertEquals("Dupont", collaborator.getLastName());
+        assertEquals("jean.dupont@alltech.fr", collaborator.getEmail());
+        assertEquals("NIORT", collaborator.getAgencyCode());
     }
 
-    /**
-     * Vérifie qu'une validation échoue lorsque le collaborateur
-     * déclare plus de trois expertises.
-     */
     @Test
-    void shouldRejectCollaboratorWithMoreThanThreeExpertise() {
+    void shouldHaveDefaultValues() {
         Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(true, false),
-                competence(true, false),
-                competence(true, false),
-                competence(true, false)
-        ));
 
-        // Vérification : une exception est levée lorsque la limite est dépassée.
-        assertThatThrownBy(collaborator::validate)
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("A collaborator cannot declare more than 3 areas of expertise.");
+        assertFalse(collaborator.isOnboardingCompleted());
+        assertNotNull(collaborator.getTags());
+        assertTrue(collaborator.getTags().isEmpty());
+
+        assertNotNull(collaborator.getToolPreferences());
+        assertTrue(collaborator.getToolPreferences().isEmpty());
+
+        assertNotNull(collaborator.getPersonalTools());
+        assertTrue(collaborator.getPersonalTools().isEmpty());
     }
 
-    // Règle 3 : maximum de 2 compétences pour lesquelles le collaborateur est sollicitable.
-
-    /**
-     * Vérifie qu'un collaborateur peut déclarer exactement deux compétences
-     * pour lesquelles il accepte d'être sollicité.
-     */
     @Test
-    void shouldAcceptCollaboratorWithTwoSolicitableCompetences() {
-        Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(false, true),
-                competence(false, true),
-                competence(false, false)
-        ));
+    void shouldAcceptValidCollaborator() {
+        Collaborator collaborator = createValidCollaborator();
 
-        // Vérification : la limite maximale est respectée.
-        assertThatCode(collaborator::validate)
-                .doesNotThrowAnyException();
+        Set<?> violations = validator.validate(collaborator);
+
+        assertTrue(violations.isEmpty());
     }
 
-    /**
-     * Vérifie qu'un collaborateur peut ne déclarer aucune compétence
-     * pour laquelle il accepte d'être sollicité.
-     */
     @Test
-    void shouldAcceptCollaboratorWithNoSolicitableCompetences() {
+    void shouldRejectCollaboratorWithMissingRequiredFields() {
         Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(false, false),
-                competence(false, false)
-        ));
 
-        // Vérification : aucune exception ne doit être levée.
-        assertThatCode(collaborator::validate)
-                .doesNotThrowAnyException();
+        Set<?> violations = validator.validate(collaborator);
+
+        assertEquals(5, violations.size());
     }
 
-    /**
-     * Vérifie qu'une validation échoue lorsque le collaborateur
-     * déclare plus de deux compétences pour lesquelles il est sollicitable.
-     */
     @Test
-    void shouldRejectCollaboratorWithMoreThanTwoSolicitableCompetences() {
-        Collaborator collaborator = new Collaborator();
-        collaborator.setCompetences(List.of(
-                competence(false, true),
-                competence(false, true),
-                competence(false, true)
-        ));
+    void shouldRejectCollaboratorWithBlankRequiredFields() {
+        Collaborator collaborator = new Collaborator(
+                " ",
+                " ",
+                " ",
+                "jean.dupont@alltech.fr",
+                " "
+        );
 
-        // Vérification : une exception est levée lorsque la limite est dépassée.
-        assertThatThrownBy(collaborator::validate)
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("A collaborator cannot declare more than 2 solicitable competences.");
+        Set<ConstraintViolation<Collaborator>> violations = validator.validate(collaborator);
+
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString().equals("adIdentifier")
+        ));
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString().equals("firstName")
+        ));
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString().equals("lastName")
+        ));
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString().equals("agencyCode")
+        ));
     }
 
-    // Méthode utilitaire de création des déclarations de compétences.
+    @Test
+    void shouldRejectCollaboratorWithInvalidEmail() {
+        Collaborator collaborator = createValidCollaborator();
+        collaborator.setEmail("invalid-email");
 
-    /**
-     * Crée une déclaration de compétence avec les indicateurs fournis.
-     *
-     * @param expertise   indique si la compétence est déclarée comme expertise
-     * @param solicitable indique si le collaborateur accepte d'être sollicité pour cette compétence
-     * @return une déclaration de compétence issue du catalogue
-     */
-    private CompetenceDeclaration competence(boolean expertise, boolean solicitable) {
-        return new CompetenceDeclaration(
-                "COMP-001",
-                null,
-                expertise,
-                solicitable,
-                CompetenceSource.CATALOGUE
+        Set<ConstraintViolation<Collaborator>> violations = validator.validate(collaborator);
+
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString().equals("email")
+        ));
+    }
+
+    @Test
+    void shouldAllowOptionalProfileFieldsToBeNull() {
+        Collaborator collaborator = createValidCollaborator();
+        collaborator.setPresentation(null);
+        collaborator.setPhotoUrl(null);
+
+        Set<ConstraintViolation<Collaborator>> violations = validator.validate(collaborator);
+
+        assertTrue(violations.isEmpty());
+    }
+
+    @Test
+    void shouldReplaceNullListsWithEmptyLists() {
+        Collaborator collaborator = createValidCollaborator();
+
+        collaborator.setTags(null);
+        collaborator.setToolPreferences(null);
+        collaborator.setPersonalTools(null);
+
+        assertNotNull(collaborator.getTags());
+        assertTrue(collaborator.getTags().isEmpty());
+
+        assertNotNull(collaborator.getToolPreferences());
+        assertTrue(collaborator.getToolPreferences().isEmpty());
+
+        assertNotNull(collaborator.getPersonalTools());
+        assertTrue(collaborator.getPersonalTools().isEmpty());
+    }
+
+    @Test
+    void shouldValidateEmbeddedObjects() {
+        Collaborator collaborator = createValidCollaborator();
+
+        collaborator.setTags(List.of(new Tag("", "Java")));
+
+        Set<ConstraintViolation<Collaborator>> violations = validator.validate(collaborator);
+
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString()
+                        .equals("tags[0].type")
+        ));
+    }
+
+    private Collaborator createValidCollaborator() {
+        return new Collaborator(
+                "AD-123456",
+                "Jean",
+                "Dupont",
+                "jean.dupont@alltech.fr",
+                "NIORT"
         );
     }
 }

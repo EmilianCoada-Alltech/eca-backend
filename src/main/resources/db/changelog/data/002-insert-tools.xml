@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:mongodb="http://www.liquibase.org/xml/ns/mongodb"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+            http://www.liquibase.org/xml/ns/mongodb
+            http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
+
+    <changeSet id="015-insert-tools" author="eca">
+
+        <mongodb:insertMany collectionName="tools">
+            <mongodb:documents>
+                [
+                {
+                "_id": "MOOCIT",
+                "name": "MOOCit",
+                "description": "Plateforme de formation en ligne et d'apprentissage.",
+                "url": "https://just.moocit.fr/"
+                },
+                {
+                "_id": "ELEVO",
+                "name": "Elevo",
+                "description": "Plateforme de gestion des ressources humaines, des compétences et du développement
+                professionnel.",
+                "url": "https://app.elevo.fr/"
+                },
+                {
+                "_id": "TEAMS",
+                "name": "Microsoft Teams",
+                "description": "Plateforme de communication et de collaboration permettant notamment les échanges et les
+                réunions.",
+                "url": "https://teams.microsoft.com/"
+                }
+                ]
+            </mongodb:documents>
+        </mongodb:insertMany>
+
+    </changeSet>
+
+</databaseChangeLog>

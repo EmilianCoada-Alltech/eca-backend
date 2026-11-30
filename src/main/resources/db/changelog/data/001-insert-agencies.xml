@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:mongodb="http://www.liquibase.org/xml/ns/mongodb"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+            http://www.liquibase.org/xml/ns/mongodb
+            http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
+
+    <changeSet id="014-insert-agencies" author="eca">
+
+        <mongodb:insertMany collectionName="agencies">
+            <mongodb:documents>
+                [
+                {
+                "_id": "NIORT",
+                "name": "Agence de Niort",
+                "address": {
+                "streetAddress": "7 Esp. de la République",
+                "postalCode": "79000",
+                "city": "Niort"
+                },
+                "location": {
+                "latitude": 46.32386,
+                "longitude": -0.45937
+                }
+                },
+                {
+                "_id": "NANTES",
+                "name": "Agence de Nantes",
+                "address": {
+                "streetAddress": "1 Rue du Guesclin",
+                "postalCode": "44000",
+                "city": "Nantes"
+                },
+                "location": {
+                "latitude": 47.21289,
+                "longitude": -1.55606
+                }
+                },
+                {
+                "_id": "BORDEAUX",
+                "name": "Agence de Bordeaux",
+                "address": {
+                "streetAddress": "67 Quai Virginie Hériot",
+                "postalCode": "33300",
+                "city": "Bordeaux"
+                },
+                "location": {
+                "latitude": 44.866428,
+                "longitude": -0.561068
+                }
+                },
+                {
+                "_id": "BAYONNE",
+                "name": "Agence de Bayonne",
+                "address": {
+                "streetAddress": "1 Rue de Donzac",
+                "postalCode": "64100",
+                "city": "Bayonne"
+                },
+                "location": {
+                "latitude": 43.49849,
+                "longitude": -1.48895
+                }
+                },
+                {
+                "_id": "TOULOUSE",
+                "name": "Agence de Toulouse",
+                "address": {
+                "streetAddress": "Boulevard Lascrosses, 8 Esp. Compans Caffarelli",
+                "postalCode": "31000",
+                "city": "Toulouse"
+                },
+                "location": {
+                "latitude": 43.61108,
+                "longitude": 1.43515
+                }
+                }
+                ]
+            </mongodb:documents>
+        </mongodb:insertMany>
+
+    </changeSet>
+
+</databaseChangeLog>
