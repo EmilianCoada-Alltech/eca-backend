@@ -76,6 +76,9 @@ Les scripts de gestion utilisent explicitement l'URI suivante :
 
 `mongodb://localhost:27017/eca_test`
 
+Cette configuration permet aux scripts de gestion de fonctionner indépendamment de la configuration par défaut de
+l'application et de limiter leurs opérations à la base `eca_test`.
+
 Le nom de la base de données est donc défini directement par le script d'exécution commun `Invoke-EcaLiquibase.ps1`.
 
 Les opérations Liquibase exécutées par ces scripts ciblent ainsi exclusivement la base `eca_test`, indépendamment de la
@@ -282,8 +285,9 @@ Les environnements de développement et de tests automatisés doivent rester iso
 - Réserver `eca_automated_test` à l'exécution des tests automatisés.
 - Préserver `eca` et ses données, qui correspondent à la base principale de l'application.
 
-Toute opération exceptionnelle visant la base principale doit faire l'objet d'une vérification spécifique et d'une
-autorisation préalable.
+Les scripts présentés dans ce document ne doivent jamais être utilisés pour intervenir sur la base principale `eca`.
+Toute opération exceptionnelle sur cette base doit être réalisée séparément, avec une procédure spécifique, après
+vérification et autorisation préalables.
 
 ### 6.4. Bonnes pratiques
 
@@ -379,8 +383,9 @@ Les évolutions envisageables comprennent notamment :
 
 Les fichiers de données initiales pourront évoluer en fonction des besoins fonctionnels et techniques du projet ECA.
 
-Toute modification des données de référence devra être répercutée dans les changelogs Liquibase correspondants afin de
-conserver un historique cohérent des évolutions de la base de données.
+Toute évolution des données de référence devra être intégrée dans un nouveau changeset Liquibase, sans modifier les
+changesets déjà exécutés. Cette approche permet de conserver un historique cohérent et reproductible des évolutions de
+la base.
 
 
 
