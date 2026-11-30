@@ -1,7 +1,7 @@
 # Référence API — ECA Backend
 
-**Version :** 0.2  
-**Date :** 26/11/2026  
+**Version :** 0.3  
+**Date :** 30/11/2026  
 **Statut :** En cours de développement
 
 ---
@@ -60,14 +60,14 @@ adresse.
 
 Les informations de localisation géographique sont facultatives.
 
-**Périmètre initial**
+**Périmètre actuel**
 
-La première version de cette API propose uniquement des opérations de consultation :
+L'API propose actuellement deux opérations de consultation :
 
 - Récupérer la liste des agences.
 - Récupérer une agence à partir de son identifiant.
 
-Les opérations de création, de modification et de suppression ne sont pas incluses dans ce périmètre initial. Leur
+Les opérations de création, de modification et de suppression ne sont pas incluses dans le périmètre actuel. Leur
 nécessité et leurs modalités de gestion restent à confirmer.
 
 ### 3.1 Récupérer toutes les agences
@@ -128,7 +128,7 @@ Si aucune agence n'est enregistrée, l'API retourne une liste vide.
 
 *Les données ci-dessus sont illustratives. La réponse réelle dépend des agences enregistrées en base.*
 
-**Implémentation technique prévue**
+**Implémentation technique**
 
 La récupération utilise les composants suivants :
 
@@ -138,12 +138,19 @@ La récupération utilise les composants suivants :
 - `AgencyMapper` pour convertir les modèles en DTO.
 - `AgencyResponse` pour définir la structure de réponse.
 
-**Tests automatisés à prévoir**
+Le service utilise la méthode `findAll()` du `AgencyRepository`.
 
-- Vérifier la récupération de plusieurs agences.
-- Vérifier que la réponse contient les informations attendues.
-- Vérifier le retour d'une liste vide lorsqu'aucune agence n'existe.
-- Vérifier la conversion des agences en DTO.
+**Tests automatisés**
+
+Le comportement est couvert par les tests suivants :
+
+- `AgencyRepositoryTest`
+- `AgencyServiceTest`
+- `AgencyMapperTest`
+- `AgencyControllerTest`
+
+Les tests vérifient notamment la récupération des agences, le retour d'une liste vide et la conversion des modèles en
+DTO.
 
 ### 3.2 Récupérer une agence par son identifiant
 
@@ -201,25 +208,38 @@ Si aucune agence ne correspond à l'identifiant fourni, l'API retourne une répo
 | `200 OK`        | Agence récupérée avec succès.                       |
 | `404 Not Found` | Aucune agence ne correspond à l'identifiant fourni. |
 
-**Implémentation technique prévue**
+**Implémentation technique**
 
 La recherche utilise la méthode `findById()` du `AgencyRepository`.
 
-Le `AgencyService` gère le cas où l'agence est introuvable et le `AgencyMapper` convertit le modèle en DTO.
+Le `AgencyService` retourne un `Optional<Agency>` afin de représenter la présence ou l'absence de l'agence recherchée.
 
-**Tests automatisés à prévoir**
+Le `AgencyController` convertit ce résultat en réponse HTTP :
 
-- Vérifier la récupération d'une agence existante.
-- Vérifier les informations retournées dans le DTO.
-- Vérifier le retour d'une erreur `404 Not Found` lorsqu'aucune agence ne correspond à l'identifiant fourni.
+- `200 OK` si l'agence existe.
+- `404 Not Found` si aucune agence ne correspond à l'identifiant fourni.
+
+Le `AgencyMapper` convertit le modèle en DTO de réponse.
+
+**Tests automatisés**
+
+Le comportement est couvert par :
+
+- `AgencyRepositoryTest`
+- `AgencyServiceTest`
+- `AgencyMapperTest`
+- `AgencyControllerTest`
+
+Les tests vérifient notamment la récupération d'une agence existante et le retour d'une erreur `404 Not Found`
+lorsqu'elle est introuvable.
 
 ### 3.3 DTO de réponse
 
 L'API utilise des DTO afin de contrôler les données exposées aux applications clientes indépendamment de la structure
 interne de persistance.
 
-Aucun DTO de requête n'est nécessaire pour le périmètre initial, puisque les endpoints proposés sont uniquement des
-opérations de consultation.
+Aucun DTO de requête n'est nécessaire pour le périmètre actuel, puisque les endpoints sont uniquement des opérations de
+consultation.
 
 **DTO de réponse : `AgencyResponse`**
 
@@ -272,11 +292,11 @@ public record GeoLocationResponse(
 | `latitude`  | Double | Latitude géographique de l'agence.  |
 | `longitude` | Double | Longitude géographique de l'agence. |
 
-La propriété `location` peut être absente ou nulle lorsqu'aucune localisation géographique n'est renseignée.
+La propriété `location` peut être nulle lorsqu'aucune localisation géographique n'est renseignée.
 
 ### 3.4 Implémentation technique et tests automatisés
 
-**Architecture technique prévue**
+**Architecture technique**
 
 L'API Agencies suit une architecture en couches afin de séparer les responsabilités :
 
@@ -299,14 +319,54 @@ L'API Agencies suit une architecture en couches afin de séparer les responsabil
 
 **Tests automatisés**
 
-Les tests seront répartis sur trois niveaux :
+Les tests sont répartis sur les couches suivantes :
 
 | Couche     | Classe de test         | Vérifications                                                                      |
 |------------|------------------------|------------------------------------------------------------------------------------|
 | Repository | `AgencyRepositoryTest` | Persistance et récupération des agences.                                           |
 | Service    | `AgencyServiceTest`    | Consultation, récupération par identifiant et gestion des ressources introuvables. |
+| Mapper     | `AgencyMapperTest`     | Conversion des modèles Agency en DTO, avec ou sans localisation.                   |
 | Controller | `AgencyControllerTest` | Endpoints HTTP, structures JSON, codes de réponse et gestion des erreurs.          |
 
 **État actuel**
 
-Cette section décrit le périmètre API proposé. Les endpoints, DTO et tests restent à implémenter et à valider.
+L'API Agencies est implémentée et ses tests automatisés sont validés.
+
+La suite complète de tests du projet a été exécutée avec succès : **97 tests passés**.
+
+---
+
+## 4. Tools
+
+Cette API permettra de consulter le catalogue officiel des outils mis à disposition des collaborateurs.
+
+Les outils sont enregistrés dans la collection MongoDB `tools`.
+
+Les endpoints et les DTO de cette API restent à définir et à implémenter.
+
+## 5. Collaborators
+
+Cette API permettra de consulter et de gérer les profils des collaborateurs.
+
+Les collaborateurs sont enregistrés dans la collection MongoDB `collaborators`. Leur document contient notamment les
+informations de profil, les tags, les préférences d'outils et les outils personnels.
+
+Les endpoints et les DTO de cette API restent à définir et à implémenter.
+
+## 6. Notifications
+
+Cette API permettra de consulter et de gérer les notifications destinées aux collaborateurs.
+
+Les notifications sont enregistrées dans la collection MongoDB `notifications`.
+
+Les endpoints et les DTO de cette API restent à définir et à implémenter.
+
+## 7. Audit Logs
+
+La collection MongoDB `audit_logs` est prévue pour conserver l'historique des opérations et des modifications effectuées
+sur les données de l'application.
+
+Les règles fonctionnelles de journalisation, les événements concernés et les modalités d'exposition éventuelle de cette
+information par l'API restent à confirmer.
+
+Aucun endpoint d'audit n'est défini à ce stade.
