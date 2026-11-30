@@ -1,419 +1,461 @@
-## 1. Modèle Agency
+# Refonte de la base de données — ECA
 
-### Objectif
+**Projet :** ECA — Espace Collaborateur Alltech  
+**Document :** Décisions de conception et refonte de la base de données  
+**Statut :** Architecture cible simplifiée — à faire évoluer selon les validations métier
 
-Le modèle `Agency` représente une agence Alltech.
+## 1. Objectif et contexte du redesign
 
-La collection `agencies` reste indépendante afin de permettre sa réutilisation éventuelle par d'autres applications,
-notamment pour la gestion des bureaux et des salles de réunion.
+### 1.1 Objectif
 
-### Choix de conception
+Ce document présente les décisions de conception prises dans le cadre de la simplification de la base de données du
+projet ECA.
 
-- Une agence possède un identifiant métier (`_id`) basé sur le nom de sa ville, en majuscules (ex. : `NIORT`, `NANTES`,
-  `BORDEAUX`).
-- Aucun champ `code` supplémentaire n'est nécessaire.
-- Aucun numéro ou nom de département n'est utilisé comme identifiant.
-- Aucun champ `country` n'est conservé.
-- L'adresse est obligatoire et intégrée directement au document.
-- Les coordonnées GPS sont facultatives et intégrées directement au document.
+Il explique les raisons de l'évolution du modèle initial vers une architecture MongoDB davantage orientée documents,
+ainsi que les principaux choix retenus pour organiser les données.
 
-### Structure du document
+Il complète le document `conception-bdd.md`, qui constitue la référence détaillée pour la structure des collections, les
+attributs, les objets embarqués et les règles de validation.
 
-Collection : `agencies`
+### 1.2 Contexte
 
-| Champ      | Type          | Obligatoire | Description                                       |
-|------------|---------------|-------------|---------------------------------------------------|
-| `_id`      | String        | Oui         | Identifiant métier de l'agence, basé sur la ville |
-| `name`     | String        | Oui         | Nom de l'agence                                   |
-| `address`  | AgencyAddress | Oui         | Adresse postale de l'agence                       |
-| `location` | GeoLocation   | Non         | Coordonnées GPS de l'agence                       |
+La première conception de la base de données reposait sur plusieurs collections indépendantes organisées par domaine
+fonctionnel.
 
-#### AgencyAddress
+Elle prévoyait notamment des référentiels distincts pour les professions, les compétences, les niveaux d'expérience, les
+rôles et les catégories d'outils, ainsi que plusieurs collections dédiées aux associations entre ces données.
 
-Objet embarqué dans `Agency`.
+Cette organisation entraînait une multiplication des collections et des références entre documents pour représenter les
+informations d'un même collaborateur.
 
-| Champ           | Type   | Obligatoire | Description     |
-|-----------------|--------|-------------|-----------------|
-| `streetAddress` | String | Oui         | Adresse postale |
-| `postalCode`    | String | Oui         | Code postal     |
-| `city`          | String | Oui         | Ville           |
+À la suite des échanges de conception du 27 novembre 2026, une approche plus simple a été retenue.
 
-#### GeoLocation
+Le nouveau modèle privilégie le regroupement des informations propres à un collaborateur dans un document central, tout
+en conservant des collections indépendantes pour les données partagées ou gérées séparément.
 
-Objet embarqué dans `Agency`.
+### 1.3 Objectifs de la simplification
 
-| Champ       | Type   | Obligatoire            | Description                           |
-|-------------|--------|------------------------|---------------------------------------|
-| `latitude`  | Double | Oui si location existe | Latitude, comprise entre -90 et 90    |
-| `longitude` | Double | Oui si location existe | Longitude, comprise entre -180 et 180 |
+La refonte poursuit plusieurs objectifs :
 
-### Validation
+- **Réduire la complexité du modèle** en limitant le nombre de collections et les associations inutiles.
+- **Centraliser les informations collaborateurs** dans un document largement autonome.
+- **Privilégier les objets embarqués** lorsque les données appartiennent directement à un collaborateur.
+- **Conserver des collections indépendantes** pour les données partagées entre plusieurs collaborateurs ou gérées de
+  manière centralisée.
+- **Faciliter les opérations de lecture et de mise à jour** des profils.
+- **Préparer l'évolution du backend** sans imposer prématurément une structure trop complexe.
+- **Éviter de dupliquer les informations** déjà disponibles dans les collections de référence.
 
-Les contraintes Jakarta Validation suivantes sont appliquées :
+### 1.4 Périmètre
 
-- `Agency.name` : `@NotBlank`
-- `Agency.address` : `@NotNull` et `@Valid`
-- `Agency.location` : `@Valid`, sans `@NotNull`
-- `AgencyAddress.streetAddress` : `@NotBlank`
-- `AgencyAddress.postalCode` : `@NotBlank`
-- `AgencyAddress.city` : `@NotBlank`
-- `GeoLocation.latitude` : `@NotNull`, `@DecimalMin("-90.0")`, `@DecimalMax("90.0")`
-- `GeoLocation.longitude` : `@NotNull`, `@DecimalMin("-180.0")`, `@DecimalMax("180.0")`
+Cette refonte concerne principalement la structure de la base MongoDB et la manière dont les données sont organisées.
 
-Les coordonnées sont donc facultatives au niveau de l'agence, mais les deux valeurs sont obligatoires lorsque l'objet
-`location` est renseigné.
+Elle ne définit pas à elle seule :
 
-### Persistance
+- Les fonctionnalités détaillées de l'application.
+- Les règles complètes de gestion des profils et des notifications.
+- Les mécanismes de synchronisation avec Active Directory.
+- L'authentification et la gestion des habilitations via Keycloak.
+- Les contrats de l'API REST.
 
-- Repository : `AgencyRepository`
-- Collection MongoDB : `agencies`
-- Identifiant MongoDB : `String`
-- Les opérations CRUD standard sont fournies par `MongoRepository`.
+Ces sujets sont traités dans les documents techniques ou fonctionnels correspondants.
 
-## 2. Modèle Tool
+## 2. Principes de la nouvelle architecture documentaire
 
-### Objectif
+### 2.1 Une architecture orientée documents
 
-Le modèle `Tool` représente un outil officiel mis à disposition des collaborateurs Alltech.
+La nouvelle conception exploite le modèle documentaire de MongoDB en regroupant les informations qui appartiennent
+naturellement à un même ensemble fonctionnel.
 
-Les outils officiels sont gérés centralement par les ressources humaines (RH) et stockés dans une collection
-indépendante.
+Plutôt que de multiplier les collections et les associations entre documents, les données fréquemment consultées ou
+modifiées ensemble sont intégrées dans un même document lorsque cela est pertinent.
 
-### Choix de conception
+Cette approche permet de limiter les références entre collections et de simplifier la récupération des informations.
 
-- Une collection `tools` regroupe les outils officiels.
-- Chaque outil possède un identifiant métier significatif, écrit en majuscules (ex. : `TEAMS`, `MOOCIT`, `ELEVO`).
-- Aucun identifiant technique supplémentaire n'est nécessaire.
-- Aucune catégorie ni collection de catégories n'est conservée.
-- Aucun champ `active` n'est nécessaire.
-- Un outil officiel peut être directement supprimé du catalogue.
-- Les outils personnels ajoutés par les collaborateurs ne font pas partie de cette collection. Leur gestion sera définie
-  lors de la conception du modèle `Collaborator`.
-- Les informations propres à l'affichage par collaborateur, notamment la visibilité et la position, ne sont pas stockées
-  dans ce modèle.
+### 2.2 Le collaborateur comme document central
 
-### Structure du document
+Le document `Collaborator` constitue le point central de la nouvelle architecture.
 
-Collection : `tools`
+Il regroupe les informations propres à un collaborateur, notamment :
 
-| Champ         | Type   | Obligatoire | Description                          |
-|---------------|--------|-------------|--------------------------------------|
-| `_id`         | String | Oui         | Identifiant métier unique de l'outil |
-| `name`        | String | Oui         | Nom officiel de l'outil              |
-| `description` | String | Non         | Description de l'outil               |
-| `url`         | String | Oui         | URL d'accès à l'outil                |
+- Ses informations d'identification et de contact.
+- Son agence de rattachement, identifiée par `agencyCode`.
+- Sa présentation et sa photo.
+- L'état d'avancement de son onboarding.
+- Ses tags professionnels et fonctionnels.
+- Ses préférences d'affichage des outils officiels.
+- Ses outils personnels.
 
-L'identifiant métier est utilisé directement comme identifiant MongoDB (`_id`).
+Un collaborateur peut ainsi être consulté avec l'essentiel des informations nécessaires à la présentation de son profil,
+sans devoir reconstituer celui-ci à partir de nombreuses collections.
 
-### Validation
+Les collaborateurs sont destinés à apparaître dans l'annuaire dès la création de leur compte Active Directory,
+indépendamment de l'état d'avancement de leur onboarding.
 
-Les contraintes Jakarta Validation suivantes sont appliquées :
+### 2.3 Utilisation des objets embarqués
 
-- `Tool.id` : `@NotBlank`
-- `Tool.name` : `@NotBlank`
-- `Tool.description` : facultatif, aucune contrainte spécifique.
-- `Tool.url` : `@NotBlank`
+Les informations directement liées au profil d'un collaborateur sont stockées sous forme d'objets embarqués dans son
+document.
 
-Les identifiants suivent la convention de nommage en majuscules. Cette convention est appliquée lors de la définition
-des identifiants, sans contrainte de validation spécifique dans le modèle.
+Trois structures principales sont retenues :
 
-Aucune validation supplémentaire du format de l'URL n'est actuellement implémentée.
+- **Tag** : représente une information professionnelle ou fonctionnelle sous la forme d'un type et d'une valeur.
+- **ToolPreference** : conserve les préférences individuelles d'affichage d'un outil officiel, notamment sa visibilité
+  et sa position.
+- **PersonalTool** : représente un outil personnel ajouté par le collaborateur.
 
-### Persistance
+Ces objets ne possèdent pas de collection indépendante. Leur cycle de vie est lié à celui du document `Collaborator`.
 
-- Repository : `ToolRepository`
-- Collection MongoDB : `tools`
-- Identifiant MongoDB : `String`
-- Les opérations CRUD standard sont fournies par `MongoRepository`.
-- La suppression directe d'un outil est possible via son identifiant.
+Cette organisation évite de créer des collections supplémentaires pour des informations qui n'ont pas besoin d'être
+gérées indépendamment.
 
-### Tests réalisés
+### 2.4 Conservation de collections indépendantes
 
-Les tests du repository et du modèle couvrent les cas suivants :
+Certaines données restent stockées dans des collections séparées, car elles sont partagées, centralisées ou possèdent
+leur propre cycle de gestion.
 
-**ToolRepositoryTest**
+La nouvelle architecture conserve les collections suivantes :
 
-- Enregistrement et récupération d'un outil.
-- Enregistrement d'un outil sans description.
-- Suppression directe d'un outil par son identifiant.
+- **`agencies`** : informations relatives aux agences Alltech.
+- **`tools`** : catalogue officiel des outils internes, géré centralement.
+- **`notifications`** : notifications individuelles destinées aux collaborateurs.
+- **`audit_logs`** : entrées de journalisation des modifications.
 
-**ToolTest**
+La collection `collaborators` complète cet ensemble et constitue le document central de l'application.
 
-- Validation d'un outil correctement renseigné.
-- Rejet d'un identifiant vide.
-- Rejet d'un nom vide.
-- Rejet d'une URL vide.
-- Acceptation d'un outil sans description.
+### 2.5 Références logiques entre documents
 
-### Travaux différés
+Les relations nécessaires entre les collections indépendantes sont conservées sous forme d'identifiants.
 
-Les éléments suivants seront traités lors de la phase globale de refonte de la base de données :
+Les principales références sont :
 
-- Script Liquibase de création de la collection.
-- Données initiales (seeds) du catalogue officiel.
-- Index MongoDB, si nécessaires.
-- Vérification de la cohérence entre les scripts, les modèles et la documentation.
+- `Collaborator.agencyCode` vers une agence de la collection `agencies`.
+- `ToolPreference.toolId` vers un outil officiel de la collection `tools`.
+- `Notification.collaboratorId` vers le collaborateur destinataire dans `collaborators`.
+- `AuditLog.entityType` et `AuditLog.entityId` pour identifier génériquement l'entité concernée par une modification.
 
-## Modèle Notification
+Ces références ne constituent pas des clés étrangères. Leur cohérence devra être contrôlée par la logique applicative.
 
-### Objectif et périmètre
+### 2.6 Gestion externe des rôles et habilitations
 
-La collection `notifications` stocke les notifications individuelles destinées aux collaborateurs.
+Les rôles et les habilitations ne sont plus gérés par des collections propres à ECA.
 
-Pour la V1 :
+Leur gestion reste assurée par les mécanismes externes de l'environnement Alltech, notamment Active Directory et
+Keycloak.
 
-- Une notification est destinée à un seul collaborateur.
+En conséquence :
+
+- Aucune collection `roles` n'est conservée dans la nouvelle architecture.
+- Aucun champ `roleIds` n'est stocké dans le document `Collaborator`.
+- ECA ne doit pas devenir un référentiel parallèle des habilitations.
+
+L'intégration avec ces mécanismes externes relève d'une étape ultérieure du développement.
+
+### 2.7 Réduction des collections et des associations
+
+La nouvelle architecture supprime les collections de référence et d'association qui ne sont plus nécessaires au modèle
+retenu.
+
+Les professions, compétences, expertises, clients et missions sont désormais représentés au moyen du système unifié de
+tags intégré au document `Collaborator`, selon les besoins identifiés lors de la refonte.
+
+Les collections d'association utilisées dans la conception initiale ne sont donc pas conservées.
+
+Cette simplification réduit le nombre de documents à consulter pour récupérer les informations d'un collaborateur et
+limite la complexité des relations entre collections.
+
+## 3. Comparaison entre l'ancien et le nouveau modèle
+
+### 3.1 Évolution générale
+
+La conception initiale reposait sur une organisation fortement normalisée, avec dix-sept collections indépendantes
+réparties entre les différents domaines fonctionnels.
+
+La nouvelle conception réduit cette structure à cinq collections principales et privilégie l'intégration des données
+directement liées aux collaborateurs.
+
+L'objectif n'est pas de supprimer toute séparation entre les données, mais de conserver des collections indépendantes
+uniquement lorsque leur autonomie présente un intérêt fonctionnel.
+
+### 3.2 Comparaison des structures
+
+| Aspect                    | Ancienne conception                             | Nouvelle conception                                                   |
+|---------------------------|-------------------------------------------------|-----------------------------------------------------------------------|
+| Organisation générale     | Modèle réparti sur de nombreuses collections    | Modèle orienté documents                                              |
+| Collaborateurs            | Document avec de nombreuses références externes | Document central regroupant les informations propres au collaborateur |
+| Professions               | Collection `professions`                        | Tags intégrés au collaborateur                                        |
+| Catégories de professions | Collection `profession_categories`              | Non conservées comme collections indépendantes                        |
+| Compétences               | Référentiel `competences` et associations       | Tags intégrés au collaborateur                                        |
+| Domaines                  | Collection `domains`                            | Non conservés comme collections indépendantes                         |
+| Niveaux d'expérience      | Collection `experience_levels`                  | Non conservés dans le nouveau modèle                                  |
+| Rôles                     | Collection `roles` et références `roleIds`      | Gestion externe à ECA                                                 |
+| Clients et missions       | Collections indépendantes et associations       | Tags intégrés au collaborateur                                        |
+| Outils officiels          | Collection `tools` avec catégories              | Collection `tools` simplifiée                                         |
+| Outils personnels         | Non définis dans le modèle initial              | Objets embarqués dans `Collaborator`                                  |
+| Préférences d'affichage   | Non définies dans le modèle initial             | Objets `ToolPreference` embarqués                                     |
+| Notifications             | Collection indépendante                         | Collection indépendante                                               |
+| Journalisation            | Collection indépendante                         | Collection indépendante                                               |
+
+### 3.3 Collections supprimées
+
+Les collections suivantes ne font plus partie de la nouvelle architecture :
+
+- `professions`
+- `profession_categories`
+- `experience_levels`
+- `roles`
+- `competences`
+- `domains`
+- `competence_domains`
+- `profession_competences`
+- `clients`
+- `missions`
+- `collaborator_missions`
+- `tool_categories`
+
+Leurs anciennes responsabilités sont soit intégrées au document `Collaborator` sous forme de tags, soit prises en charge
+par des mécanismes externes, soit retirées du périmètre actuel.
+
+### 3.4 Collections conservées
+
+La nouvelle architecture repose sur les cinq collections suivantes :
+
+| Collection      | Responsabilité                                           |
+|-----------------|----------------------------------------------------------|
+| `collaborators` | Profils collaborateurs et informations associées         |
+| `agencies`      | Informations relatives aux agences Alltech               |
+| `tools`         | Catalogue officiel des outils internes                   |
+| `notifications` | Notifications individuelles destinées aux collaborateurs |
+| `audit_logs`    | Journalisation des modifications                         |
+
+Les collections `agencies`, `tools`, `notifications` et `audit_logs` restent indépendantes du document `Collaborator`.
+
+### 3.5 Bénéfices attendus
+
+Cette évolution doit permettre :
+
+- De réduire le nombre de collections et les associations entre documents.
+- De récupérer les informations d'un collaborateur avec moins d'opérations de lecture.
+- De simplifier la création et la mise à jour des profils.
+- De limiter la duplication des informations.
+- De rendre le modèle plus lisible et plus facile à faire évoluer.
+- De conserver une séparation claire pour les données partagées et les fonctionnalités transversales.
+
+Ces bénéfices constituent les objectifs de conception de la nouvelle architecture. Leur impact sur les performances et
+les usages devra être évalué à mesure que l'API et les fonctionnalités seront développées.
+
+## 4. Décisions structurantes et justifications
+
+Cette section présente les principaux choix retenus lors de la refonte et les raisons qui motivent la nouvelle
+organisation des données.
+
+### 4.1 Utiliser l'identifiant Active Directory comme identifiant du collaborateur
+
+**Décision**
+
+L'identifiant Active Directory du collaborateur est utilisé directement comme identifiant MongoDB (`_id`).
+
+**Justification**
+
+- Éviter la création d'un identifiant ECA supplémentaire.
+- Faciliter le rapprochement entre les informations provenant d'Active Directory et les documents collaborateurs.
+- Garantir une identification cohérente du collaborateur dans le périmètre ECA.
+
+### 4.2 Utiliser un système unifié de tags
+
+**Décision**
+
+Les professions, compétences, expertises, clients et missions identifiés dans le modèle initial sont représentés par un
+système de tags embarqué dans `Collaborator`.
+
+Chaque tag repose sur deux informations : un type et une valeur.
+
+**Justification**
+
+- Éviter de multiplier les référentiels et les collections d'association.
+- Permettre de regrouper plusieurs types d'informations professionnelles dans une structure commune.
+- Faciliter l'évolution des informations associées au profil.
+
+La nomenclature définitive des types de tags reste à confirmer avec Alltech.
+
+### 4.3 Conserver les agences dans une collection indépendante
+
+**Décision**
+
+Les agences sont stockées dans la collection `agencies`. Le collaborateur conserve uniquement une référence métier
+`agencyCode`.
+
+**Justification**
+
+- Plusieurs collaborateurs peuvent être rattachés à une même agence.
+- Les informations relatives aux agences peuvent être réutilisées par d'autres fonctionnalités ou applications.
+- Les données d'une agence ne doivent pas être dupliquées dans chaque profil collaborateur.
+
+L'identifiant métier retenu pour une agence repose sur le nom de sa ville, en majuscules. Cette convention devra rester
+cohérente avec les données de référence utilisées par Alltech.
+
+### 4.4 Séparer le catalogue officiel des outils des préférences individuelles
+
+**Décision**
+
+Les outils officiels sont conservés dans la collection `tools`, tandis que les préférences individuelles sont intégrées
+dans `Collaborator` au moyen de `ToolPreference`.
+
+Les outils personnels sont également embarqués dans le document collaborateur sous la forme de `PersonalTool`.
+
+**Justification**
+
+- Centraliser les informations officielles d'un outil.
+- Éviter de dupliquer sa description et son URL dans chaque profil.
+- Permettre à chaque collaborateur de gérer ses préférences d'affichage indépendamment.
+- Distinguer clairement les outils officiels des outils personnels.
+
+### 4.5 Conserver les notifications dans une collection indépendante
+
+**Décision**
+
+Les notifications restent stockées dans `notifications`, chaque document étant destiné à un collaborateur.
+
+**Justification**
+
+- Une notification possède son propre cycle de vie.
 - Un collaborateur peut recevoir plusieurs notifications.
-- Les notifications sont stockées indépendamment des documents Collaborator.
-- Les notifications globales à l'application sont hors périmètre de la V1 et reportées à la V2.
-- Aucune suppression automatique liée à une durée de conservation n'est prévue.
+- Les notifications peuvent être consultées et mises à jour indépendamment du profil.
+- Leur stockage séparé évite d'alourdir le document `Collaborator` avec un historique de notifications.
 
-### Structure du modèle
+### 4.6 Prévoir une collection indépendante pour la journalisation
 
-Collection MongoDB : `notifications`
+**Décision**
 
-| Champ            | Type Java | Obligatoire | Description                               |
-|------------------|-----------|-------------|-------------------------------------------|
-| `id`             | String    | Oui         | Identifiant lisible de la notification    |
-| `collaboratorId` | String    | Oui         | Identifiant du collaborateur destinataire |
-| `type`           | String    | Oui         | Catégorie de notification                 |
-| `message`        | String    | Oui         | Contenu de la notification                |
-| `read`           | boolean   | Oui         | Indique si la notification a été lue      |
-| `createdAt`      | Instant   | Oui         | Date et heure de création                 |
+Les entrées de journalisation sont conservées dans `audit_logs`.
 
-Le champ `read` est initialisé à `false` lors de la création d'une notification.
+Chaque entrée identifie génériquement l'entité concernée et les informations relatives à la modification.
 
-Le champ `createdAt` est automatiquement initialisé lors de la création de l'objet Notification.
+**Justification**
 
-L'identifiant est une chaîne de caractères lisible, conformément à la convention retenue pour les modèles de la nouvelle
-architecture.
+- Séparer les données métier de leur historique de modification.
+- Permettre de conserver plusieurs événements pour une même entité.
+- Éviter de faire grossir les documents métier avec un historique intégré.
 
-### Règles de validation
+Les événements à tracer, les règles de conservation et les modalités de génération des journaux restent à définir.
 
-| Champ            | Validation        | Règle                               |
-|------------------|-------------------|-------------------------------------|
-| `id`             | `@NotBlank`       | L'identifiant ne peut pas être vide |
-| `collaboratorId` | `@NotBlank`       | Le destinataire doit être renseigné |
-| `type`           | `@NotBlank`       | Le type doit être renseigné         |
-| `message`        | `@NotBlank`       | Le message doit être renseigné      |
-| `read`           | Aucune contrainte | Valeur initiale `false`             |
-| `createdAt`      | `@NotNull`        | La date de création est obligatoire |
+### 4.7 Maintenir la gestion des rôles à l'extérieur d'ECA
 
-Aucune contrainte supplémentaire n'est définie pour le moment concernant les valeurs possibles de `type`, la longueur du
-message ou la durée de conservation des notifications.
+**Décision**
 
-### Repository et tests
+Les rôles et les habilitations restent gérés par les mécanismes externes de l'environnement Alltech, notamment Active
+Directory et Keycloak.
 
-Le repository `NotificationRepository` étend `MongoRepository<Notification, String>`.
+**Justification**
 
-Il utilise les opérations CRUD standard fournies par Spring Data MongoDB, sans méthode de recherche personnalisée pour
-le moment.
+- Éviter de maintenir un référentiel parallèle des rôles dans ECA.
+- Respecter la séparation entre les données du profil collaborateur et la gestion des autorisations.
+- Limiter le périmètre fonctionnel du backend ECA.
 
-Les tests d'intégration vérifient :
+L'intégration technique avec ces mécanismes externes n'est pas comprise dans le socle actuel.
 
-- L'enregistrement et la récupération d'une notification.
-- L'enregistrement et la récupération de plusieurs notifications.
-- La modification du statut de lecture.
-- La suppression d'une notification par son identifiant.
-- La vérification de l'existence d'une notification.
+## 5. Points restant à confirmer et évolutions possibles
 
-Les tests de validation du modèle vérifient également les champs obligatoires, la valeur initiale de `read` et
-l'initialisation automatique de `createdAt`.
+La nouvelle architecture constitue une base simplifiée pour le développement du backend ECA. Certains choix fonctionnels
+et techniques restent néanmoins à préciser avec les interlocuteurs Alltech.
 
-**Statut : modèle, repository et tests implémentés. Tous les tests passent.**
+Cette section regroupe les principaux sujets susceptibles d'entraîner des évolutions du modèle.
 
-## 4. Modèle Collaborator
+### 5.1 Nomenclature des tags
 
-### Objectif et périmètre
+La structure `Tag` repose actuellement sur deux attributs : `type` et `value`.
 
-Le modèle `Collaborator` représente un collaborateur Alltech et constitue le document central de l'espace collaboratif
-ECA.
+Les points suivants restent à confirmer :
 
-Chaque collaborateur est identifié directement par son identifiant Active Directory (AD), utilisé comme identifiant
-MongoDB.
+- La liste définitive des types de tags autorisés.
+- Les règles de nommage et de normalisation des valeurs.
+- La distinction éventuelle entre professions, compétences, expertises, clients et missions.
+- Les règles de recherche et de filtrage à appliquer aux différents types de tags.
 
-Le document regroupe les informations personnelles et les préférences propres au collaborateur afin de limiter les
-relations entre collections et de conserver une structure largement autonome.
+La structure actuelle volontairement générique pourra être enrichie si les besoins fonctionnels le nécessitent.
 
-Les collaborateurs sont visibles dans l'annuaire dès la création de leur compte, même lorsque leur onboarding n'est pas
-terminé.
+### 5.2 Intégration avec Active Directory
 
-Les rôles et habilitations restent gérés en dehors d'ECA, via Active Directory / Keycloak.
+L'identifiant Active Directory est retenu comme identifiant du document `Collaborator`.
 
-### Choix de conception
+Plusieurs aspects de l'intégration restent à définir :
 
-- L'identifiant Active Directory est utilisé directement comme identifiant MongoDB (`_id`).
-- Aucun identifiant ECA supplémentaire n'est créé.
-- L'agence est référencée par son code métier (`agencyCode`), et non par un identifiant technique.
-- Les professions, compétences, expertises, clients et missions sont représentés par un système unifié de tags.
-- Les tags sont embarqués dans le document Collaborator.
-- Les préférences d'affichage des outils officiels sont stockées dans le document Collaborator.
-- Les outils personnels sont également embarqués dans le document Collaborator.
-- Les informations relatives aux outils officiels restent dans la collection indépendante `tools`.
-- Les notifications restent dans la collection indépendante `notifications`.
-- Les rôles ne sont pas stockés dans Collaborator : leur gestion reste externe à ECA.
-- Le champ `onboardingCompleted` permet de connaître l'état d'avancement de l'onboarding, sans conditionner la
-  visibilité du collaborateur dans l'annuaire.
+- L'attribut AD faisant autorité pour identifier un collaborateur.
+- Les informations à synchroniser automatiquement.
+- La fréquence et le mécanisme de synchronisation.
+- La gestion des modifications et des départs de collaborateurs.
+- La gestion des éventuelles erreurs de synchronisation.
 
-### Structure du document
+### 5.3 Gestion des agences
 
-Collection MongoDB : `collaborators`
+La collection `agencies` utilise un identifiant métier basé sur la ville de l'agence.
 
-| Champ                 | Type                 | Obligatoire | Description                                    |
-|-----------------------|----------------------|-------------|------------------------------------------------|
-| `_id`                 | String               | Oui         | Identifiant Active Directory du collaborateur  |
-| `firstName`           | String               | Oui         | Prénom du collaborateur                        |
-| `lastName`            | String               | Oui         | Nom du collaborateur                           |
-| `email`               | String               | Oui         | Adresse e-mail professionnelle                 |
-| `agencyCode`          | String               | Oui         | Code métier de l'agence de rattachement        |
-| `presentation`        | String               | Non         | Présentation personnelle du collaborateur      |
-| `photoUrl`            | String               | Non         | URL de la photo du collaborateur               |
-| `onboardingCompleted` | boolean              | Oui         | Indique si l'onboarding est terminé            |
-| `tags`                | List<Tag>            | Oui         | Tags associés au collaborateur                 |
-| `toolPreferences`     | List<ToolPreference> | Oui         | Préférences d'affichage des outils officiels   |
-| `personalTools`       | List<PersonalTool>   | Oui         | Outils personnels ajoutés par le collaborateur |
+Il reste à confirmer :
 
-Les listes `tags`, `toolPreferences` et `personalTools` sont initialisées avec des listes vides.
+- La correspondance avec le référentiel officiel des agences Alltech.
+- La stabilité des identifiants métier.
+- Les règles applicables en cas de changement de nom ou de localisation d'une agence.
+- Les éventuels besoins de réutilisation de ces données par d'autres applications.
 
-Le champ `onboardingCompleted` est initialisé à `false`.
+### 5.4 Gestion du catalogue des outils
 
-#### Tag
+Le catalogue officiel est indépendant des préférences individuelles des collaborateurs.
 
-Objet embarqué dans `Collaborator`.
+Les éléments suivants pourront être précisés :
 
-| Champ   | Type   | Obligatoire | Description                            |
-|---------|--------|-------------|----------------------------------------|
-| `type`  | String | Oui         | Type de tag (ex. : competence, client) |
-| `value` | String | Oui         | Valeur du tag (ex. : Java, Massif)     |
+- Les modalités de création, de modification et de suppression des outils officiels.
+- Les responsabilités de gestion du catalogue.
+- Le comportement des préférences d'un collaborateur lorsqu'un outil est supprimé du catalogue.
+- Les éventuelles règles de validation des URL.
 
-La structure repose volontairement sur deux champs. Le vocabulaire des types de tags pourra être précisé ultérieurement
-selon les besoins métier.
+### 5.5 Notifications
 
-#### ToolPreference
+La collection `notifications` est prévue pour les notifications individuelles.
 
-Objet embarqué dans `Collaborator`.
+Les règles suivantes restent à définir :
 
-| Champ      | Type    | Obligatoire | Description                                  |
-|------------|---------|-------------|----------------------------------------------|
-| `toolId`   | String  | Oui         | Identifiant de l'outil officiel dans `tools` |
-| `visible`  | boolean | Oui         | Indique si l'outil doit être affiché         |
-| `position` | int     | Oui         | Position d'affichage de l'outil              |
+- Les événements qui déclenchent une notification.
+- Les catégories de notifications autorisées.
+- Les modalités de création et de consultation.
+- Les règles de conservation et de suppression.
+- L'éventuel besoin de notifications globales à l'application.
 
-Par défaut, `visible` vaut `true` et `position` vaut `0`.
+### 5.6 Journalisation
 
-Le champ `toolId` permet de retrouver les informations officielles de l'outil dans la collection `tools`. Aucune
-information descriptive de l'outil n'est dupliquée dans les préférences.
+La collection `audit_logs` constitue le support prévu pour la traçabilité des modifications.
 
-#### PersonalTool
+Les points suivants nécessitent une définition fonctionnelle et technique :
 
-Objet embarqué dans `Collaborator`.
+- Les entités et opérations devant être journalisées.
+- Les informations à conserver pour chaque modification.
+- La représentation des anciennes et nouvelles valeurs.
+- L'identification de l'auteur d'une modification.
+- Les règles de conservation et d'accès aux journaux.
+- Le mécanisme de génération automatique des entrées d'audit.
 
-| Champ         | Type   | Obligatoire | Description              |
-|---------------|--------|-------------|--------------------------|
-| `name`        | String | Oui         | Nom de l'outil personnel |
-| `description` | String | Non         | Description de l'outil   |
-| `url`         | String | Oui         | URL d'accès à l'outil    |
+### 5.7 Évolutions possibles
 
-Les outils personnels sont stockés directement dans le document Collaborator et ne font pas partie du catalogue officiel
-`tools`.
+La nouvelle architecture pourra évoluer en fonction des besoins confirmés et de l'utilisation réelle de l'application.
 
-### Validation
+Toute évolution devra être évaluée selon plusieurs critères :
 
-Les contraintes Jakarta Validation suivantes sont appliquées :
+- La nécessité de créer une nouvelle collection indépendante.
+- La pertinence d'intégrer les informations sous forme d'objets embarqués.
+- La fréquence de consultation et de modification des données.
+- Le besoin éventuel de partager ces informations entre plusieurs applications.
+- Les conséquences sur les performances et la maintenance.
 
-**Collaborator**
+Une nouvelle collection ou une relation supplémentaire ne devra être introduite que lorsqu'un besoin fonctionnel ou
+technique le justifie.
 
-- `adIdentifier` : `@NotBlank`
-- `firstName` : `@NotBlank`
-- `lastName` : `@NotBlank`
-- `email` : `@NotBlank` et `@Email`
-- `agencyCode` : `@NotBlank`
-- `presentation` : facultatif, aucune contrainte spécifique.
-- `photoUrl` : facultatif, aucune contrainte spécifique.
-- `onboardingCompleted` : valeur initiale `false`.
-- `tags`, `toolPreferences` et `personalTools` : listes initialisées vides et validation en cascade avec `@Valid`.
+### 5.8 Principe de validation
 
-**Tag**
+Les choix décrits dans ce document représentent les décisions de conception retenues pour la nouvelle architecture.
 
-- `type` : `@NotBlank`
-- `value` : `@NotBlank`
+Les règles métier qui ne sont pas encore confirmées ne doivent pas être considérées comme définitives.
 
-**ToolPreference**
+La conception détaillée de la base de données, les modèles Java et les scripts d'initialisation devront rester cohérents
+avec les décisions validées et être mis à jour en cas d'évolution.
 
-- `toolId` : `@NotBlank`
-- `visible` : valeur initiale `true`.
-- `position` : `@Min(0)`, valeur initiale `0`.
 
-**PersonalTool**
-
-- `name` : `@NotBlank`
-- `description` : facultatif, aucune contrainte spécifique.
-- `url` : `@NotBlank`
-
-Aucune longueur maximale n'est définie pour les champs texte.
-
-Aucune validation spécifique du format des URL n'est actuellement implémentée.
-
-La cohérence de `agencyCode` avec la collection `agencies` relève de la logique applicative. Aucune clé étrangère
-MongoDB n'est utilisée.
-
-### Persistance
-
-- Repository : `CollaboratorRepository`
-- Collection MongoDB : `collaborators`
-- Identifiant MongoDB : `String` (identifiant Active Directory)
-- Les opérations CRUD standard sont fournies par `MongoRepository`.
-- Aucune méthode de recherche personnalisée n'est actuellement définie.
-
-### Tests réalisés
-
-Les tests du modèle et des objets embarqués couvrent les cas suivants :
-
-**CollaboratorTest**
-
-- Initialisation avec le constructeur.
-- Valeurs par défaut.
-- Validation d'un collaborateur correctement renseigné.
-- Rejet des champs obligatoires manquants ou vides.
-- Rejet d'une adresse e-mail invalide.
-- Acceptation des champs facultatifs non renseignés.
-- Réinitialisation des listes à des listes vides lorsqu'elles sont nulles.
-- Validation en cascade des objets embarqués.
-
-**TagTest**
-
-- Validation des champs obligatoires et rejet des valeurs vides.
-
-**ToolPreferenceTest**
-
-- Validation de l'identifiant de l'outil.
-- Vérification des valeurs par défaut.
-- Vérification de la contrainte sur la position.
-
-**PersonalToolTest**
-
-- Validation des champs obligatoires.
-- Acceptation d'un outil sans description.
-
-**CollaboratorRepositoryTest**
-
-- Enregistrement et récupération d'un collaborateur.
-- Recherche d'un collaborateur inexistant.
-- Modification d'un document existant.
-- Suppression par identifiant.
-- Vérification de l'existence d'un collaborateur.
-- Persistance des structures embarquées (`tags`, `toolPreferences` et `personalTools`).
-
-**Statut : modèle, objets embarqués, repository et tests implémentés. Tous les tests passent.**
-
-### Travaux différés
-
-Les éléments suivants seront traités lors de la phase globale de refonte de la base de données :
-
-- Script Liquibase de création de la collection.
-- Vérification des index MongoDB nécessaires, notamment pour les recherches dans l'annuaire.
-- Définition du vocabulaire des types de tags et des règles métier associées.
-- Définition du mécanisme de synchronisation des informations issues d'Active Directory.
-- Clarification du fonctionnement de l'onboarding et des notifications associées.
-- Vérification de la cohérence entre les scripts, les modèles et la documentation.
 
