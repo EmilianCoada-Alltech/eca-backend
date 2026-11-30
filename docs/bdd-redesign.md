@@ -176,3 +176,71 @@ Les éléments suivants seront traités lors de la phase globale de refonte de l
 - Données initiales (seeds) du catalogue officiel.
 - Index MongoDB, si nécessaires.
 - Vérification de la cohérence entre les scripts, les modèles et la documentation.
+
+## Modèle Notification
+
+### Objectif et périmètre
+
+La collection `notifications` stocke les notifications individuelles destinées aux collaborateurs.
+
+Pour la V1 :
+
+- Une notification est destinée à un seul collaborateur.
+- Un collaborateur peut recevoir plusieurs notifications.
+- Les notifications sont stockées indépendamment des documents Collaborator.
+- Les notifications globales à l'application sont hors périmètre de la V1 et reportées à la V2.
+- Aucune suppression automatique liée à une durée de conservation n'est prévue.
+
+### Structure du modèle
+
+Collection MongoDB : `notifications`
+
+| Champ            | Type Java | Obligatoire | Description                               |
+|------------------|-----------|-------------|-------------------------------------------|
+| `id`             | String    | Oui         | Identifiant lisible de la notification    |
+| `collaboratorId` | String    | Oui         | Identifiant du collaborateur destinataire |
+| `type`           | String    | Oui         | Catégorie de notification                 |
+| `message`        | String    | Oui         | Contenu de la notification                |
+| `read`           | boolean   | Oui         | Indique si la notification a été lue      |
+| `createdAt`      | Instant   | Oui         | Date et heure de création                 |
+
+Le champ `read` est initialisé à `false` lors de la création d'une notification.
+
+Le champ `createdAt` est automatiquement initialisé lors de la création de l'objet Notification.
+
+L'identifiant est une chaîne de caractères lisible, conformément à la convention retenue pour les modèles de la nouvelle
+architecture.
+
+### Règles de validation
+
+| Champ            | Validation        | Règle                               |
+|------------------|-------------------|-------------------------------------|
+| `id`             | `@NotBlank`       | L'identifiant ne peut pas être vide |
+| `collaboratorId` | `@NotBlank`       | Le destinataire doit être renseigné |
+| `type`           | `@NotBlank`       | Le type doit être renseigné         |
+| `message`        | `@NotBlank`       | Le message doit être renseigné      |
+| `read`           | Aucune contrainte | Valeur initiale `false`             |
+| `createdAt`      | `@NotNull`        | La date de création est obligatoire |
+
+Aucune contrainte supplémentaire n'est définie pour le moment concernant les valeurs possibles de `type`, la longueur du
+message ou la durée de conservation des notifications.
+
+### Repository et tests
+
+Le repository `NotificationRepository` étend `MongoRepository<Notification, String>`.
+
+Il utilise les opérations CRUD standard fournies par Spring Data MongoDB, sans méthode de recherche personnalisée pour
+le moment.
+
+Les tests d'intégration vérifient :
+
+- L'enregistrement et la récupération d'une notification.
+- L'enregistrement et la récupération de plusieurs notifications.
+- La modification du statut de lecture.
+- La suppression d'une notification par son identifiant.
+- La vérification de l'existence d'une notification.
+
+Les tests de validation du modèle vérifient également les champs obligatoires, la valeur initiale de `read` et
+l'initialisation automatique de `createdAt`.
+
+**Statut : modèle, repository et tests implémentés. Tous les tests passent.**
