@@ -1,6 +1,7 @@
 
 package fr.alltech.eca.model.collaborator;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
 /**
@@ -16,13 +17,20 @@ public class PersonalTool {
     @NotBlank
     private String url;
 
+    private boolean visible = true;
+
+    @Min(0)
+    private int position = 0;
+
     public PersonalTool() {
     }
 
-    public PersonalTool(String name, String description, String url) {
+    public PersonalTool(String name, String description, String url, boolean visible, int position) {
         this.name = name;
         this.description = description;
         this.url = url;
+        this.visible = visible;
+        this.position = position;
     }
 
     public String getName() {
@@ -47,5 +55,21 @@ public class PersonalTool {
 
     public void setUrl(String url) {
         this.url = url;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public void setPosition(int position) {
+        this.position = position;
     }
 }

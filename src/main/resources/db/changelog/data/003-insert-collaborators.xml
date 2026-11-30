@@ -21,45 +21,30 @@
                 "agencyCode": "NIORT",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Directeur technique / CTO"
-                },
-                {
-                "type": "competence",
-                "value": "Stratégie numérique"
-                },
-                {
-                "type": "competence",
-                "value": "Leadership technique"
-                },
-                {
-                "type": "competence",
-                "value": "Accompagnement des équipes"
-                }
+                {"type": "profession", "value": "Directeur technique / CTO"},
+                {"type": "client", "value": "Groupe IMA"},
+                {"type": "mission", "value": "Développement d'un référentiel de données"},
+                {"type": "competence", "value": "Architecture logicielle"},
+                {"type": "competence", "value": "Pilotage de projets"},
+                {"type": "competence", "value": "Leadership technique"},
+                {"type": "expertise", "value": "Stratégie numérique"},
+                {"type": "expertise", "value": "Transformation numérique"},
+                {"type": "solicitable", "value": "Innovation"},
+                {"type": "solicitable", "value": "Accompagnement des équipes"},
+                {"type": "solicitable", "value": "Direction technique"}
                 ],
                 "toolPreferences": [
-                {
-                "toolId": "TEAMS",
-                "visible": true,
-                "position": 0
-                },
-                {
-                "toolId": "ELEVO",
-                "visible": true,
-                "position": 1
-                },
-                {
-                "toolId": "MOOCIT",
-                "visible": false,
-                "position": 2
-                }
+                {"toolId": "TEAMS", "visible": true, "position": 0},
+                {"toolId": "ELEVO", "visible": true, "position": 1},
+                {"toolId": "MOOCIT", "visible": false, "position": 2}
                 ],
                 "personalTools": [
                 {
                 "name": "Strategic Planning Dashboard",
                 "description": "Personal dashboard for tracking strategic initiatives, priorities and team objectives.",
-                "url": "https://example.com/strategic-planning"
+                "url": "https://example.com/strategic-planning",
+                "visible": true,
+                "position": 3
                 }
                 ],
                 "presentation": "Je suis passionné par l'innovation, la stratégie numérique et l'accompagnement des
@@ -76,41 +61,27 @@
                 "agencyCode": "NIORT",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Chef de projet IT"
-                },
-                {
-                "type": "competence",
-                "value": "Gestion de projet"
-                },
-                {
-                "type": "competence",
-                "value": "Planification"
-                },
-                {
-                "type": "competence",
-                "value": "Coordination d’équipe"
-                }
+                {"type": "profession", "value": "Chef de projet IT"},
+                {"type": "competence", "value": "Gestion de projet"},
+                {"type": "competence", "value": "Planification"},
+                {"type": "competence", "value": "Coordination d’équipe"},
+                {"type": "client", "value": "Altima Assurances"},
+                {"type": "mission", "value": "Automatisation des processus de gestion"},
+                {"type": "expertise", "value": "Pilotage de projets complexes"},
+                {"type": "solicitable", "value": "Planification et coordination"}
                 ],
                 "toolPreferences": [
-                {
-                "toolId": "TEAMS",
-                "visible": true,
-                "position": 0
-                },
-                {
-                "toolId": "MOOCIT",
-                "visible": true,
-                "position": 1
-                }
+                {"toolId": "TEAMS", "visible": true, "position": 0},
+                {"toolId": "MOOCIT", "visible": true, "position": 1}
                 ],
                 "personalTools": [
                 {
                 "name": "Project Roadmap",
                 "description": "Personal workspace for planning milestones, monitoring deadlines and coordinating
                 project tasks.",
-                "url": "https://example.com/project-roadmap"
+                "url": "https://example.com/project-roadmap",
+                "visible": true,
+                "position": 2
                 }
                 ],
                 "presentation": "J'aime organiser, planifier et mener les projets jusqu'à leur réussite. Je suis
@@ -126,41 +97,27 @@
                 "agencyCode": "NANTES",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Responsable RH"
-                },
-                {
-                "type": "competence",
-                "value": "Ressources humaines"
-                },
-                {
-                "type": "competence",
-                "value": "Recrutement"
-                },
-                {
-                "type": "competence",
-                "value": "Accompagnement des collaborateurs"
-                }
+                {"type": "profession", "value": "Responsable RH"},
+                {"type": "competence", "value": "Ressources humaines"},
+                {"type": "competence", "value": "Recrutement"},
+                {"type": "competence", "value": "Accompagnement des collaborateurs"},
+                {"type": "client", "value": "Kereis"},
+                {"type": "mission", "value": "Modernisation des outils de gestion des adhésions"},
+                {"type": "expertise", "value": "Développement des talents"},
+                {"type": "solicitable", "value": "Recrutement et accompagnement RH"}
                 ],
                 "toolPreferences": [
-                {
-                "toolId": "TEAMS",
-                "visible": true,
-                "position": 0
-                },
-                {
-                "toolId": "ELEVO",
-                "visible": true,
-                "position": 1
-                }
+                {"toolId": "TEAMS", "visible": true, "position": 0},
+                {"toolId": "ELEVO", "visible": true, "position": 1}
                 ],
                 "personalTools": [
                 {
                 "name": "Talent Development Tracker",
                 "description": "Personal tracker for recruitment activities, employee development and follow-up
                 actions.",
-                "url": "https://example.com/talent-development"
+                "url": "https://example.com/talent-development",
+                "visible": true,
+                "position": 2
                 }
                 ],
                 "presentation": "J'aime découvrir les talents, accompagner les parcours professionnels et contribuer au
@@ -176,46 +133,28 @@
                 "agencyCode": "BAYONNE",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Ingénieur cybersécurité"
-                },
-                {
-                "type": "competence",
-                "value": "Cybersécurité"
-                },
-                {
-                "type": "competence",
-                "value": "Sécurité des systèmes"
-                },
-                {
-                "type": "competence",
-                "value": "Gestion des incidents"
-                }
+                {"type": "profession", "value": "Ingénieur cybersécurité"},
+                {"type": "competence", "value": "Cybersécurité"},
+                {"type": "competence", "value": "Sécurité des systèmes"},
+                {"type": "competence", "value": "Gestion des incidents"},
+                {"type": "client", "value": "Groupe IMA"},
+                {"type": "mission", "value": "Migration et sécurisation des données"},
+                {"type": "expertise", "value": "Sécurité des systèmes d'information"},
+                {"type": "solicitable", "value": "Cybersécurité et gestion des incidents"}
                 ],
                 "toolPreferences": [
-                {
-                "toolId": "TEAMS",
-                "visible": true,
-                "position": 0
-                },
-                {
-                "toolId": "MOOCIT",
-                "visible": false,
-                "position": 1
-                },
-                {
-                "toolId": "ELEVO",
-                "visible": true,
-                "position": 2
-                }
+                {"toolId": "TEAMS", "visible": true, "position": 0},
+                {"toolId": "MOOCIT", "visible": false, "position": 1},
+                {"toolId": "ELEVO", "visible": true, "position": 2}
                 ],
                 "personalTools": [
                 {
                 "name": "Security Incident Notebook",
                 "description": "Personal workspace for documenting security alerts, investigations and remediation
                 actions.",
-                "url": "https://example.com/security-notebook"
+                "url": "https://example.com/security-notebook",
+                "visible": true,
+                "position": 3
                 }
                 ],
                 "presentation": "Je veille à la sécurité des systèmes et des infrastructures avec une vigilance
@@ -232,22 +171,14 @@
                 "agencyCode": "BORDEAUX",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Responsable d'équipe"
-                },
-                {
-                "type": "competence",
-                "value": "Management d’équipe"
-                },
-                {
-                "type": "competence",
-                "value": "Leadership"
-                },
-                {
-                "type": "competence",
-                "value": "Collaboration"
-                }
+                {"type": "profession", "value": "Responsable d'équipe"},
+                {"type": "competence", "value": "Management d’équipe"},
+                {"type": "competence", "value": "Leadership"},
+                {"type": "competence", "value": "Collaboration"},
+                {"type": "client", "value": "MAIF"},
+                {"type": "mission", "value": "Refonte de l'espace adhérent"},
+                {"type": "expertise", "value": "Management et leadership"},
+                {"type": "solicitable", "value": "Management et accompagnement d'équipe"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -264,22 +195,14 @@
                 "agencyCode": "NANTES",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Data Scientist"
-                },
-                {
-                "type": "competence",
-                "value": "Data science"
-                },
-                {
-                "type": "competence",
-                "value": "Analyse de données"
-                },
-                {
-                "type": "competence",
-                "value": "Intelligence artificielle"
-                }
+                {"type": "profession", "value": "Data Scientist"},
+                {"type": "competence", "value": "Data science"},
+                {"type": "competence", "value": "Analyse de données"},
+                {"type": "competence", "value": "Intelligence artificielle"},
+                {"type": "client", "value": "Cdiscount"},
+                {"type": "mission", "value": "Optimisation du moteur de recherche produits"},
+                {"type": "expertise", "value": "Modélisation statistique"},
+                {"type": "solicitable", "value": "Data science et intelligence artificielle"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -297,22 +220,14 @@
                 "agencyCode": "BAYONNE",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "UX Designer"
-                },
-                {
-                "type": "competence",
-                "value": "UX design"
-                },
-                {
-                "type": "competence",
-                "value": "Expérience utilisateur"
-                },
-                {
-                "type": "competence",
-                "value": "Conception de parcours utilisateur"
-                }
+                {"type": "profession", "value": "UX Designer"},
+                {"type": "competence", "value": "UX design"},
+                {"type": "competence", "value": "Expérience utilisateur"},
+                {"type": "competence", "value": "Conception de parcours utilisateur"},
+                {"type": "client", "value": "Cdiscount"},
+                {"type": "mission", "value": "Optimisation du moteur de recherche produits"},
+                {"type": "expertise", "value": "Recherche utilisateur et ergonomie"},
+                {"type": "solicitable", "value": "UX design et expérience utilisateur"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -330,22 +245,14 @@
                 "agencyCode": "NIORT",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Développeur Frontend"
-                },
-                {
-                "type": "competence",
-                "value": "Développement frontend"
-                },
-                {
-                "type": "competence",
-                "value": "JavaScript"
-                },
-                {
-                "type": "competence",
-                "value": "Conception d’interfaces"
-                }
+                {"type": "profession", "value": "Développeur Frontend"},
+                {"type": "competence", "value": "Développement frontend"},
+                {"type": "competence", "value": "JavaScript"},
+                {"type": "competence", "value": "Conception d’interfaces"},
+                {"type": "client", "value": "MAIF"},
+                {"type": "mission", "value": "Refonte de l'espace adhérent"},
+                {"type": "expertise", "value": "Interfaces web modernes"},
+                {"type": "solicitable", "value": "Développement frontend"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -363,22 +270,14 @@
                 "agencyCode": "TOULOUSE",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Business Analyst"
-                },
-                {
-                "type": "competence",
-                "value": "Analyse métier"
-                },
-                {
-                "type": "competence",
-                "value": "Analyse des besoins"
-                },
-                {
-                "type": "competence",
-                "value": "Analyse des processus"
-                }
+                {"type": "profession", "value": "Business Analyst"},
+                {"type": "competence", "value": "Analyse métier"},
+                {"type": "competence", "value": "Analyse des besoins"},
+                {"type": "competence", "value": "Analyse des processus"},
+                {"type": "client", "value": "Altima Assurances"},
+                {"type": "mission", "value": "Modernisation du système de gestion des contrats"},
+                {"type": "expertise", "value": "Analyse fonctionnelle"},
+                {"type": "solicitable", "value": "Analyse métier et recueil des besoins"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -396,22 +295,14 @@
                 "agencyCode": "BORDEAUX",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Développeur Full Stack"
-                },
-                {
-                "type": "competence",
-                "value": "Développement full-stack"
-                },
-                {
-                "type": "competence",
-                "value": "Java"
-                },
-                {
-                "type": "competence",
-                "value": "JavaScript"
-                }
+                {"type": "profession", "value": "Développeur Full Stack"},
+                {"type": "competence", "value": "Développement full-stack"},
+                {"type": "competence", "value": "Java"},
+                {"type": "competence", "value": "JavaScript"},
+                {"type": "client", "value": "MACIF"},
+                {"type": "mission", "value": "Mise en place d'une architecture microservices"},
+                {"type": "expertise", "value": "Architecture applicative"},
+                {"type": "solicitable", "value": "Développement full-stack"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -429,22 +320,14 @@
                 "agencyCode": "TOULOUSE",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Développeur Backend"
-                },
-                {
-                "type": "competence",
-                "value": "Développement backend"
-                },
-                {
-                "type": "competence",
-                "value": "Conception d’API"
-                },
-                {
-                "type": "competence",
-                "value": "Architecture logicielle"
-                }
+                {"type": "profession", "value": "Développeur Backend"},
+                {"type": "competence", "value": "Développement backend"},
+                {"type": "competence", "value": "Conception d’API"},
+                {"type": "competence", "value": "Architecture logicielle"},
+                {"type": "client", "value": "Groupe IMA"},
+                {"type": "mission", "value": "Modernisation du système d'information"},
+                {"type": "expertise", "value": "Conception d'API et architecture backend"},
+                {"type": "solicitable", "value": "Développement backend et API REST"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -462,22 +345,14 @@
                 "agencyCode": "NANTES",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Développeur Frontend"
-                },
-                {
-                "type": "competence",
-                "value": "Développement frontend"
-                },
-                {
-                "type": "competence",
-                "value": "JavaScript"
-                },
-                {
-                "type": "competence",
-                "value": "Conception d’interfaces"
-                }
+                {"type": "profession", "value": "Développeur Frontend"},
+                {"type": "competence", "value": "Développement frontend"},
+                {"type": "competence", "value": "JavaScript"},
+                {"type": "competence", "value": "Conception d’interfaces"},
+                {"type": "client", "value": "MAIF"},
+                {"type": "mission", "value": "Amélioration de l'expérience utilisateur mobile"},
+                {"type": "expertise", "value": "Interfaces interactives"},
+                {"type": "solicitable", "value": "Développement frontend et animations"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -495,22 +370,14 @@
                 "agencyCode": "BORDEAUX",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Ingénieur systèmes"
-                },
-                {
-                "type": "competence",
-                "value": "Administration systèmes"
-                },
-                {
-                "type": "competence",
-                "value": "Infrastructure informatique"
-                },
-                {
-                "type": "competence",
-                "value": "Résolution d’incidents"
-                }
+                {"type": "profession", "value": "Ingénieur systèmes"},
+                {"type": "competence", "value": "Administration systèmes"},
+                {"type": "competence", "value": "Infrastructure informatique"},
+                {"type": "competence", "value": "Résolution d’incidents"},
+                {"type": "client", "value": "Michelin"},
+                {"type": "mission", "value": "Modernisation des outils industriels"},
+                {"type": "expertise", "value": "Administration des infrastructures"},
+                {"type": "solicitable", "value": "Administration systèmes et infrastructure"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -528,22 +395,14 @@
                 "agencyCode": "BAYONNE",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Ingénieur Cloud"
-                },
-                {
-                "type": "competence",
-                "value": "Cloud computing"
-                },
-                {
-                "type": "competence",
-                "value": "DevOps"
-                },
-                {
-                "type": "competence",
-                "value": "Automatisation"
-                }
+                {"type": "profession", "value": "Ingénieur Cloud"},
+                {"type": "competence", "value": "Cloud computing"},
+                {"type": "competence", "value": "DevOps"},
+                {"type": "competence", "value": "Automatisation"},
+                {"type": "client", "value": "Alliance Automotive Group"},
+                {"type": "mission", "value": "Développement d'une plateforme de suivi des pièces automobiles"},
+                {"type": "expertise", "value": "Automatisation et infrastructure Cloud"},
+                {"type": "solicitable", "value": "Cloud, DevOps et conteneurisation"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],
@@ -561,22 +420,14 @@
                 "agencyCode": "TOULOUSE",
                 "onboardingCompleted": true,
                 "tags": [
-                {
-                "type": "profession",
-                "value": "Chef de projet IT"
-                },
-                {
-                "type": "competence",
-                "value": "Gestion de projet"
-                },
-                {
-                "type": "competence",
-                "value": "Planification"
-                },
-                {
-                "type": "competence",
-                "value": "Coordination d’équipe"
-                }
+                {"type": "profession", "value": "Chef de projet IT"},
+                {"type": "competence", "value": "Gestion de projet"},
+                {"type": "competence", "value": "Planification"},
+                {"type": "competence", "value": "Coordination d’équipe"},
+                {"type": "client", "value": "Covéa"},
+                {"type": "mission", "value": "Harmonisation des systèmes de gestion"},
+                {"type": "expertise", "value": "Coordination de projets transverses"},
+                {"type": "solicitable", "value": "Gestion de projet et coordination"}
                 ],
                 "toolPreferences": [],
                 "personalTools": [],

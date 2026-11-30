@@ -34,12 +34,16 @@ class PersonalToolTest {
         PersonalTool tool = new PersonalTool(
                 "My Dashboard",
                 "Personal project tracking",
-                "https://example.com"
+                "https://example.com",
+                false,
+                2
         );
 
         assertEquals("My Dashboard", tool.getName());
         assertEquals("Personal project tracking", tool.getDescription());
         assertEquals("https://example.com", tool.getUrl());
+        assertFalse(tool.isVisible());
+        assertEquals(2, tool.getPosition());
     }
 
     @Test
@@ -49,6 +53,8 @@ class PersonalToolTest {
         assertNull(tool.getName());
         assertNull(tool.getDescription());
         assertNull(tool.getUrl());
+        assertTrue(tool.isVisible());
+        assertEquals(0, tool.getPosition());
     }
 
     @Test
@@ -56,7 +62,9 @@ class PersonalToolTest {
         PersonalTool tool = new PersonalTool(
                 "My Dashboard",
                 "Personal project tracking",
-                "https://example.com"
+                "https://example.com",
+                true,
+                1
         );
 
         Set<ConstraintViolation<PersonalTool>> violations =
@@ -70,7 +78,9 @@ class PersonalToolTest {
         PersonalTool tool = new PersonalTool(
                 " ",
                 "Personal project tracking",
-                "https://example.com"
+                "https://example.com",
+                true,
+                1
         );
 
         Set<ConstraintViolation<PersonalTool>> violations =
@@ -86,7 +96,9 @@ class PersonalToolTest {
         PersonalTool tool = new PersonalTool(
                 "My Dashboard",
                 "Personal project tracking",
-                " "
+                " ",
+                true,
+                1
         );
 
         Set<ConstraintViolation<PersonalTool>> violations =
@@ -94,6 +106,24 @@ class PersonalToolTest {
 
         assertTrue(violations.stream().anyMatch(
                 violation -> violation.getPropertyPath().toString().equals("url")
+        ));
+    }
+
+    @Test
+    void shouldRejectPersonalToolWithNegativePosition() {
+        PersonalTool tool = new PersonalTool(
+                "My Dashboard",
+                "Personal project tracking",
+                "https://example.com",
+                true,
+                -1
+        );
+
+        Set<ConstraintViolation<PersonalTool>> violations =
+                validator.validate(tool);
+
+        assertTrue(violations.stream().anyMatch(
+                violation -> violation.getPropertyPath().toString().equals("position")
         ));
     }
 
@@ -112,7 +142,9 @@ class PersonalToolTest {
         PersonalTool tool = new PersonalTool(
                 "My Dashboard",
                 null,
-                "https://example.com"
+                "https://example.com",
+                true,
+                1
         );
 
         Set<ConstraintViolation<PersonalTool>> violations =
@@ -128,9 +160,29 @@ class PersonalToolTest {
         tool.setName("My Dashboard");
         tool.setDescription("Project tracking");
         tool.setUrl("https://example.com");
+        tool.setVisible(false);
+        tool.setPosition(3);
 
         assertEquals("My Dashboard", tool.getName());
         assertEquals("Project tracking", tool.getDescription());
         assertEquals("https://example.com", tool.getUrl());
+        assertFalse(tool.isVisible());
+        assertEquals(3, tool.getPosition());
+    }
+
+    @Test
+    void shouldAllowPositionZero() {
+        PersonalTool tool = new PersonalTool(
+                "My Dashboard",
+                null,
+                "https://example.com",
+                true,
+                0
+        );
+
+        Set<ConstraintViolation<PersonalTool>> violations =
+                validator.validate(tool);
+
+        assertTrue(violations.isEmpty());
     }
 }
