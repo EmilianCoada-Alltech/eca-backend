@@ -1,6 +1,7 @@
 package fr.alltech.eca.repository.reference;
 
 import fr.alltech.eca.model.reference.Agency;
+import fr.alltech.eca.repository.AgencyRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

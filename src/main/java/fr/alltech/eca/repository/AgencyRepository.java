@@ -1,4 +1,4 @@
-package fr.alltech.eca.repository.reference;
+package fr.alltech.eca.repository;
 
 import fr.alltech.eca.model.reference.Agency;
 import org.springframework.data.mongodb.repository.MongoRepository;
