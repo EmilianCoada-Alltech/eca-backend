@@ -304,4 +304,19 @@ public class CollaboratorService {
                 personalTool.getPosition()
         );
     }
+
+    public void deletePersonalTool(String adIdentifier, String toolId) {
+        Collaborator collaborator = getCollaboratorById(adIdentifier);
+
+        boolean removed = collaborator.getPersonalTools()
+                .removeIf(tool -> tool.getId().equals(toolId));
+
+        if (!removed) {
+            throw new IllegalArgumentException(
+                    "Personal tool not found: " + toolId
+            );
+        }
+
+        collaboratorRepository.save(collaborator);
+    }
 }

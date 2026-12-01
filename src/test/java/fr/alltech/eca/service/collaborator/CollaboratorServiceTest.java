@@ -973,4 +973,59 @@ class CollaboratorServiceTest {
         verify(collaboratorRepository, never()).save(any());
         verifyNoInteractions(toolRepository, collaboratorMapper);
     }
+
+    @Test
+    void deletePersonalTool_shouldRemoveToolAndSaveCollaborator() {
+        PersonalTool toolToDelete = new PersonalTool();
+        toolToDelete.setId("tool-1");
+        toolToDelete.setName("Tool to delete");
+
+        PersonalTool otherTool = new PersonalTool();
+        otherTool.setId("tool-2");
+        otherTool.setName("Tool to keep");
+
+        Collaborator collaborator = new Collaborator();
+        collaborator.setAdIdentifier("user-1");
+        collaborator.setPersonalTools(new ArrayList<>(List.of(toolToDelete, otherTool)));
+
+        when(collaboratorRepository.findById("user-1"))
+                .thenReturn(Optional.of(collaborator));
+
+        collaboratorService.deletePersonalTool("user-1", "tool-1");
+
+        assertEquals(1, collaborator.getPersonalTools().size());
+        assertEquals("tool-2", collaborator.getPersonalTools().get(0).getId());
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void deletePersonalTool_shouldThrowWhenToolDoesNotExist() {
+        Collaborator collaborator = new Collaborator();
+        collaborator.setAdIdentifier("user-1");
+        collaborator.setPersonalTools(new ArrayList<>());
+
+        when(collaboratorRepository.findById("user-1"))
+                .thenReturn(Optional.of(collaborator));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> collaboratorService.deletePersonalTool("user-1", "unknown-tool")
+        );
+
+        verify(collaboratorRepository, never()).save(any(Collaborator.class));
+    }
+
+    @Test
+    void deletePersonalTool_shouldThrowWhenCollaboratorDoesNotExist() {
+        when(collaboratorRepository.findById("unknown-user"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorService.deletePersonalTool("unknown-user", "tool-1")
+        );
+
+        verify(collaboratorRepository, never()).save(any(Collaborator.class));
+    }
 }
