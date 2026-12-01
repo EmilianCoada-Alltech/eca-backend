@@ -2,8 +2,10 @@ package fr.alltech.eca.controller.collaborator;
 
 import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -38,5 +40,15 @@ public class CollaboratorController {
             @PathVariable String id
     ) {
         return collaboratorService.getCollaboratorPublicProfile(id);
+    }
+
+    @PatchMapping("/me")
+    public CollaboratorPersonalProfileResponse updateMyProfile(
+            Principal principal,
+            @Valid @RequestBody CollaboratorProfileUpdateRequest request
+    ) {
+        String adIdentifier = principal.getName();
+
+        return collaboratorService.updateMyProfile(adIdentifier, request);
     }
 }

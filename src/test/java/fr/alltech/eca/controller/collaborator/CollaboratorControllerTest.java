@@ -2,6 +2,7 @@ package fr.alltech.eca.controller.collaborator;
 
 import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.openapitools.jackson.nullable.JsonNullable;
 
 import java.security.Principal;
 import java.util.List;
@@ -158,5 +160,45 @@ class CollaboratorControllerTest {
         assertTrue(result.isEmpty());
 
         verify(collaboratorService).searchCollaborators("");
+    }
+
+    @Test
+    void shouldUpdateAuthenticatedCollaboratorProfile() {
+        String adIdentifier = "user123";
+
+        CollaboratorProfileUpdateRequest request =
+                new CollaboratorProfileUpdateRequest(
+                        JsonNullable.of("Updated presentation"),
+                        JsonNullable.undefined(),
+                        List.of(),
+                        List.of()
+                );
+
+        CollaboratorPersonalProfileResponse expectedResponse =
+                new CollaboratorPersonalProfileResponse(
+                        adIdentifier,
+                        "John",
+                        "Doe",
+                        "john.doe@alltech.fr",
+                        "NIORT",
+                        "Updated presentation",
+                        null,
+                        true,
+                        List.of(),
+                        List.of()
+                );
+
+        when(principal.getName()).thenReturn(adIdentifier);
+
+        when(collaboratorService.updateMyProfile(adIdentifier, request))
+                .thenReturn(expectedResponse);
+
+        CollaboratorPersonalProfileResponse result =
+                collaboratorController.updateMyProfile(principal, request);
+
+        assertEquals(expectedResponse, result);
+
+        verify(principal).getName();
+        verify(collaboratorService).updateMyProfile(adIdentifier, request);
     }
 }
