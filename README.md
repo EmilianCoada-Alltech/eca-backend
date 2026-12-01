@@ -3,8 +3,8 @@
 Backend du projet **ECA (Espace Collaborateur Alltech)**, une plateforme interne destinée à faciliter la collaboration
 entre les collaborateurs Alltech et à centraliser leurs informations professionnelles.
 
-Ce projet constitue le socle technique du futur Espace Collaborateur. Il se concentre actuellement sur la modélisation
-des données, leur persistance dans MongoDB et la mise en place des fondations techniques du backend.
+Ce projet constitue le socle technique du futur Espace Collaborateur. Il repose sur une architecture orientée documents,
+avec MongoDB comme système de persistance et Spring Boot pour les services backend.
 
 Le projet comprend actuellement :
 
@@ -13,10 +13,8 @@ Le projet comprend actuellement :
 - Des objets embarqués pour regrouper les informations directement liées aux collaborateurs.
 - Des règles de validation des données.
 - Des scripts Liquibase pour initialiser la base de données, insérer les données initiales et créer les index.
-- Des tests automatisés couvrant les modèles et les opérations de persistance.
-
-L'API REST métier reste à développer. L'ancienne implémentation du référentiel des professions a été retirée dans le
-cadre de la simplification de l'architecture.
+- Une API REST couvrant actuellement plusieurs domaines fonctionnels.
+- Des tests automatisés couvrant les différentes couches implémentées.
 
 ## Technologies utilisées
 
@@ -58,16 +56,16 @@ maintenance et les évolutions de l'application.
 | `mapper`     | Destiné à la conversion entre les modèles de persistance et les DTO.                |
 | `controller` | Destiné à l'exposition des fonctionnalités au travers d'endpoints REST.             |
 
-Les couches `model` et `repository` constituent actuellement le socle de persistance du projet. Les couches `dto`,
-`mapper` et `controller` sont préparées dans la structure du projet, mais restent à développer dans le cadre de la
-future API REST.
+Les couches `model` et `repository` constituent le socle de persistance du projet. Les couches `controller`, `dto`,
+`mapper` et `service` sont également utilisées pour exposer les fonctionnalités de l'API REST et organiser la
+logique applicative.
 
 ### Organisation des packages
 
-Le projet utilise `fr.alltech.eca` comme package racine. Les classes sont regroupées selon leur responsabilité et leur
-domaine fonctionnel.
+Le projet utilise `fr.alltech.eca` comme package racine. Les classes sont regroupées par responsabilité technique et
+par domaine fonctionnel.
 
-L'organisation actuelle est la suivante :
+L'organisation actuelle du code source est la suivante :
 
 ```text
 fr.alltech.eca
@@ -75,45 +73,70 @@ fr.alltech.eca
 +---config
 |
 +---controller
+|   +---agency
+|   +---collaborator
+|   \---tool
 |
 +---dto
+|   +---agency
+|   +---collaborator
+|   |   +---directory
+|   |   +---profile
+|   |   \---tool
+|   \---tool
+|
++---exception
 |
 +---mapper
+|   +---agency
+|   +---collaborator
+|   \---tool
 |
 +---model
 |   +---agency
 |   +---audit
 |   +---collaborator
 |   +---notification
-|   +---tool
+|   \---tool
 |
 +---repository
+|   +---agency
 |   +---audit
 |   +---collaborator
 |   +---notification
+|   \---tool
 |
 \---service
-    \---common
+    +---agency
+    +---collaborator
+    +---common
+    \---tool
 ```
 
-Les principaux domaines métier sont organisés comme suit :
+#### Principaux domaines métier
 
-- `model.agency` — Agences, adresses et coordonnées géographiques.
-- `model.audit` — Journaux d'audit.
-- `model.collaborator` — Profils collaborateurs et objets embarqués associés.
-- `model.notification` — Notifications.
-- `model.tool` — Catalogue des outils internes.
+- `agency` — Gestion des agences, de leurs adresses et de leurs coordonnées géographiques.
+- `audit` — Modèle et accès aux journaux d'audit.
+- `collaborator` — Profils collaborateurs et données embarquées associées, notamment les tags, les outils personnels et
+  les préférences d'affichage.
+- `notification` — Gestion des notifications.
+- `tool` — Catalogue des outils officiels.
 
-Les repositories sont regroupés par domaine fonctionnel. Les repositories des agences et des outils sont directement
-placés dans `repository`, tandis que ceux des collaborateurs, notifications et journaux d'audit disposent de
-sous-packages dédiés.
+#### Organisation des couches
 
-Le package `service.common` contient les composants techniques communs, notamment `SequenceDefinitions` et
-`SequenceGenerator`.
+- `controller` — Expose les fonctionnalités au travers des endpoints REST.
+- `dto` — Définit les objets de transfert utilisés pour les requêtes et les réponses de l'API.
+- `mapper` — Assure la conversion entre les modèles métier et les DTO.
+- `model` — Définit les documents MongoDB et les objets métier associés.
+- `repository` — Fournit les interfaces d'accès aux collections MongoDB via Spring Data MongoDB.
+- `service` — Regroupe la logique applicative et métier.
+- `config` — Contient la configuration technique, notamment celle de Liquibase.
+- `exception` — Regroupe les exceptions métier et leur traitement global.
+- `service.common` — Contient les composants techniques communs, notamment `SequenceDefinitions` et `SequenceGenerator`.
 
 ### Flux de traitement des requêtes
 
-L'architecture cible suit le circuit suivant :
+L'architecture de l'API REST suit le circuit général suivant :
 
 ```text
 Client HTTP
@@ -125,41 +148,50 @@ Controller
 Service
     |
     v
-Mapper / Model
-    |
-    v
 Repository
     |
     v
 MongoDB
 ```
 
+Les opérations de conversion entre les objets échangés par l'API et les modèles métier sont assurées par les mappers :
+
+```text
+DTO <----> Mapper <----> Model
+```
+
 Chaque couche possède un rôle distinct :
 
-1. **Controller :** reçoit les requêtes HTTP et prépare les réponses.
+1. **Controller :** reçoit les requêtes HTTP, délègue leur traitement et prépare les réponses.
 2. **Service :** applique les règles métier et coordonne les opérations applicatives.
-3. **Mapper :** convertit les objets de persistance en DTO et inversement lorsque nécessaire.
+3. **Mapper :** convertit les objets de transfert (DTO) en modèles métier et inversement lorsque nécessaire.
 4. **Repository :** effectue les opérations de lecture et d'écriture dans MongoDB.
-5. **MongoDB :** stocke les documents et fournit les données demandées.
+5. **Model :** représente les documents et les objets métier utilisés par l'application.
+6. **MongoDB :** stocke les documents et fournit les données demandées.
 
-Les réponses suivent le chemin inverse.
+Les réponses suivent le chemin inverse, avec conversion des modèles en DTO lorsque nécessaire.
 
 Cette séparation permet notamment de ne pas disperser la logique métier dans les contrôleurs ou les repositories.
 
-Ce flux décrit l'architecture cible de l'API ; toutes ces couches ne sont pas encore implémentées.
+Ce flux décrit le fonctionnement général des fonctionnalités API actuellement implémentées. Il ne préjuge pas de
+l'intégration future de mécanismes tels que l'authentification ou la gestion des accès.
 
 ### Organisation des tests
 
-Les tests sont regroupés dans `src/test/java/fr/alltech/eca`.
+Les tests sont regroupés dans `src/test/java/fr/alltech/eca`, selon une organisation qui reprend celle du code source
+principal.
 
-Ils couvrent actuellement principalement :
+Ils couvrent actuellement les composants suivants :
 
-- **Tests des modèles :** vérification du comportement des modèles, des constructeurs, des accesseurs et des règles de
-  validation.
-- **Tests des repositories :** vérification de la persistance, de la récupération et de la suppression des documents
-  dans MongoDB.
+- **Tests des modèles :** vérification du comportement des modèles métier, des constructeurs, des accesseurs et des
+  règles de validation.
+- **Tests des repositories :** vérification des opérations de persistance et d'accès aux données MongoDB.
+- **Tests des services :** vérification de la logique applicative et des règles métier.
+- **Tests des mappers :** vérification de la conversion entre les modèles métier et les objets de transfert (DTO).
+- **Tests des contrôleurs :** vérification du traitement des requêtes et des réponses de l'API REST.
+- **Tests de l'application :** vérification du contexte de démarrage de l'application Spring Boot.
 
-Les tests des services et des contrôleurs seront ajoutés au fur et à mesure de l'implémentation de l'API.
+La suite de tests automatisés comprend actuellement 175 tests.
 
 ## Structure de la base de données
 
@@ -266,7 +298,17 @@ contiennent :
 - `visible` — Indique si l'outil doit être affiché.
 - `position` — Position d'affichage.
 
-Les informations du catalogue officiel ne sont pas dupliquées dans les préférences individuelles.
+Les informations du catalogue officiel ne sont pas dupliquées dans les préférences individuelles. Les préférences
+du collaborateur ne stockent que les références aux outils officiels et leurs paramètres d'affichage.
+
+Lors de la consultation des outils d'un collaborateur, le backend combine les outils du catalogue officiel avec ses
+préférences individuelles et ses outils personnels :
+
+- Chaque outil officiel est associé à la préférence correspondante du collaborateur, lorsqu'elle existe.
+- Les paramètres `visible` et `position` déterminent son affichage.
+- Les outils personnels sont ajoutés à cette liste avec leurs propres paramètres d'affichage.
+- L'ensemble est présenté comme une liste unifiée, sans dupliquer les données du catalogue officiel dans le document
+  collaborateur.
 
 ### Notifications
 
@@ -281,21 +323,23 @@ Chaque notification est associée à un collaborateur et contient notamment :
 - Son état de lecture (`read`).
 - Sa date de création (`createdAt`).
 
-### Journalisation des modifications
+### *Journalisation des modifications*
 
-La collection `audit_logs` est destinée à conserver les informations relatives aux modifications effectuées sur les
-données de l'application.
+La collection `audit_logs` est prévue pour accueillir les événements de traçabilité de l'application.
 
-Un journal peut notamment contenir :
+Le modèle `AuditLog` permet de représenter les informations associées à une modification, notamment :
 
 - Le type et l'identifiant de l'entité concernée.
-- Le nom du champ modifié.
-- L'ancienne et la nouvelle valeur.
-- L'identifiant de l'auteur de la modification.
-- La date de modification.
 - Le type d'action effectué.
+- L'identifiant de l'auteur de l'action.
+- La date de l'événement.
+- Les informations relatives aux champs concernés et à leurs modifications, lorsque nécessaire.
 
-Les modalités définitives de journalisation restent à préciser.
+Le périmètre fonctionnel de la journalisation reste à définir, notamment concernant les modifications administratives et
+les actions effectuées directement par les collaborateurs.
+
+La présence de cette collection et de son modèle ne signifie pas que toutes les opérations de l'API génèrent
+actuellement des événements d'audit.
 
 ### Identifiants et relations
 
@@ -366,10 +410,10 @@ db/changelog/
 |
 \---data
     +---seed.xml
-    +---014-insert-agencies.xml
-    +---015-insert-tools.xml
-    +---016-insert-collaborators.xml
-    \---017-insert-notifications.xml
+    +---001-insert-agencies.xml
+    +---002-insert-tools.xml
+    +---003-insert-collaborators.xml
+    \---004-insert-notifications.xml
 ```
 
 Le fichier `db.changelog-master.xml` constitue le point d'entrée de Liquibase. Il référence les changelogs de structure
@@ -414,8 +458,8 @@ Ils concernent notamment :
 - La consultation des notifications par collaborateur, état de lecture et date de création.
 - La consultation des journaux d'audit par entité, date et auteur.
 
-Les index pourront être ajustés lorsque les requêtes réelles de l'API seront définies et que leurs performances auront
-été évaluées.
+Les index pourront être ajustés en fonction de l'évolution des requêtes de l'API et de l'évaluation de leurs
+performances.
 
 ### Configuration et activation
 
@@ -554,48 +598,67 @@ Depuis la racine du projet :
 
 ## API REST
 
-L'API REST métier du backend ECA reste à développer.
+Le backend ECA expose une API REST organisée autour des principaux domaines fonctionnels de l'application.
 
-L'ancienne implémentation du référentiel des professions a été retirée dans le cadre de la refonte de l'architecture et
-de la simplification du modèle de données.
+Les fonctionnalités actuellement implémentées couvrent :
 
-La future API devrait couvrir les principaux domaines fonctionnels suivants,
-sous réserve de validation des besoins et des règles métier :
-
-- **Collaborateurs** — Consultation de l'annuaire et des profils collaborateurs.
+- **Collaborateurs** — Consultation de l'annuaire, consultation des profils, modification de son propre profil et
+  gestion des informations personnelles.
 - **Agences** — Consultation des informations relatives aux agences Alltech.
 - **Outils** — Consultation du catalogue officiel des outils internes.
-- **Notifications** — Consultation et gestion de l'état de lecture des notifications.
-- **Journalisation** — Traçabilité des modifications selon les règles qui seront définies.
 
-### Architecture cible
+L'API Collaborateur permet notamment :
 
-L'API suivra une architecture en couches reposant sur :
+- De consulter son propre profil.
+- De consulter le profil public d'un collaborateur.
+- De rechercher des collaborateurs.
+- De modifier les informations de son propre profil.
+- D'ajouter, modifier et supprimer ses outils personnels.
+- De gérer ses préférences d'affichage des outils officiels.
+
+La réponse relative aux outils d'un collaborateur combine le catalogue officiel, ses préférences individuelles et ses
+outils personnels.
+
+Les contrats détaillés des endpoints, leurs paramètres, les DTO associés et les statuts HTTP sont documentés dans le
+document **API Reference**, qui constitue la référence pour suivre les évolutions de l'API.
+
+### Architecture
+
+L'API repose sur une architecture en couches :
 
 - Des **DTO** pour définir les données reçues et retournées par les endpoints.
 - Des **mappers** pour convertir les modèles de persistance et les DTO.
-- Des **services** pour centraliser la logique métier.
+- Des **services** pour centraliser la logique applicative.
 - Des **controllers** pour exposer les endpoints REST.
 
-Les modèles MongoDB ne seront pas directement exposés aux applications clientes.
+Les modèles MongoDB ne sont pas directement exposés aux applications clientes. Les échanges passent par les DTO et les
+conversions réalisées par les mappers.
 
 ### Authentification et gestion des accès
 
-L'intégration avec Active Directory et Keycloak n'est pas incluse dans le périmètre actuel du développement backend.
+L'intégration avec Active Directory et Keycloak n'est pas encore implémentée dans le backend.
 
-L'architecture de l'API devra néanmoins permettre une intégration ultérieure avec les mécanismes d'authentification et
-de gestion des autorisations mis en place par Alltech.
+Les contrôleurs actuels ne constituent donc pas encore une couche d'accès sécurisée intégrée aux mécanismes
+d'authentification et d'autorisation d'Alltech.
 
-Les règles d'accès aux différentes fonctionnalités restent à définir avec les interlocuteurs concernés.
+L'intégration avec ces mécanismes devra être réalisée ultérieurement, en coordination avec les interlocuteurs concernés.
 
-### Évolution de l'API
+### Évolutions et périmètre actuel
 
-Les endpoints et leurs contrats seront définis progressivement à partir des besoins fonctionnels confirmés et du nouveau
-modèle de données.
+L'API constitue une première implémentation des fonctionnalités backend nécessaires à l'Espace Collaborateur.
+
+Les domaines des notifications et de la journalisation disposent de modèles et de repositories, mais ne disposent pas
+encore d'une API métier complète.
+
+Les évolutions restantes concernent notamment l'intégration de l'authentification, la définition des règles
+d'autorisation et les vérifications d'intégration HTTP.
+
+Toute évolution des endpoints ou de leur comportement doit être répercutée dans le document **API Reference** afin de
+maintenir la cohérence entre la documentation et l'implémentation.
 
 ## Tests automatisés
 
-Le projet dispose de tests automatisés couvrant les modèles MongoDB et la couche repository.
+Le projet dispose d'une suite de tests automatisés couvrant les principales couches de l'application.
 
 ### Technologies utilisées
 
@@ -603,19 +666,23 @@ Le projet dispose de tests automatisés couvrant les modèles MongoDB et la couc
 - **Mockito** — Simulation des dépendances lorsque nécessaire.
 - **AssertJ** — Vérification des résultats.
 - **Spring Boot Test** — Tests intégrés à l'environnement Spring.
-- **Spring Boot Test** — Tests du contexte Spring et de la couche de persistance MongoDB.
 
 ### Couverture actuelle
 
 Les tests couvrent notamment :
 
-- La création et la validation des modèles.
+- La création et la validation des modèles et de leurs objets embarqués.
 - Les valeurs par défaut et les contraintes de validation.
-- Les opérations de persistance des repositories.
-- Les recherches et critères de requête définis dans les repositories.
+- Les opérations de persistance et les recherches des repositories.
+- La logique applicative des services.
+- La conversion entre modèles et DTO par les mappers.
+- Le comportement des endpoints des controllers.
+- Le chargement du contexte de l'application.
 
-Les tests portent sur les modèles et repositories actuellement présents dans le projet : Collaborator, Agency, Tool,
-Notification et AuditLog, ainsi que leurs objets embarqués.
+La suite de tests couvre les domaines Collaborator, Agency, Tool, Notification et AuditLog, ainsi que les composants
+associés.
+
+Le projet compte actuellement **175 tests automatisés**.
 
 ### Exécution des tests
 
@@ -642,18 +709,20 @@ automatisés.
 Les tests doivent rester indépendants et reproductibles : leur exécution ne doit pas dépendre de données laissées par
 une exécution précédente.
 
+Certaines vérifications d'intégration restent à compléter, notamment la validation des réponses HTTP et de leur
+désérialisation, l'intégration de l'authentification et la gestion des erreurs HTTP.
+
 ## Périmètre actuel et évolutions
 
 ### État actuel du projet
 
-La refonte du backend ECA a permis de mettre en place un socle technique simplifié, organisé autour de cinq collections
-MongoDB :
+La refonte du backend ECA a permis de mettre en place un socle technique organisé autour de cinq collections MongoDB :
 
 - `collaborators` — Profils des collaborateurs et informations associées.
 - `agencies` — Informations relatives aux agences Alltech.
 - `tools` — Catalogue officiel des outils internes.
 - `notifications` — Notifications destinées aux collaborateurs.
-- `audit_logs` — Journalisation des modifications.
+- `audit_logs` — Structure prévue pour la journalisation des modifications.
 
 Le socle technique comprend actuellement :
 
@@ -663,26 +732,27 @@ Le socle technique comprend actuellement :
 - Les scripts Liquibase pour créer les collections et les index, et insérer les données initiales.
 - Des données de référence et de démonstration.
 - Des scripts PowerShell pour initialiser, alimenter, réinitialiser et vérifier la base de développement.
-- Des tests automatisés couvrant les modèles et les repositories.
+- Une API REST couvrant les domaines des collaborateurs, des agences et des outils.
+- Des DTO, mappers, services et controllers organisés par domaine fonctionnel.
+- Des tests automatisés couvrant les principales couches de l'application.
 
 Cette refonte privilégie une architecture orientée documents : les informations propres à un collaborateur sont
 regroupées dans son document lorsque cela est pertinent, tandis que les données partagées disposent de collections
 indépendantes.
 
-### Fonctionnalités restant à développer
+### Fonctionnalités et évolutions restantes
 
-Les prochaines étapes du développement comprennent notamment :
+Les prochaines étapes concernent principalement :
 
-- La conception et l'implémentation de l'API REST métier.
-- La définition des DTO, mappers, services et controllers.
-- La mise en place des opérations de consultation et de mise à jour des profils collaborateurs.
-- La consultation des agences et du catalogue officiel des outils.
-- La gestion des notifications.
-- La définition des règles fonctionnelles de journalisation et l'intégration de l'audit.
-- La documentation des contrats et comportements de l'API.
+- L'intégration de l'authentification et des autorisations avec les mécanismes externes d'Alltech.
+- La définition et la mise en œuvre des règles d'accès aux fonctionnalités de l'API.
+- La définition du périmètre fonctionnel de la journalisation et l'intégration éventuelle des événements d'audit.
+- La conception et l'implémentation de l'API de gestion des notifications.
+- Les vérifications d'intégration HTTP, notamment la validation des réponses et de leur désérialisation, ainsi que la
+  gestion des erreurs HTTP.
+- La préparation de l'intégration avec les systèmes externes et du futur frontend.
 
-Les fonctionnalités frontend, l'intégration avec les systèmes externes et le déploiement en production seront traités
-dans les phases ultérieures du projet.
+Les fonctionnalités frontend et le déploiement en production seront traités dans les phases ultérieures du projet.
 
 ### Points restant à confirmer
 
@@ -709,6 +779,6 @@ Elle couvre notamment :
 - L'initialisation de la base et le fonctionnement de Liquibase.
 - Les scripts PowerShell de gestion de la base de données.
 - L'architecture technique et les choix d'implémentation.
+- Les contrats et comportements de l'API REST dans le document API Reference.
 
 Les documents seront maintenus à jour au fur et à mesure de l'évolution du backend.
-
