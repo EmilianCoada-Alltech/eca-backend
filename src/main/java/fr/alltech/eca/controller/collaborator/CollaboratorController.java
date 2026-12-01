@@ -9,6 +9,7 @@ import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -78,5 +79,14 @@ public class CollaboratorController {
                 toolId,
                 request
         );
+    }
+
+    @DeleteMapping("/me/personal-tools/{toolId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePersonalTool(
+            Principal principal,
+            @PathVariable String toolId
+    ) {
+        collaboratorService.deletePersonalTool(principal.getName(), toolId);
     }
 }

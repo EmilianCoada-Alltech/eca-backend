@@ -276,4 +276,17 @@ class CollaboratorControllerTest {
         verify(principal).getName();
         verify(collaboratorService).updatePersonalTool(adIdentifier, toolId, request);
     }
+
+    @Test
+    void shouldDeletePersonalToolOfAuthenticatedCollaborator() {
+        String adIdentifier = "user123";
+        String toolId = "tool123";
+
+        when(principal.getName()).thenReturn(adIdentifier);
+
+        collaboratorController.deletePersonalTool(principal, toolId);
+
+        verify(principal).getName();
+        verify(collaboratorService).deletePersonalTool(adIdentifier, toolId);
+    }
 }
