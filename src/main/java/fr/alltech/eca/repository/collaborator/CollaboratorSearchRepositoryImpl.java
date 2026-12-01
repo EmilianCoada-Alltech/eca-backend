@@ -38,8 +38,8 @@ public class CollaboratorSearchRepositoryImpl
 
             Criteria tagCriteria = Criteria.where("tags")
                     .elemMatch(
-                            Criteria.where("value")
-                                    .regex(searchTerm, "i")
+                            Criteria.where("type").is("SOLICITABLE")
+                                    .and("value").regex(searchTerm, "i")
                     );
 
             mongoQuery.addCriteria(

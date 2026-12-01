@@ -272,7 +272,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Backend developer",
-                List.of(new Tag("COMPETENCE", "Java"))
+                List.of(new Tag("SOLICITABLE", "Java"))
         );
 
         List<Collaborator> results =
@@ -290,7 +290,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Backend developer",
-                List.of(new Tag("COMPETENCE", "Java"))
+                List.of(new Tag("SOLICITABLE", "Java"))
         );
 
         List<Collaborator> results =
@@ -346,5 +346,41 @@ class CollaboratorRepositoryTest {
                         second.getAdIdentifier(),
                         third.getAdIdentifier()
                 );
+    }
+
+    @Test
+    void shouldFindCollaboratorWithSolicitableTag() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of(new Tag("SOLICITABLE", "Java"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Java");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldNotFindCollaboratorWithExpertiseTagOnly() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Marie",
+                "Martin",
+                "NANTES",
+                "Software developer",
+                List.of(new Tag("EXPERTISE", "Java"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Java");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .doesNotContain(collaborator.getAdIdentifier());
     }
 }
