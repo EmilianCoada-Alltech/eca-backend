@@ -1,5 +1,6 @@
 package fr.alltech.eca.controller.collaborator;
 
+import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
@@ -13,8 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.security.Principal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -101,5 +101,62 @@ class CollaboratorControllerTest {
         );
 
         verify(collaboratorService).getCollaboratorPublicProfile(adIdentifier);
+    }
+
+    @Test
+    void shouldReturnCollaboratorDirectoryResults() {
+        String query = "Java NIORT";
+
+        List<CollaboratorDirectoryResponse> expectedResponse = List.of(
+                new CollaboratorDirectoryResponse(
+                        "user123",
+                        "John",
+                        "Doe",
+                        "NIORT",
+                        List.of("Backend Developer"),
+                        "https://example.com/photo.jpg",
+                        "Java developer",
+                        List.of("Java", "Spring Boot")
+                )
+        );
+
+        when(collaboratorService.searchCollaborators(query))
+                .thenReturn(expectedResponse);
+
+        List<CollaboratorDirectoryResponse> result =
+                collaboratorController.searchCollaborators(query);
+
+        assertEquals(expectedResponse, result);
+
+        verify(collaboratorService).searchCollaborators(query);
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoCollaboratorsMatch() {
+        String query = "UnknownSubject";
+
+        when(collaboratorService.searchCollaborators(query))
+                .thenReturn(List.of());
+
+        List<CollaboratorDirectoryResponse> result =
+                collaboratorController.searchCollaborators(query);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        verify(collaboratorService).searchCollaborators(query);
+    }
+
+    @Test
+    void shouldPassEmptyQueryToService() {
+        when(collaboratorService.searchCollaborators(""))
+                .thenReturn(List.of());
+
+        List<CollaboratorDirectoryResponse> result =
+                collaboratorController.searchCollaborators("");
+
+        assertTrue(result.isEmpty());
+
+        verify(collaboratorService).searchCollaborators("");
     }
 }
