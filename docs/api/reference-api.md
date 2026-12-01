@@ -1,6 +1,6 @@
 # Référence API — ECA Backend
 
-**Version :** 0.5  
+**Version :** 0.6  
 **Date :** 01/12/2026  
 **Statut :** En cours de développement
 
@@ -332,7 +332,7 @@ Les tests sont répartis sur les couches suivantes :
 
 L'API Agencies est implémentée et ses tests automatisés sont validés.
 
-La suite complète de tests du projet a été exécutée avec succès : **108 tests passés**.
+La suite complète de tests du projet a été exécutée avec succès : **126 tests passés**.
 
 ---
 
@@ -562,7 +562,7 @@ Les tests sont répartis sur les couches suivantes :
 
 L'API Tools est implémentée et ses tests automatisés sont validés.
 
-La suite complète de tests du projet a été exécutée avec succès : **108 tests passés**.
+La suite complète de tests du projet a été exécutée avec succès : **126 tests passés**.
 
 ## 5. Collaborators
 
@@ -719,3 +719,269 @@ L'endpoint `GET /api/collaborators/me` est implémenté et les tests automatisé
 
 L'intégration avec le mécanisme d'authentification externe reste à confirmer. L'implémentation suppose que
 `Principal.getName()` retourne l'identifiant AD du collaborateur.
+
+### 5.2 Récupérer le profil d'un collaborateur
+
+| Propriété                        | Valeur                                                   |
+|----------------------------------|----------------------------------------------------------|
+| Méthode HTTP                     | `GET`                                                    |
+| Endpoint                         | `/api/collaborators/{id}`                                |
+| Description                      | Récupérer le profil consultable d'un autre collaborateur |
+| Paramètre de chemin              | `id` : identifiant AD du collaborateur                   |
+| Paramètres de requête            | Aucun                                                    |
+| Corps de la requête              | Aucun                                                    |
+| Réponse nominale                 | `200 OK`                                                 |
+| Authentification et autorisation | À confirmer                                              |
+
+**Exemple de requête**
+
+```http
+GET /api/collaborators/user456
+```
+
+**Fonctionnement**
+
+L'endpoint permet de récupérer le profil d'un collaborateur à partir de son identifiant AD.
+
+L'identifiant fourni est utilisé pour rechercher le document correspondant dans la collection MongoDB `collaborators`.
+
+Le profil retourné contient les informations suivantes :
+
+- L'identifiant AD du collaborateur (`adIdentifier`).
+- Son prénom et son nom.
+- Son agence (`agencyCode`).
+- Sa présentation (`presentation`).
+- L'URL de sa photo (`photoUrl`).
+- Les tags associés à son profil.
+- Les outils officiels et personnels dont la visibilité est activée.
+
+Contrairement à la consultation de son propre profil (`GET /api/collaborators/me`), cette réponse n'expose pas l'adresse
+e-mail ni l'état d'avancement de l'onboarding (`onboardingCompleted`).
+
+**Gestion des outils**
+
+La liste des outils retournée combine deux sources :
+
+- Le catalogue officiel enregistré dans la collection `tools`.
+- Les outils personnels enregistrés dans le document du collaborateur.
+
+Seuls les outils dont la propriété `visible` est égale à `true` sont retournés.
+
+Pour les outils officiels :
+
+- Une préférence existante détermine leur visibilité et leur position.
+- En l'absence de préférence, l'outil est considéré comme visible (`visible = true`) avec une position par défaut de
+  `0`.
+- Les préférences associées à des outils absents du catalogue officiel sont ignorées.
+
+Pour les outils personnels, les propriétés enregistrées dans le document du collaborateur déterminent leur visibilité et
+leur position.
+
+Les outils sont retournés avec leur nom, leur description, leur URL et les informations nécessaires à leur
+identification.
+
+**Exemple de réponse**
+
+```json
+{
+  "adIdentifier": "user456",
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "agencyCode": "NIORT",
+  "presentation": "Développeuse Java expérimentée.",
+  "photoUrl": "https://example.com/photo.jpg",
+  "tags": [
+    {
+      "type": "EXPERTISE",
+      "value": "Java"
+    }
+  ],
+  "tools": [
+    {
+      "type": "OFFICIAL",
+      "toolId": "TEAMS",
+      "name": "Microsoft Teams",
+      "description": "Collaboration platform",
+      "url": "https://teams.microsoft.com",
+      "visible": true,
+      "position": 1
+    },
+    {
+      "type": "PERSONAL",
+      "toolId": null,
+      "name": "My personal tool",
+      "description": "Personal description",
+      "url": "https://example.com",
+      "visible": true,
+      "position": 2
+    }
+  ]
+}
+```
+
+*Les données ci-dessus sont illustratives.*
+
+**Codes de réponse**
+
+| Code HTTP       | Signification                                             |
+|-----------------|-----------------------------------------------------------|
+| `200 OK`        | Profil du collaborateur récupéré avec succès.             |
+| `404 Not Found` | Aucun collaborateur ne correspond à l'identifiant fourni. |
+
+**Implémentation technique**
+
+L'endpoint utilise les composants suivants :
+
+- `CollaboratorController` pour exposer l'endpoint HTTP.
+- `CollaboratorService` pour récupérer et construire les données du profil.
+- `CollaboratorRepository` pour accéder aux documents MongoDB.
+- `ToolRepository` pour récupérer le catalogue officiel des outils.
+- `CollaboratorMapper` pour convertir le modèle en DTO.
+- `CollaboratorPublicProfileResponse` pour définir la structure du profil retourné.
+- `CollaboratorToolResponse` pour représenter les outils.
+- `TagResponse` pour représenter les tags.
+- Les règles d'accès à cet endpoint, notamment les conditions permettant
+  à un collaborateur de consulter le profil d'un autre collaborateur,
+  restent à définir et à valider avec Alltech.
+
+Le service utilise `findById()` du `CollaboratorRepository` pour récupérer le collaborateur et `findAll()` du
+`ToolRepository` pour récupérer le catalogue officiel.
+
+**Tests automatisés**
+
+Le comportement est couvert par :
+
+- `CollaboratorServiceTest`
+- `CollaboratorControllerTest`
+- `CollaboratorMapperTest`
+
+Les tests vérifient notamment :
+
+- La récupération d'un profil existant.
+- La gestion d'un collaborateur introuvable.
+- Le filtrage des outils officiels masqués.
+- Le filtrage des outils personnels masqués.
+- La visibilité par défaut des outils officiels sans préférence.
+- La conversion du modèle en DTO public.
+- La délégation de la requête au service depuis le contrôleur.
+
+**État actuel**
+
+L'endpoint `GET /api/collaborators/{id}` est implémenté et les tests automatisés associés sont validés.
+
+### 5.3 DTO de réponse
+
+L'API utilise deux DTO distincts pour représenter les profils des collaborateurs, selon le contexte de consultation.
+
+**DTO : `CollaboratorPersonalProfileResponse`**
+
+Utilisé par `GET /api/collaborators/me`.
+
+Il contient les informations complètes du profil personnel du collaborateur :
+
+| Champ                 | Type                           | Description                                      |
+|-----------------------|--------------------------------|--------------------------------------------------|
+| `adIdentifier`        | String                         | Identifiant AD du collaborateur.                 |
+| `firstName`           | String                         | Prénom du collaborateur.                         |
+| `lastName`            | String                         | Nom du collaborateur.                            |
+| `email`               | String                         | Adresse e-mail du collaborateur.                 |
+| `agencyCode`          | String                         | Code de l'agence.                                |
+| `presentation`        | String                         | Présentation du collaborateur.                   |
+| `photoUrl`            | String                         | URL de la photo du collaborateur.                |
+| `onboardingCompleted` | boolean                        | Indique si l'onboarding est terminé.             |
+| `tags`                | List<TagResponse>              | Tags associés au profil.                         |
+| `tools`               | List<CollaboratorToolResponse> | Outils officiels et personnels, visibles ou non. |
+
+**DTO : `CollaboratorPublicProfileResponse`**
+
+Utilisé par `GET /api/collaborators/{id}`.
+
+Il expose uniquement les informations destinées à la consultation du profil d'un autre collaborateur :
+
+| Champ          | Type                           | Description                              |
+|----------------|--------------------------------|------------------------------------------|
+| `adIdentifier` | String                         | Identifiant AD du collaborateur.         |
+| `firstName`    | String                         | Prénom du collaborateur.                 |
+| `lastName`     | String                         | Nom du collaborateur.                    |
+| `agencyCode`   | String                         | Code de l'agence.                        |
+| `presentation` | String                         | Présentation du collaborateur.           |
+| `photoUrl`     | String                         | URL de la photo du collaborateur.        |
+| `tags`         | List<TagResponse>              | Tags associés au profil.                 |
+| `tools`        | List<CollaboratorToolResponse> | Outils officiels et personnels visibles. |
+
+**DTO partagé : `CollaboratorToolResponse`**
+
+| Champ         | Type    | Description                                                   |
+|---------------|---------|---------------------------------------------------------------|
+| `type`        | String  | Type d'outil : `OFFICIAL` ou `PERSONAL`.                      |
+| `toolId`      | String  | Identifiant de l'outil officiel, nul pour un outil personnel. |
+| `name`        | String  | Nom de l'outil.                                               |
+| `description` | String  | Description de l'outil, facultative.                          |
+| `url`         | String  | URL permettant d'accéder à l'outil.                           |
+| `visible`     | boolean | Indique si l'outil est visible.                               |
+| `position`    | int     | Position de l'outil dans la liste.                            |
+
+**DTO partagé : `TagResponse`**
+
+| Champ   | Type   | Description    |
+|---------|--------|----------------|
+| `type`  | String | Type de tag.   |
+| `value` | String | Valeur du tag. |
+
+### 5.4 Implémentation technique et tests automatisés
+
+**Architecture technique**
+
+L'API Collaborators suit une architecture en couches :
+
+| Couche     | Classe                                | Responsabilité                                         |
+|------------|---------------------------------------|--------------------------------------------------------|
+| Controller | `CollaboratorController`              | Expose les endpoints HTTP.                             |
+| Service    | `CollaboratorService`                 | Récupère les profils et construit les listes d'outils. |
+| Repository | `CollaboratorRepository`              | Accès aux documents MongoDB des collaborateurs.        |
+| Repository | `ToolRepository`                      | Accès au catalogue officiel des outils.                |
+| Mapper     | `CollaboratorMapper`                  | Convertit les modèles en DTO de réponse.               |
+| DTO        | `CollaboratorPersonalProfileResponse` | Structure du profil personnel.                         |
+| DTO        | `CollaboratorPublicProfileResponse`   | Structure du profil consultable.                       |
+| DTO        | `CollaboratorToolResponse`            | Structure des outils retournés.                        |
+| DTO        | `TagResponse`                         | Structure des tags retournés.                          |
+| Modèle     | `Collaborator`                        | Représente un collaborateur dans MongoDB.              |
+| Modèle     | `Tool`                                | Représente un outil officiel dans MongoDB.             |
+
+**Collections MongoDB utilisées**
+
+| Collection      | Utilisation                                             |
+|-----------------|---------------------------------------------------------|
+| `collaborators` | Stockage des profils et préférences des collaborateurs. |
+| `tools`         | Stockage du catalogue officiel des outils.              |
+
+**Tests automatisés**
+
+Les tests couvrent les couches suivantes :
+
+| Couche     | Classe de test               | Vérifications                                              |
+|------------|------------------------------|------------------------------------------------------------|
+| Service    | `CollaboratorServiceTest`    | Récupération des profils, filtrage et gestion des erreurs. |
+| Mapper     | `CollaboratorMapperTest`     | Conversion des modèles en DTO.                             |
+| Controller | `CollaboratorControllerTest` | Délégation des requêtes et gestion des exceptions.         |
+
+**État actuel**
+
+Les endpoints `GET /api/collaborators/me` et `GET /api/collaborators/{id}` sont implémentés.
+
+Les tests automatisés associés sont validés.
+
+La suite complète de tests du projet a été exécutée avec succès : **126 tests passés**.
+
+Les tests du contrôleur vérifient la délégation des requêtes
+au service et la propagation des exceptions.
+
+La validation complète des réponses HTTP et de l'intégration
+avec le mécanisme d'authentification reste à effectuer.
+
+**Dépendance externe**
+
+La récupération du profil personnel repose actuellement sur l'hypothèse que `Principal.getName()` retourne l'identifiant
+AD du collaborateur authentifié.
+
+L'intégration effective avec le mécanisme d'authentification externe reste à confirmer.
