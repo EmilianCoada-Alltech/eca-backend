@@ -1,11 +1,9 @@
 
 package fr.alltech.eca.mapper.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
-import fr.alltech.eca.dto.collaborator.TagResponse;
+import fr.alltech.eca.dto.collaborator.*;
 import fr.alltech.eca.model.collaborator.Collaborator;
+import fr.alltech.eca.model.collaborator.Tag;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -53,6 +51,31 @@ public class CollaboratorMapper {
                         .map(tag -> new TagResponse(tag.getType(), tag.getValue()))
                         .toList(),
                 List.copyOf(tools)
+        );
+    }
+
+    public CollaboratorDirectoryResponse toDirectoryResponse(
+            Collaborator collaborator
+    ) {
+        List<String> professions = collaborator.getTags().stream()
+                .filter(tag -> "profession".equalsIgnoreCase(tag.getType()))
+                .map(Tag::getValue)
+                .toList();
+
+        List<String> solicitableTags = collaborator.getTags().stream()
+                .filter(tag -> "SOLICITABLE".equalsIgnoreCase(tag.getType()))
+                .map(Tag::getValue)
+                .toList();
+
+        return new CollaboratorDirectoryResponse(
+                collaborator.getAdIdentifier(),
+                collaborator.getFirstName(),
+                collaborator.getLastName(),
+                collaborator.getAgencyCode(),
+                professions,
+                collaborator.getPhotoUrl(),
+                collaborator.getPresentation(),
+                solicitableTags
         );
     }
 }

@@ -491,4 +491,31 @@ class CollaboratorRepositoryTest {
                 .extracting(Collaborator::getAdIdentifier)
                 .contains(collaborator.getAdIdentifier());
     }
+
+    @Test
+    void shouldOnlyReturnSolicitableCollaboratorsForSubjectSearch() {
+        Collaborator solicitable = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Software developer",
+                List.of(new Tag("SOLICITABLE", "Java"))
+        );
+
+        Collaborator expertiseOnly = createSearchCollaborator(
+                "Marie",
+                "Martin",
+                "NANTES",
+                "Software developer",
+                List.of(new Tag("EXPERTISE", "Java"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Java");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(solicitable.getAdIdentifier())
+                .doesNotContain(expertiseOnly.getAdIdentifier());
+    }
 }

@@ -1,5 +1,6 @@
 package fr.alltech.eca.mapper.collaborator;
 
+import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.model.collaborator.Collaborator;
@@ -222,5 +223,75 @@ class CollaboratorMapperTest {
                         )
                 )
         );
+    }
+
+    @Test
+    void shouldMapCollaboratorToDirectoryResponse() {
+        // Arrange
+        Collaborator collaborator = new Collaborator(
+                "user123",
+                "John",
+                "Doe",
+                "john.doe@alltech.fr",
+                "NIORT"
+        );
+
+        collaborator.setPresentation("Java developer");
+        collaborator.setPhotoUrl("https://example.com/photo.jpg");
+
+        collaborator.setTags(List.of(
+                new Tag("profession", "Backend Developer"),
+                new Tag("SOLICITABLE", "Java"),
+                new Tag("SOLICITABLE", "Spring Boot"),
+                new Tag("EXPERTISE", "Docker"),
+                new Tag("client", "Airbus")
+        ));
+
+        // Act
+        CollaboratorDirectoryResponse response =
+                collaboratorMapper.toDirectoryResponse(collaborator);
+
+        // Assert - identity and profile
+        assertEquals("user123", response.adIdentifier());
+        assertEquals("John", response.firstName());
+        assertEquals("Doe", response.lastName());
+        assertEquals("NIORT", response.agencyCode());
+        assertEquals("Java developer", response.presentation());
+        assertEquals("https://example.com/photo.jpg", response.photoUrl());
+
+        // Assert - professions
+        assertEquals(
+                List.of("Backend Developer"),
+                response.professions()
+        );
+
+        // Assert - solicitable subjects
+        assertEquals(
+                List.of("Java", "Spring Boot"),
+                response.solicitableTags()
+        );
+    }
+
+    @Test
+    void shouldReturnEmptyDirectoryListsWhenCollaboratorHasNoTags() {
+        // Arrange
+        Collaborator collaborator = new Collaborator(
+                "user123",
+                "John",
+                "Doe",
+                "john.doe@alltech.fr",
+                "NIORT"
+        );
+
+        // Act
+        CollaboratorDirectoryResponse response =
+                collaboratorMapper.toDirectoryResponse(collaborator);
+
+        // Assert
+        assertNotNull(response.professions());
+        assertNotNull(response.solicitableTags());
+
+        assertTrue(response.professions().isEmpty());
+        assertTrue(response.solicitableTags().isEmpty());
     }
 }
