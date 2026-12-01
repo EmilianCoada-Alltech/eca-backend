@@ -6,6 +6,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
+import fr.alltech.eca.dto.collaborator.tool.ToolPreferenceUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
@@ -1027,5 +1028,153 @@ class CollaboratorServiceTest {
         );
 
         verify(collaboratorRepository, never()).save(any(Collaborator.class));
+    }
+
+    @Test
+    void shouldReplaceToolPreferencesAndPreservePersonalTools() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        collaborator.setToolPreferences(new ArrayList<>(List.of(
+                new ToolPreference("old-tool", false, 5)
+        )));
+
+        PersonalTool personalTool = new PersonalTool(
+                "personal-1", "My Tool", "Description",
+                "https://example.com", true, 2
+        );
+        collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
+
+        List<ToolPreferenceUpdateRequest> requests = List.of(
+                new ToolPreferenceUpdateRequest("teams", false, 1),
+                new ToolPreferenceUpdateRequest("moocit", true, 2)
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(toolRepository.findAll()).thenReturn(List.of(
+                new Tool("teams", "Teams", "Communication", "https://teams.example.com"),
+                new Tool("moocit", "MOOCit", "Learning", "https://moocit.example.com")
+        ));
+
+        collaboratorService.updateToolPreferences(adIdentifier, requests);
+
+        assertEquals(2, collaborator.getToolPreferences().size());
+
+        assertEquals("teams", collaborator.getToolPreferences().get(0).getToolId());
+        assertFalse(collaborator.getToolPreferences().get(0).isVisible());
+        assertEquals(1, collaborator.getToolPreferences().get(0).getPosition());
+
+        assertEquals("moocit", collaborator.getToolPreferences().get(1).getToolId());
+        assertTrue(collaborator.getToolPreferences().get(1).isVisible());
+        assertEquals(2, collaborator.getToolPreferences().get(1).getPosition());
+
+        assertEquals(1, collaborator.getPersonalTools().size());
+        assertSame(personalTool, collaborator.getPersonalTools().get(0));
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldClearToolPreferencesWhenRequestIsEmpty() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        collaborator.setToolPreferences(new ArrayList<>(List.of(
+                new ToolPreference("teams", false, 3)
+        )));
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(toolRepository.findAll()).thenReturn(List.of());
+
+        collaboratorService.updateToolPreferences(adIdentifier, List.of());
+
+        assertTrue(collaborator.getToolPreferences().isEmpty());
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldRejectDuplicateToolPreferences() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        List<ToolPreferenceUpdateRequest> requests = List.of(
+                new ToolPreferenceUpdateRequest("teams", true, 0),
+                new ToolPreferenceUpdateRequest("teams", false, 1)
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> collaboratorService.updateToolPreferences(adIdentifier, requests)
+        );
+
+        verify(toolRepository, never()).findAll();
+        verify(collaboratorRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldRejectPreferencesForUnknownOfficialTools() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        List<ToolPreferenceUpdateRequest> requests = List.of(
+                new ToolPreferenceUpdateRequest("unknown-tool", true, 0)
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(toolRepository.findAll()).thenReturn(List.of(
+                new Tool("teams", "Teams", "Communication", "https://teams.example.com")
+        ));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> collaboratorService.updateToolPreferences(adIdentifier, requests)
+        );
+
+        verify(collaboratorRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingPreferencesOfUnknownCollaborator() {
+        String adIdentifier = "unknown";
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorService.updateToolPreferences(
+                        adIdentifier,
+                        List.of(new ToolPreferenceUpdateRequest("teams", true, 0))
+                )
+        );
+
+        verify(collaboratorRepository, never()).save(any());
+        verifyNoInteractions(toolRepository);
     }
 }

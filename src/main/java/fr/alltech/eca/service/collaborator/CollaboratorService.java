@@ -7,6 +7,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse
 import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
+import fr.alltech.eca.dto.collaborator.tool.ToolPreferenceUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
@@ -19,8 +20,7 @@ import fr.alltech.eca.repository.collaborator.CollaboratorRepository;
 import fr.alltech.eca.repository.tool.ToolRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -316,6 +316,47 @@ public class CollaboratorService {
                     "Personal tool not found: " + toolId
             );
         }
+
+        collaboratorRepository.save(collaborator);
+    }
+
+    public void updateToolPreferences(
+            String adIdentifier,
+            List<ToolPreferenceUpdateRequest> requests
+    ) {
+        Collaborator collaborator = getCollaboratorById(adIdentifier);
+
+        Set<String> toolIds = new HashSet<>();
+
+        for (ToolPreferenceUpdateRequest request : requests) {
+            if (!toolIds.add(request.toolId())) {
+                throw new IllegalArgumentException(
+                        "Duplicate tool preference: " + request.toolId()
+                );
+            }
+        }
+
+        List<String> officialToolIds = toolRepository.findAll().stream()
+                .map(Tool::getId)
+                .toList();
+
+        for (String toolId : toolIds) {
+            if (!officialToolIds.contains(toolId)) {
+                throw new IllegalArgumentException(
+                        "Official tool not found: " + toolId
+                );
+            }
+        }
+
+        List<ToolPreference> preferences = requests.stream()
+                .map(request -> new ToolPreference(
+                        request.toolId(),
+                        request.visible(),
+                        request.position()
+                ))
+                .toList();
+
+        collaborator.setToolPreferences(new ArrayList<>(preferences));
 
         collaboratorRepository.save(collaborator);
     }
