@@ -6,6 +6,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
+import fr.alltech.eca.dto.collaborator.tool.ToolPreferenceUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
@@ -288,5 +289,22 @@ class CollaboratorControllerTest {
 
         verify(principal).getName();
         verify(collaboratorService).deletePersonalTool(adIdentifier, toolId);
+    }
+
+    @Test
+    void shouldUpdateToolPreferencesOfAuthenticatedCollaborator() {
+        String adIdentifier = "user123";
+
+        List<ToolPreferenceUpdateRequest> requests = List.of(
+                new ToolPreferenceUpdateRequest("teams", false, 1),
+                new ToolPreferenceUpdateRequest("moocit", true, 2)
+        );
+
+        when(principal.getName()).thenReturn(adIdentifier);
+
+        collaboratorController.updateToolPreferences(principal, requests);
+
+        verify(principal).getName();
+        verify(collaboratorService).updateToolPreferences(adIdentifier, requests);
     }
 }

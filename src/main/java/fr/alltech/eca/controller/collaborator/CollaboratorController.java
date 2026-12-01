@@ -6,6 +6,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
+import fr.alltech.eca.dto.collaborator.tool.ToolPreferenceUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import jakarta.validation.Valid;
@@ -88,5 +89,17 @@ public class CollaboratorController {
             @PathVariable String toolId
     ) {
         collaboratorService.deletePersonalTool(principal.getName(), toolId);
+    }
+
+    @PutMapping("/me/tool-preferences")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateToolPreferences(
+            Principal principal,
+            @Valid @RequestBody List<@Valid ToolPreferenceUpdateRequest> requests
+    ) {
+        collaboratorService.updateToolPreferences(
+                principal.getName(),
+                requests
+        );
     }
 }
