@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,6 +24,8 @@ class CollaboratorRepositoryTest {
 
     private String adIdentifier;
 
+    private final List<String> createdSearchIds = new ArrayList<>();
+
     @BeforeEach
     void setUp() {
         adIdentifier = "TEST-" + UUID.randomUUID();
@@ -31,7 +34,10 @@ class CollaboratorRepositoryTest {
     @AfterEach
     void tearDown() {
         collaboratorRepository.deleteById(adIdentifier);
+        collaboratorRepository.deleteAllById(createdSearchIds);
+        createdSearchIds.clear();
     }
+
 
     private Collaborator createCollaborator() {
         Collaborator collaborator = new Collaborator(
@@ -47,6 +53,31 @@ class CollaboratorRepositoryTest {
         collaborator.setOnboardingCompleted(true);
 
         return collaborator;
+    }
+
+    private Collaborator createSearchCollaborator(
+            String firstName,
+            String lastName,
+            String agencyCode,
+            String presentation,
+            List<Tag> tags
+    ) {
+        String id = "SEARCH-" + UUID.randomUUID();
+
+        Collaborator collaborator = new Collaborator(
+                id,
+                firstName,
+                lastName,
+                id.toLowerCase() + "@test.fr",
+                agencyCode
+        );
+
+        collaborator.setPresentation(presentation);
+        collaborator.setTags(tags);
+
+        createdSearchIds.add(id);
+
+        return collaboratorRepository.save(collaborator);
     }
 
     @Test
@@ -160,5 +191,160 @@ class CollaboratorRepositoryTest {
                     assertThat(savedTool.getUrl())
                             .isEqualTo("https://example.com/dashboard");
                 });
+    }
+
+    @Test
+    void shouldFindCollaboratorByFirstName() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Jean");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByLastName() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Dupont");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByAgency() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("NIORT");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByPresentation() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Java Spring Boot specialist",
+                List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Spring Boot");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByTagValue() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of(new Tag("COMPETENCE", "Java"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Java");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldSearchWithoutCaseSensitivity() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of(new Tag("COMPETENCE", "Java"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("java");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldReturnAllCollaboratorsWhenSearchIsEmpty() {
+        Collaborator first = createSearchCollaborator(
+                "Jean", "Dupont", "NIORT", null, List.of()
+        );
+
+        Collaborator second = createSearchCollaborator(
+                "Marie", "Martin", "NANTES", null, List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(first.getAdIdentifier(), second.getAdIdentifier());
+    }
+
+    @Test
+    void shouldReturnCollaboratorsInAlphabeticalOrder() {
+        Collaborator third = createSearchCollaborator(
+                "Alice", "Martin", "NIORT",
+                "directory-search-order-marker", List.of()
+        );
+
+        Collaborator first = createSearchCollaborator(
+                "Jean", "Bernard", "NIORT",
+                "directory-search-order-marker", List.of()
+        );
+
+        Collaborator second = createSearchCollaborator(
+                "Marie", "Dupont", "NIORT",
+                "directory-search-order-marker", List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("directory-search-order-marker");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .containsSubsequence(
+                        first.getAdIdentifier(),
+                        second.getAdIdentifier(),
+                        third.getAdIdentifier()
+                );
     }
 }
