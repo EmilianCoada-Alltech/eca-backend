@@ -1,9 +1,9 @@
+
 package fr.alltech.eca.mapper.collaborator;
 
 import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
-import fr.alltech.eca.dto.collaborator.PersonalToolResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.dto.collaborator.TagResponse;
-import fr.alltech.eca.dto.collaborator.ToolPreferenceResponse;
 import fr.alltech.eca.model.collaborator.Collaborator;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +13,8 @@ import java.util.List;
 public class CollaboratorMapper {
 
     public CollaboratorProfileResponse toProfileResponse(
-            Collaborator collaborator
+            Collaborator collaborator,
+            List<CollaboratorToolResponse> tools
     ) {
         return new CollaboratorProfileResponse(
                 collaborator.getAdIdentifier(),
@@ -25,32 +26,14 @@ public class CollaboratorMapper {
                 collaborator.getPhotoUrl(),
                 collaborator.isOnboardingCompleted(),
 
-                List.copyOf(
-                        collaborator.getTags().stream()
-                                .map(tag -> new TagResponse(
-                                        tag.getType(),
-                                        tag.getValue()
-                                ))
-                                .toList()
-                ),
-
-                collaborator.getToolPreferences().stream()
-                        .map(preference -> new ToolPreferenceResponse(
-                                preference.getToolId(),
-                                preference.isVisible(),
-                                preference.getPosition()
+                collaborator.getTags().stream()
+                        .map(tag -> new TagResponse(
+                                tag.getType(),
+                                tag.getValue()
                         ))
                         .toList(),
 
-                collaborator.getPersonalTools().stream()
-                        .map(tool -> new PersonalToolResponse(
-                                tool.getName(),
-                                tool.getDescription(),
-                                tool.getUrl(),
-                                tool.isVisible(),
-                                tool.getPosition()
-                        ))
-                        .toList()
+                List.copyOf(tools)
         );
     }
 }

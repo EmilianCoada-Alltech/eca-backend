@@ -12,7 +12,6 @@ public record CollaboratorProfileResponse(
         String photoUrl,
         boolean onboardingCompleted,
         List<TagResponse> tags,
-        List<ToolPreferenceResponse> toolPreferences,
-        List<PersonalToolResponse> personalTools
+        List<CollaboratorToolResponse> tools
 ) {
 }
