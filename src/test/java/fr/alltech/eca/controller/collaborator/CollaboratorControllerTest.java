@@ -51,7 +51,7 @@ class CollaboratorControllerTest {
                 );
 
         when(principal.getName()).thenReturn(adIdentifier);
-        when(collaboratorService.getCollaboratorProfile(adIdentifier))
+        when(collaboratorService.getCollaboratorPersonalProfile(adIdentifier))
                 .thenReturn(expectedResponse);
 
         CollaboratorPersonalProfileResponse result =
@@ -60,7 +60,7 @@ class CollaboratorControllerTest {
         assertEquals(expectedResponse, result);
 
         verify(principal).getName();
-        verify(collaboratorService).getCollaboratorProfile(adIdentifier);
+        verify(collaboratorService).getCollaboratorPersonalProfile(adIdentifier);
     }
 
     @Test

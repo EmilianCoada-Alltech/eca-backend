@@ -6,6 +6,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
 import fr.alltech.eca.model.collaborator.Collaborator;
@@ -44,7 +45,7 @@ public class CollaboratorService {
                 .orElseThrow(() -> new CollaboratorNotFoundException(adIdentifier));
     }
 
-    public CollaboratorPersonalProfileResponse getCollaboratorProfile(String adIdentifier) {
+    public CollaboratorPersonalProfileResponse getCollaboratorPersonalProfile(String adIdentifier) {
         Collaborator collaborator = getCollaboratorById(adIdentifier);
 
         List<Tool> officialTools = toolRepository.findAll();
@@ -79,7 +80,7 @@ public class CollaboratorService {
                 collaborator.getPersonalTools().stream()
                         .map(tool -> new CollaboratorToolResponse(
                                 "PERSONAL",
-                                null,
+                                tool.getId(),
                                 tool.getName(),
                                 tool.getDescription(),
                                 tool.getUrl(),
@@ -132,7 +133,7 @@ public class CollaboratorService {
                         .filter(PersonalTool::isVisible)
                         .map(tool -> new CollaboratorToolResponse(
                                 "PERSONAL",
-                                null,
+                                tool.getId(),
                                 tool.getName(),
                                 tool.getDescription(),
                                 tool.getUrl(),
@@ -188,7 +189,7 @@ public class CollaboratorService {
 
         Collaborator savedCollaborator = collaboratorRepository.save(collaborator);
 
-        return getCollaboratorProfile(savedCollaborator.getAdIdentifier());
+        return getCollaboratorPersonalProfile(savedCollaborator.getAdIdentifier());
     }
 
     private Tag toTag(TagUpdateRequest request) {
@@ -198,5 +199,37 @@ public class CollaboratorService {
     private boolean tagsMatch(Tag first, Tag second) {
         return first.getType().equalsIgnoreCase(second.getType())
                 && first.getValue().equalsIgnoreCase(second.getValue());
+    }
+
+    public CollaboratorToolResponse addPersonalTool(
+            String adIdentifier,
+            PersonalToolCreateRequest request
+    ) {
+        Collaborator collaborator = getCollaboratorById(adIdentifier);
+
+        PersonalTool personalTool = new PersonalTool();
+        personalTool.setName(request.name().trim());
+        personalTool.setDescription(request.description());
+        personalTool.setUrl(request.url().trim());
+        personalTool.setVisible(request.visible() == null || request.visible());
+        personalTool.setPosition(request.position() == null ? 0 : request.position());
+
+        if (collaborator.getPersonalTools() == null) {
+            collaborator.setPersonalTools(new java.util.ArrayList<>());
+        }
+
+        collaborator.getPersonalTools().add(personalTool);
+
+        collaboratorRepository.save(collaborator);
+
+        return new CollaboratorToolResponse(
+                "PERSONAL",
+                personalTool.getId(),
+                personalTool.getName(),
+                personalTool.getDescription(),
+                personalTool.getUrl(),
+                personalTool.isVisible(),
+                personalTool.getPosition()
+        );
     }
 }

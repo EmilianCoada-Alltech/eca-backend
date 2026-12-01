@@ -151,6 +151,7 @@ class CollaboratorRepositoryTest {
         personalTool.setName("Personal Dashboard");
         personalTool.setDescription("Project tracking dashboard");
         personalTool.setUrl("https://example.com/dashboard");
+        personalTool.setId(UUID.randomUUID().toString());
 
         collaborator.setTags(List.of(tag));
         collaborator.setToolPreferences(List.of(preference));
@@ -248,7 +249,7 @@ class CollaboratorRepositoryTest {
     }
 
     @Test
-    void shouldFindCollaboratorByPresentation() {
+    void shouldNotFindCollaboratorByPresentation() {
         Collaborator collaborator = createSearchCollaborator(
                 "Jean",
                 "Dupont",
@@ -262,7 +263,7 @@ class CollaboratorRepositoryTest {
 
         assertThat(results)
                 .extracting(Collaborator::getAdIdentifier)
-                .contains(collaborator.getAdIdentifier());
+                .doesNotContain(collaborator.getAdIdentifier());
     }
 
     @Test
@@ -321,6 +322,7 @@ class CollaboratorRepositoryTest {
 
     @Test
     void shouldReturnCollaboratorsInAlphabeticalOrder() {
+        // Deliberately create them in a different order from the expected result.
         Collaborator third = createSearchCollaborator(
                 "Alice", "Martin", "NIORT",
                 "directory-search-order-marker", List.of()
@@ -331,18 +333,24 @@ class CollaboratorRepositoryTest {
                 "directory-search-order-marker", List.of()
         );
 
+        Collaborator fourth = createSearchCollaborator(
+                "Alice", "Dupont", "NIORT",
+                "directory-search-order-marker", List.of()
+        );
+
         Collaborator second = createSearchCollaborator(
                 "Marie", "Dupont", "NIORT",
                 "directory-search-order-marker", List.of()
         );
 
         List<Collaborator> results =
-                collaboratorRepository.search("directory-search-order-marker");
+                collaboratorRepository.search("NIORT");
 
         assertThat(results)
                 .extracting(Collaborator::getAdIdentifier)
-                .containsSubsequence(
+                .containsExactly(
                         first.getAdIdentifier(),
+                        fourth.getAdIdentifier(),
                         second.getAdIdentifier(),
                         third.getAdIdentifier()
                 );

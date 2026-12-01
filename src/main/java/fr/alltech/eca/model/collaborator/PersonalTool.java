@@ -4,6 +4,8 @@ package fr.alltech.eca.model.collaborator;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
+import java.util.UUID;
+
 /**
  * Represents a personal tool added by a collaborator.
  */
@@ -19,13 +21,16 @@ public class PersonalTool {
 
     private boolean visible = true;
 
+    private String id = UUID.randomUUID().toString();
+
     @Min(0)
     private int position = 0;
 
     public PersonalTool() {
     }
 
-    public PersonalTool(String name, String description, String url, boolean visible, int position) {
+    public PersonalTool(String id, String name, String description, String url, boolean visible, int position) {
+        this.id = id;
         this.name = name;
         this.description = description;
         this.url = url;
@@ -72,4 +77,13 @@ public class PersonalTool {
     public void setPosition(int position) {
         this.position = position;
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
 }

@@ -25,7 +25,7 @@ public class CollaboratorController {
     public CollaboratorPersonalProfileResponse getMyProfile(Principal principal) {
         String adIdentifier = principal.getName();
 
-        return collaboratorService.getCollaboratorProfile(adIdentifier);
+        return collaboratorService.getCollaboratorPersonalProfile(adIdentifier);
     }
 
     @GetMapping("/search")

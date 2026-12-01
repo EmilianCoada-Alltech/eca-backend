@@ -40,6 +40,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "8f4a2c91-6d3e-4b75-9a12-1c8e5f7d203a",
                 "name": "Strategic Planning Dashboard",
                 "description": "Personal dashboard for tracking strategic initiatives, priorities and team objectives.",
                 "url": "https://example.com/strategic-planning",
@@ -76,6 +77,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "2b7e9d43-1a6c-4f82-b5d0-9e3a7c1f6048",
                 "name": "Project Roadmap",
                 "description": "Personal workspace for planning milestones, monitoring deadlines and coordinating
                 project tasks.",
@@ -112,6 +114,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "c5d1a8e7-3f92-4b60-8a14-7e2c9d5f1036",
                 "name": "Talent Development Tracker",
                 "description": "Personal tracker for recruitment activities, employee development and follow-up
                 actions.",
@@ -149,6 +152,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "6a3f0b82-9d14-4c57-a1e6-5b8d2f7c9034",
                 "name": "Security Incident Notebook",
                 "description": "Personal workspace for documenting security alerts, investigations and remediation
                 actions.",

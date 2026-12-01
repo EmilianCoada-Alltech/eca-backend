@@ -32,6 +32,7 @@ class PersonalToolTest {
     @Test
     void shouldCreatePersonalToolWithProvidedValues() {
         PersonalTool tool = new PersonalTool(
+                "2",
                 "My Dashboard",
                 "Personal project tracking",
                 "https://example.com",
@@ -60,6 +61,7 @@ class PersonalToolTest {
     @Test
     void shouldAcceptValidPersonalTool() {
         PersonalTool tool = new PersonalTool(
+                "1",
                 "My Dashboard",
                 "Personal project tracking",
                 "https://example.com",
@@ -76,6 +78,7 @@ class PersonalToolTest {
     @Test
     void shouldRejectPersonalToolWithBlankName() {
         PersonalTool tool = new PersonalTool(
+                "1",
                 " ",
                 "Personal project tracking",
                 "https://example.com",
@@ -94,6 +97,7 @@ class PersonalToolTest {
     @Test
     void shouldRejectPersonalToolWithBlankUrl() {
         PersonalTool tool = new PersonalTool(
+                "1",
                 "My Dashboard",
                 "Personal project tracking",
                 " ",
@@ -112,6 +116,7 @@ class PersonalToolTest {
     @Test
     void shouldRejectPersonalToolWithNegativePosition() {
         PersonalTool tool = new PersonalTool(
+                "1",
                 "My Dashboard",
                 "Personal project tracking",
                 "https://example.com",
@@ -140,6 +145,7 @@ class PersonalToolTest {
     @Test
     void shouldAllowNullDescription() {
         PersonalTool tool = new PersonalTool(
+                "1",
                 "My Dashboard",
                 null,
                 "https://example.com",
@@ -173,6 +179,7 @@ class PersonalToolTest {
     @Test
     void shouldAllowPositionZero() {
         PersonalTool tool = new PersonalTool(
+                "1",
                 "My Dashboard",
                 null,
                 "https://example.com",

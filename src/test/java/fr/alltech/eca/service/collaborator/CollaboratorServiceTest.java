@@ -141,7 +141,7 @@ class CollaboratorServiceTest {
                 .thenReturn(expectedResponse);
 
         CollaboratorPersonalProfileResponse result =
-                collaboratorService.getCollaboratorProfile(adIdentifier);
+                collaboratorService.getCollaboratorPersonalProfile(adIdentifier);
 
         assertNotNull(result);
         assertEquals(expectedResponse, result);
@@ -165,7 +165,7 @@ class CollaboratorServiceTest {
 
         assertThrows(
                 CollaboratorNotFoundException.class,
-                () -> collaboratorService.getCollaboratorProfile(adIdentifier)
+                () -> collaboratorService.getCollaboratorPersonalProfile(adIdentifier)
         );
 
         verify(collaboratorRepository).findById(adIdentifier);
@@ -220,7 +220,7 @@ class CollaboratorServiceTest {
         }).when(collaboratorMapper)
                 .toPersonalProfileResponse(eq(collaborator), anyList());
 
-        collaboratorService.getCollaboratorProfile(adIdentifier);
+        collaboratorService.getCollaboratorPersonalProfile(adIdentifier);
 
         verify(collaboratorMapper).toPersonalProfileResponse(eq(collaborator), anyList());
     }
@@ -236,6 +236,7 @@ class CollaboratorServiceTest {
 
         collaborator.setPersonalTools(List.of(
                 new PersonalTool(
+                        "1",
                         "My Tool",
                         "Personal development tool",
                         "https://example.com/tool",
@@ -268,7 +269,7 @@ class CollaboratorServiceTest {
         }).when(collaboratorMapper)
                 .toPersonalProfileResponse(eq(collaborator), anyList());
 
-        collaboratorService.getCollaboratorProfile(adIdentifier);
+        collaboratorService.getCollaboratorPersonalProfile(adIdentifier);
 
         verify(collaboratorMapper).toPersonalProfileResponse(eq(collaborator), anyList());
     }
@@ -309,7 +310,7 @@ class CollaboratorServiceTest {
         }).when(collaboratorMapper)
                 .toPersonalProfileResponse(eq(collaborator), anyList());
 
-        collaboratorService.getCollaboratorProfile(adIdentifier);
+        collaboratorService.getCollaboratorPersonalProfile(adIdentifier);
 
         verify(collaboratorMapper).toPersonalProfileResponse(eq(collaborator), anyList());
     }
@@ -359,6 +360,7 @@ class CollaboratorServiceTest {
         collaborator.setAdIdentifier(adIdentifier);
         collaborator.setPersonalTools(List.of(
                 new PersonalTool(
+                        "1",
                         "My visible tool",
                         "Visible description",
                         "https://visible.example.com",
@@ -366,6 +368,7 @@ class CollaboratorServiceTest {
                         1
                 ),
                 new PersonalTool(
+                        "2",
                         "My hidden tool",
                         "Hidden description",
                         "https://hidden.example.com",
