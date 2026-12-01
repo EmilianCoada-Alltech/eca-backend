@@ -5,6 +5,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileRespon
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
 import fr.alltech.eca.model.collaborator.Collaborator;
@@ -21,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.openapitools.jackson.nullable.JsonNullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -258,7 +260,7 @@ class CollaboratorServiceTest {
             CollaboratorToolResponse personalTool = tools.get(0);
 
             assertEquals("PERSONAL", personalTool.type());
-            assertNull(personalTool.toolId());
+            assertEquals("1", personalTool.toolId());
             assertEquals("My Tool", personalTool.name());
             assertEquals("Personal development tool", personalTool.description());
             assertEquals("https://example.com/tool", personalTool.url());
@@ -391,6 +393,7 @@ class CollaboratorServiceTest {
             assertEquals("PERSONAL", visibleTool.type());
             assertEquals("My visible tool", visibleTool.name());
             assertTrue(visibleTool.visible());
+            assertEquals("1", visibleTool.toolId());
 
             return null;
         }).when(collaboratorMapper).toPublicProfileResponse(eq(collaborator), anyList());
@@ -607,6 +610,117 @@ class CollaboratorServiceTest {
                 () -> collaboratorService.updateMyProfile(adIdentifier, request)
         );
 
+        verify(collaboratorRepository, never()).save(any());
+        verifyNoInteractions(toolRepository, collaboratorMapper);
+    }
+
+    @Test
+    void shouldAddPersonalToolToCollaborator() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier,
+                "John",
+                "Doe",
+                "john.doe@alltech.fr",
+                "NIORT"
+        );
+        collaborator.setPersonalTools(new ArrayList<>());
+
+        PersonalToolCreateRequest request = new PersonalToolCreateRequest(
+                "My Dashboard",
+                "Personal project dashboard",
+                "https://example.com/dashboard",
+                true,
+                3
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        CollaboratorToolResponse result =
+                collaboratorService.addPersonalTool(adIdentifier, request);
+
+        assertNotNull(result);
+        assertEquals("PERSONAL", result.type());
+        assertNotNull(result.toolId());
+        assertFalse(result.toolId().isBlank());
+        assertEquals("My Dashboard", result.name());
+        assertEquals("Personal project dashboard", result.description());
+        assertEquals("https://example.com/dashboard", result.url());
+        assertTrue(result.visible());
+        assertEquals(3, result.position());
+
+        assertEquals(1, collaborator.getPersonalTools().size());
+        assertEquals(result.toolId(), collaborator.getPersonalTools().get(0).getId());
+
+        verify(collaboratorRepository).findById(adIdentifier);
+        verify(collaboratorRepository).save(collaborator);
+        verifyNoInteractions(toolRepository, collaboratorMapper);
+    }
+
+    @Test
+    void shouldApplyDefaultValuesWhenAddingPersonalTool() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier,
+                "John",
+                "Doe",
+                "john.doe@alltech.fr",
+                "NIORT"
+        );
+        collaborator.setPersonalTools(new ArrayList<>());
+
+        PersonalToolCreateRequest request = new PersonalToolCreateRequest(
+                "My Dashboard",
+                null,
+                "https://example.com/dashboard",
+                null,
+                null
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        CollaboratorToolResponse result =
+                collaboratorService.addPersonalTool(adIdentifier, request);
+
+        assertNotNull(result.toolId());
+        assertTrue(result.visible());
+        assertEquals(0, result.position());
+        assertNull(result.description());
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAddingPersonalToolToUnknownCollaborator() {
+        String adIdentifier = "unknown";
+
+        PersonalToolCreateRequest request = new PersonalToolCreateRequest(
+                "My Dashboard",
+                "Personal project dashboard",
+                "https://example.com/dashboard",
+                true,
+                0
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorService.addPersonalTool(adIdentifier, request)
+        );
+
+        verify(collaboratorRepository).findById(adIdentifier);
         verify(collaboratorRepository, never()).save(any());
         verifyNoInteractions(toolRepository, collaboratorMapper);
     }
