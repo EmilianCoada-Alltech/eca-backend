@@ -383,4 +383,58 @@ class CollaboratorRepositoryTest {
                 .extracting(Collaborator::getAdIdentifier)
                 .doesNotContain(collaborator.getAdIdentifier());
     }
+
+    @Test
+    void shouldFindCollaboratorBySolicitableTagAndAgency() {
+        Collaborator matching = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of(new Tag("SOLICITABLE", "Java"))
+        );
+
+        Collaborator wrongAgency = createSearchCollaborator(
+                "Marie",
+                "Martin",
+                "NANTES",
+                "Backend developer",
+                List.of(new Tag("SOLICITABLE", "Java"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Java NIORT");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(matching.getAdIdentifier())
+                .doesNotContain(wrongAgency.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByNameAndAgency() {
+        Collaborator matching = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Backend developer",
+                List.of()
+        );
+
+        Collaborator wrongAgency = createSearchCollaborator(
+                "Jean",
+                "Martin",
+                "NANTES",
+                "Backend developer",
+                List.of()
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Jean NIORT");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(matching.getAdIdentifier())
+                .doesNotContain(wrongAgency.getAdIdentifier());
+    }
 }

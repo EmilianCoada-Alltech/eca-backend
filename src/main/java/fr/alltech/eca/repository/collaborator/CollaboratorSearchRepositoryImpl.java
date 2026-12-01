@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -22,44 +23,48 @@ public class CollaboratorSearchRepositoryImpl
 
     @Override
     public List<Collaborator> search(String query) {
-
         Query mongoQuery = new Query();
 
         if (query != null && !query.isBlank()) {
+            String[] searchTerms = query.trim().split("\\s+");
 
-            String searchTerm = Pattern.quote(query.trim());
+            List<Criteria> termCriteria = new ArrayList<>();
 
-            Criteria nameCriteria = new Criteria().orOperator(
-                    Criteria.where("firstName")
-                            .regex(searchTerm, "i"),
-                    Criteria.where("lastName")
-                            .regex(searchTerm, "i")
-            );
+            for (String term : searchTerms) {
+                String searchTerm = Pattern.quote(term);
 
-            Criteria tagCriteria = Criteria.where("tags")
-                    .elemMatch(
-                            Criteria.where("type").is("SOLICITABLE")
-                                    .and("value").regex(searchTerm, "i")
-                    );
+                Criteria nameCriteria = new Criteria().orOperator(
+                        Criteria.where("firstName").regex(searchTerm, "i"),
+                        Criteria.where("lastName").regex(searchTerm, "i")
+                );
+
+                Criteria tagCriteria = Criteria.where("tags")
+                        .elemMatch(
+                                Criteria.where("type").is("SOLICITABLE")
+                                        .and("value").regex(searchTerm, "i")
+                        );
+
+                Criteria termMatch = new Criteria().orOperator(
+                        nameCriteria,
+                        Criteria.where("agencyCode").regex(searchTerm, "i"),
+                        Criteria.where("presentation").regex(searchTerm, "i"),
+                        tagCriteria
+                );
+
+                termCriteria.add(termMatch);
+            }
 
             mongoQuery.addCriteria(
-                    new Criteria().orOperator(
-                            nameCriteria,
-                            Criteria.where("agencyCode")
-                                    .regex(searchTerm, "i"),
-                            Criteria.where("presentation")
-                                    .regex(searchTerm, "i"),
-                            tagCriteria
+                    new Criteria().andOperator(
+                            termCriteria.toArray(new Criteria[0])
                     )
             );
         }
 
-        mongoQuery.with(
-                Sort.by(
-                        Sort.Order.asc("lastName"),
-                        Sort.Order.asc("firstName")
-                )
-        );
+        mongoQuery.with(Sort.by(
+                Sort.Order.asc("lastName"),
+                Sort.Order.asc("firstName")
+        ));
 
         return mongoTemplate.find(mongoQuery, Collaborator.class);
     }
