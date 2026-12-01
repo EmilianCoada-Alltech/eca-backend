@@ -6,6 +6,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
@@ -219,6 +220,77 @@ public class CollaboratorService {
         }
 
         collaborator.getPersonalTools().add(personalTool);
+
+        collaboratorRepository.save(collaborator);
+
+        return new CollaboratorToolResponse(
+                "PERSONAL",
+                personalTool.getId(),
+                personalTool.getName(),
+                personalTool.getDescription(),
+                personalTool.getUrl(),
+                personalTool.isVisible(),
+                personalTool.getPosition()
+        );
+    }
+
+    public CollaboratorToolResponse updatePersonalTool(
+            String adIdentifier,
+            String toolId,
+            PersonalToolUpdateRequest request
+    ) {
+        Collaborator collaborator = getCollaboratorById(adIdentifier);
+
+        PersonalTool personalTool = collaborator.getPersonalTools().stream()
+                .filter(tool -> tool.getId().equals(toolId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Personal tool not found: " + toolId
+                ));
+
+        if (request.name().isPresent()) {
+            String name = request.name().get();
+
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("Personal tool name cannot be blank");
+            }
+
+            personalTool.setName(name.trim());
+        }
+
+        if (request.description().isPresent()) {
+            personalTool.setDescription(request.description().get());
+        }
+
+        if (request.url().isPresent()) {
+            String url = request.url().get();
+
+            if (url == null || url.isBlank()) {
+                throw new IllegalArgumentException("Personal tool URL cannot be blank");
+            }
+
+            personalTool.setUrl(url.trim());
+        }
+
+        if (request.visible().isPresent()) {
+            Boolean visible = request.visible().get();
+
+            if (visible == null) {
+                throw new IllegalArgumentException("Visibility cannot be null");
+            }
+
+            personalTool.setVisible(visible);
+        }
+
+        if (request.position().isPresent()) {
+            Integer position = request.position().get();
+
+            if (position == null || position < 0) {
+                throw new IllegalArgumentException("Position must be greater than or equal to zero");
+            }
+
+            personalTool.setPosition(position);
+        }
 
         collaboratorRepository.save(collaborator);
 

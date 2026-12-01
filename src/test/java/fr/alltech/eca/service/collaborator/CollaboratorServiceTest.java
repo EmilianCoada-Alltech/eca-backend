@@ -5,6 +5,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileRespon
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
@@ -721,6 +722,254 @@ class CollaboratorServiceTest {
         );
 
         verify(collaboratorRepository).findById(adIdentifier);
+        verify(collaboratorRepository, never()).save(any());
+        verifyNoInteractions(toolRepository, collaboratorMapper);
+    }
+
+    @Test
+    void shouldUpdateAllPersonalToolFields() {
+        String adIdentifier = "user123";
+        String toolId = "tool-123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        PersonalTool personalTool = new PersonalTool(
+                toolId, "Old name", "Old description",
+                "https://old.example.com", true, 0
+        );
+
+        collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
+
+        PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
+                JsonNullable.of("New name"),
+                JsonNullable.of("New description"),
+                JsonNullable.of("https://new.example.com"),
+                JsonNullable.of(false),
+                JsonNullable.of(5)
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        CollaboratorToolResponse result =
+                collaboratorService.updatePersonalTool(adIdentifier, toolId, request);
+
+        assertEquals("PERSONAL", result.type());
+        assertEquals(toolId, result.toolId());
+        assertEquals("New name", result.name());
+        assertEquals("New description", result.description());
+        assertEquals("https://new.example.com", result.url());
+        assertFalse(result.visible());
+        assertEquals(5, result.position());
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldUpdateOnlyProvidedPersonalToolFields() {
+        String adIdentifier = "user123";
+        String toolId = "tool-123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        PersonalTool personalTool = new PersonalTool(
+                toolId, "Original name", "Original description",
+                "https://original.example.com", true, 2
+        );
+
+        collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
+
+        PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
+                JsonNullable.of("Updated name"),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined()
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        CollaboratorToolResponse result =
+                collaboratorService.updatePersonalTool(adIdentifier, toolId, request);
+
+        assertEquals("Updated name", result.name());
+        assertEquals("Original description", result.description());
+        assertEquals("https://original.example.com", result.url());
+        assertTrue(result.visible());
+        assertEquals(2, result.position());
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldClearPersonalToolDescriptionWhenExplicitlySetToNull() {
+        String adIdentifier = "user123";
+        String toolId = "tool-123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        PersonalTool personalTool = new PersonalTool(
+                toolId, "My Tool", "Existing description",
+                "https://example.com", true, 0
+        );
+
+        collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
+
+        PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
+                JsonNullable.undefined(),
+                JsonNullable.of(null),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined()
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        CollaboratorToolResponse result =
+                collaboratorService.updatePersonalTool(adIdentifier, toolId, request);
+
+        assertNull(result.description());
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldRejectInvalidPersonalToolValues() {
+        String adIdentifier = "user123";
+        String toolId = "tool-123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        collaborator.setPersonalTools(new ArrayList<>(List.of(
+                new PersonalTool(
+                        toolId, "My Tool", "Description",
+                        "https://example.com", true, 0
+                )
+        )));
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        List<PersonalToolUpdateRequest> invalidRequests = List.of(
+                new PersonalToolUpdateRequest(
+                        JsonNullable.of(" "),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined()
+                ),
+                new PersonalToolUpdateRequest(
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.of(" "),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined()
+                ),
+                new PersonalToolUpdateRequest(
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.of(null),
+                        JsonNullable.undefined()
+                ),
+                new PersonalToolUpdateRequest(
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        JsonNullable.of(-1)
+                )
+        );
+
+        for (PersonalToolUpdateRequest request : invalidRequests) {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> collaboratorService.updatePersonalTool(
+                            adIdentifier, toolId, request
+                    )
+            );
+        }
+
+        verify(collaboratorRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenPersonalToolNotFound() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        collaborator.setPersonalTools(new ArrayList<>());
+
+        PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
+                JsonNullable.of("Updated name"),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined()
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> collaboratorService.updatePersonalTool(
+                        adIdentifier, "unknown-tool", request
+                )
+        );
+
+        verify(collaboratorRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingPersonalToolOfUnknownCollaborator() {
+        String adIdentifier = "unknown";
+
+        PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
+                JsonNullable.of("Updated name"),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined(),
+                JsonNullable.undefined()
+        );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorService.updatePersonalTool(
+                        adIdentifier, "tool-123", request
+                )
+        );
+
         verify(collaboratorRepository, never()).save(any());
         verifyNoInteractions(toolRepository, collaboratorMapper);
     }
