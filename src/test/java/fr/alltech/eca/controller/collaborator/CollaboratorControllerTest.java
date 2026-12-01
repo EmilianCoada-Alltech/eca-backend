@@ -1,6 +1,8 @@
 package fr.alltech.eca.controller.collaborator;
 
 import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
+import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +14,7 @@ import java.security.Principal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,5 +59,47 @@ class CollaboratorControllerTest {
 
         verify(principal).getName();
         verify(collaboratorService).getCollaboratorProfile(adIdentifier);
+    }
+
+    @Test
+    void shouldReturnCollaboratorPublicProfile() {
+        String adIdentifier = "user456";
+
+        CollaboratorPublicProfileResponse expectedResponse =
+                new CollaboratorPublicProfileResponse(
+                        adIdentifier,
+                        "Jane",
+                        "Doe",
+                        "NIORT",
+                        "Experienced Java developer",
+                        null,
+                        List.of(),
+                        List.of()
+                );
+
+        when(collaboratorService.getCollaboratorPublicProfile(adIdentifier))
+                .thenReturn(expectedResponse);
+
+        CollaboratorPublicProfileResponse result =
+                collaboratorController.getCollaboratorPublicProfile(adIdentifier);
+
+        assertEquals(expectedResponse, result);
+
+        verify(collaboratorService).getCollaboratorPublicProfile(adIdentifier);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenPublicProfileCollaboratorNotFound() {
+        String adIdentifier = "unknown";
+
+        when(collaboratorService.getCollaboratorPublicProfile(adIdentifier))
+                .thenThrow(new CollaboratorNotFoundException(adIdentifier));
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorController.getCollaboratorPublicProfile(adIdentifier)
+        );
+
+        verify(collaboratorService).getCollaboratorPublicProfile(adIdentifier);
     }
 }
