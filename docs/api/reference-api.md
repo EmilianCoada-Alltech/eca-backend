@@ -1,6 +1,6 @@
 # Référence API — ECA Backend
 
-**Version :** 0.6  
+**Version :** 0.7  
 **Date :** 01/12/2026  
 **Statut :** En cours de développement
 
@@ -869,7 +869,225 @@ Les tests vérifient notamment :
 
 L'endpoint `GET /api/collaborators/{id}` est implémenté et les tests automatisés associés sont validés.
 
-### 5.3 DTO de réponse
+### 5.3 Rechercher des collaborateurs dans l'annuaire
+
+Cette API permet de rechercher des collaborateurs dans l'annuaire ECA à partir d'une expression textuelle unique.
+
+Elle vise notamment à faciliter l'identification des collaborateurs selon leur identité, leur agence, leur présentation,
+leur profession, leurs clients, leurs missions et les sujets sur lesquels ils peuvent être sollicités.
+
+**Endpoint**
+
+| Propriété            | Valeur                                |
+|----------------------|---------------------------------------|
+| Méthode HTTP         | `GET`                                 |
+| Endpoint             | `/api/collaborators/search`           |
+| Paramètre de chemin  | Aucun                                 |
+| Paramètre de requête | `q` : expression de recherche         |
+| Type du paramètre    | `String`                              |
+| Valeur par défaut    | `""` (chaîne vide)                    |
+| Corps de la requête  | Aucun                                 |
+| Réponse nominale     | `200 OK`                              |
+| Type de réponse      | `List<CollaboratorDirectoryResponse>` |
+
+**Exemples de requêtes**
+
+Recherche d'un sujet et d'une agence :
+
+```http
+GET /api/collaborators/search?q=Java%20NIORT
+```
+
+Recherche par identité :
+
+```http
+GET /api/collaborators/search?q=Jean%20Dupont
+```
+
+Recherche par profession :
+
+```http
+GET /api/collaborators/search?q=Backend%20Developer
+```
+
+Récupération de l'ensemble des collaborateurs :
+
+```http
+GET /api/collaborators/search
+```
+
+**Fonctionnement de la recherche**
+
+Le contrôleur récupère le paramètre `q` et le transmet à `CollaboratorService.searchCollaborators(query)`.
+
+Le service délègue la recherche à `CollaboratorRepository.search(query)`, puis convertit chaque collaborateur retourné
+en `CollaboratorDirectoryResponse` à l'aide de `CollaboratorMapper.toDirectoryResponse()`.
+
+La recherche est exécutée par l'implémentation personnalisée `CollaboratorSearchRepositoryImpl`, qui utilise
+`MongoTemplate` et des critères MongoDB.
+
+Les champs actuellement examinés sont :
+
+| Champ ou donnée    | Mode de recherche                         |
+|--------------------|-------------------------------------------|
+| `firstName`        | Recherche textuelle insensible à la casse |
+| `lastName`         | Recherche textuelle insensible à la casse |
+| `agencyCode`       | Recherche textuelle insensible à la casse |
+| `presentation`     | Recherche textuelle insensible à la casse |
+| Tags `SOLICITABLE` | Recherche sur la valeur du tag            |
+| Tags `profession`  | Recherche sur la valeur du tag            |
+| Tags `client`      | Recherche sur la valeur du tag            |
+| Tags `mission`     | Recherche sur la valeur du tag            |
+| Tags `EXPERTISE`   | Exclus de la recherche par valeur de tag  |
+
+La recherche utilise une logique combinant `AND` et `OR` :
+
+- Les différents termes de l'expression sont combinés avec une condition `AND`.
+- Pour chaque terme, une condition `OR` est appliquée entre les différents champs recherchés.
+- Chaque terme doit donc correspondre à au moins un des champs examinés pour que le collaborateur soit retourné.
+- La correspondance textuelle est insensible à la casse.
+
+Par exemple, pour `Java NIORT` :
+
+- Le terme `Java` doit correspondre à au moins un champ recherché.
+- Le terme `NIORT` doit également correspondre à au moins un champ recherché.
+- Les deux conditions doivent être satisfaites par le même collaborateur.
+
+Cette approche permet de combiner plusieurs critères dans une seule expression, sans imposer au frontend de construire
+plusieurs paramètres de recherche.
+
+**Distinction entre expertise et disponibilité pour sollicitation**
+
+Les tags `EXPERTISE` et `SOLICITABLE` représentent deux informations fonctionnelles distinctes :
+
+- `EXPERTISE` indique qu'un collaborateur possède une compétence ou une connaissance dans un domaine.
+- `SOLICITABLE` indique qu'un collaborateur accepte d'être sollicité sur un sujet.
+
+Les tags `EXPERTISE` sont volontairement exclus des critères de recherche par valeur de tag.
+
+En revanche, l'implémentation actuelle autorise également les correspondances sur les tags `profession`, `client` et
+`mission`. La recherche ne garantit donc pas encore qu'une recherche de sujet corresponde exclusivement à un tag
+`SOLICITABLE`.
+
+Cette distinction devra être prise en compte lors de la validation fonctionnelle de la recherche avec Alltech.
+
+**Comportement sans critère de recherche**
+
+Lorsque `q` est absent ou vide, aucune condition de filtrage n'est appliquée.
+
+L'ensemble des collaborateurs enregistrés est alors retourné.
+
+Les résultats sont triés :
+
+1. Par nom (`lastName`) en ordre croissant.
+2. Puis par prénom (`firstName`) en ordre croissant.
+
+Aucune pagination n'est actuellement appliquée.
+
+**Exemple de réponse**
+
+```json
+[
+  {
+    "adIdentifier": "user123",
+    "firstName": "John",
+    "lastName": "Doe",
+    "agencyCode": "NIORT",
+    "professions": [
+      "Backend Developer"
+    ],
+    "photoUrl": "https://example.com/photo.jpg",
+    "presentation": "Développeur Java.",
+    "solicitableTags": [
+      "Java",
+      "Spring Boot"
+    ]
+  }
+]
+```
+
+Les données ci-dessus sont illustratives.
+
+**Structure de la réponse**
+
+Chaque élément de la liste correspond à un collaborateur et utilise le DTO `CollaboratorDirectoryResponse`.
+
+La réponse ne contient pas l'ensemble des informations du profil personnel ou public. Elle expose uniquement les données
+nécessaires à l'affichage d'un résultat dans l'annuaire.
+
+Les professions et les sujets sur lesquels le collaborateur accepte d'être sollicité sont retournés sous forme de listes
+distinctes.
+
+**Codes de réponse**
+
+| Code HTTP | Signification                                                            |
+|-----------|--------------------------------------------------------------------------|
+| `200 OK`  | Recherche exécutée avec succès. La réponse peut contenir une liste vide. |
+
+**Implémentation technique**
+
+L'implémentation est répartie entre les composants suivants :
+
+| Couche     | Classe ou méthode                              | Responsabilité                                                        |
+|------------|------------------------------------------------|-----------------------------------------------------------------------|
+| Controller | `CollaboratorController.searchCollaborators()` | Reçoit le paramètre `q` et expose l'endpoint HTTP.                    |
+| Service    | `CollaboratorService.searchCollaborators()`    | Délègue la recherche au repository et convertit les résultats en DTO. |
+| Repository | `CollaboratorRepository.search()`              | Expose l'opération de recherche personnalisée.                        |
+| Repository | `CollaboratorSearchRepository`                 | Définit le contrat de recherche personnalisé.                         |
+| Repository | `CollaboratorSearchRepositoryImpl`             | Implémente la recherche MongoDB avec `MongoTemplate`.                 |
+| Mapper     | `CollaboratorMapper.toDirectoryResponse()`     | Convertit un document Collaborator en DTO d'annuaire.                 |
+| DTO        | `CollaboratorDirectoryResponse`                | Définit les données exposées pour chaque résultat.                    |
+| Modèle     | `Collaborator`                                 | Document MongoDB interrogé pour la recherche.                         |
+
+La recherche personnalisée est intégrée à `CollaboratorRepository`, qui étend à la fois
+`MongoRepository<Collaborator, String>` et `CollaboratorSearchRepository`.
+
+**Tests automatisés**
+
+La fonctionnalité est couverte par les tests suivants :
+
+- `CollaboratorRepositoryTest`
+- `CollaboratorMapperTest`
+- `CollaboratorServiceTest`
+- `CollaboratorControllerTest`
+
+Les tests du repository couvrent notamment :
+
+- La recherche par prénom.
+- La recherche par nom.
+- La recherche par agence.
+- La recherche dans la présentation.
+- La recherche par valeur de tag.
+- La recherche insensible à la casse.
+- La recherche multi-termes.
+- La recherche par tags `SOLICITABLE`, `profession`, `client` et `mission`.
+- L'exclusion des tags `EXPERTISE` de la recherche par valeur de tag.
+- Le retour de tous les collaborateurs lorsque la recherche est vide.
+- Le tri alphabétique des résultats.
+
+Les tests du mapper vérifient la conversion des données du collaborateur, notamment l'extraction des professions et des
+tags `SOLICITABLE` dans deux listes distinctes.
+
+Les tests du service vérifient la délégation au repository, la conversion des résultats et le retour d'une liste vide
+lorsqu'aucun collaborateur ne correspond.
+
+Les tests du contrôleur vérifient la transmission du paramètre de recherche au service et le retour des résultats.
+
+**Points restant à valider**
+
+- Définir si une recherche de sujet doit obligatoirement correspondre à un tag `SOLICITABLE`, sans pouvoir être
+  satisfaite uniquement par une profession, un client, une mission ou une présentation.
+- Définir si la recherche doit également couvrir les outils officiels et personnels du collaborateur.
+- Valider les règles d'accès à l'annuaire et aux profils avec Alltech.
+- Évaluer ultérieurement la nécessité d'une pagination si le volume de collaborateurs le justifie.
+
+**État actuel**
+
+L'endpoint `GET /api/collaborators/search` est implémenté.
+
+Les couches repository, mapper, service et controller sont couvertes par des tests automatisés validés.
+
+### 5.4 DTO de réponse
 
 L'API utilise deux DTO distincts pour représenter les profils des collaborateurs, selon le contexte de consultation.
 
@@ -928,56 +1146,56 @@ Il expose uniquement les informations destinées à la consultation du profil d'
 | `type`  | String | Type de tag.   |
 | `value` | String | Valeur du tag. |
 
-### 5.4 Implémentation technique et tests automatisés
-
 **Architecture technique**
 
 L'API Collaborators suit une architecture en couches :
 
-| Couche     | Classe                                | Responsabilité                                         |
-|------------|---------------------------------------|--------------------------------------------------------|
-| Controller | `CollaboratorController`              | Expose les endpoints HTTP.                             |
-| Service    | `CollaboratorService`                 | Récupère les profils et construit les listes d'outils. |
-| Repository | `CollaboratorRepository`              | Accès aux documents MongoDB des collaborateurs.        |
-| Repository | `ToolRepository`                      | Accès au catalogue officiel des outils.                |
-| Mapper     | `CollaboratorMapper`                  | Convertit les modèles en DTO de réponse.               |
-| DTO        | `CollaboratorPersonalProfileResponse` | Structure du profil personnel.                         |
-| DTO        | `CollaboratorPublicProfileResponse`   | Structure du profil consultable.                       |
-| DTO        | `CollaboratorToolResponse`            | Structure des outils retournés.                        |
-| DTO        | `TagResponse`                         | Structure des tags retournés.                          |
-| Modèle     | `Collaborator`                        | Représente un collaborateur dans MongoDB.              |
-| Modèle     | `Tool`                                | Représente un outil officiel dans MongoDB.             |
+| Couche     | Classe                                | Responsabilité                                                                                 |
+|------------|---------------------------------------|------------------------------------------------------------------------------------------------|
+| Controller | `CollaboratorController`              | Expose les endpoints HTTP des profils et de la recherche dans l'annuaire.                      |
+| Service    | `CollaboratorService`                 | Récupère les profils, construit les listes d'outils et orchestre la recherche dans l'annuaire. |
+| Repository | `CollaboratorRepository`              | Assure l'accès aux documents MongoDB des collaborateurs et expose la recherche personnalisée.  |
+| Repository | `CollaboratorSearchRepository`        | Définit le contrat de recherche personnalisée des collaborateurs.                              |
+| Repository | `CollaboratorSearchRepositoryImpl`    | Implémente les critères de recherche avec `MongoTemplate`.                                     |
+| Repository | `ToolRepository`                      | Accède au catalogue officiel des outils.                                                       |
+| Mapper     | `CollaboratorMapper`                  | Convertit les modèles Collaborator en DTO de réponse.                                          |
+| DTO        | `CollaboratorPersonalProfileResponse` | Structure du profil personnel.                                                                 |
+| DTO        | `CollaboratorPublicProfileResponse`   | Structure du profil consultable.                                                               |
+| DTO        | `CollaboratorDirectoryResponse`       | Structure d'un résultat de recherche dans l'annuaire.                                          |
+| DTO        | `CollaboratorToolResponse`            | Structure des outils retournés.                                                                |
+| DTO        | `TagResponse`                         | Structure des tags retournés dans les profils.                                                 |
+| Modèle     | `Collaborator`                        | Représente un collaborateur dans MongoDB.                                                      |
+| Modèle     | `Tool`                                | Représente un outil officiel dans MongoDB.                                                     |
 
 **Collections MongoDB utilisées**
 
-| Collection      | Utilisation                                             |
-|-----------------|---------------------------------------------------------|
-| `collaborators` | Stockage des profils et préférences des collaborateurs. |
-| `tools`         | Stockage du catalogue officiel des outils.              |
+| Collection      | Utilisation                                                   |
+|-----------------|---------------------------------------------------------------|
+| `collaborators` | Stockage des profils, tags et préférences des collaborateurs. |
+| `tools`         | Stockage du catalogue officiel des outils.                    |
 
 **Tests automatisés**
 
 Les tests couvrent les couches suivantes :
 
-| Couche     | Classe de test               | Vérifications                                              |
-|------------|------------------------------|------------------------------------------------------------|
-| Service    | `CollaboratorServiceTest`    | Récupération des profils, filtrage et gestion des erreurs. |
-| Mapper     | `CollaboratorMapperTest`     | Conversion des modèles en DTO.                             |
-| Controller | `CollaboratorControllerTest` | Délégation des requêtes et gestion des exceptions.         |
+| Couche     | Classe de test               | Vérifications                                                                                                                                       |
+|------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Repository | `CollaboratorRepositoryTest` | Recherche des collaborateurs, critères textuels, tags, recherche multi-termes, exclusion des tags `EXPERTISE`, résultats vides et tri alphabétique. |
+| Service    | `CollaboratorServiceTest`    | Récupération des profils, construction des listes d'outils, délégation de la recherche et conversion des résultats.                                 |
+| Mapper     | `CollaboratorMapperTest`     | Conversion des modèles en DTO de profils et d'annuaire, extraction des professions et des tags `SOLICITABLE`.                                       |
+| Controller | `CollaboratorControllerTest` | Délégation des requêtes au service, recherche dans l'annuaire et propagation des exceptions.                                                        |
 
 **État actuel**
 
-Les endpoints `GET /api/collaborators/me` et `GET /api/collaborators/{id}` sont implémentés.
+Les endpoints suivants sont implémentés :
 
-Les tests automatisés associés sont validés.
+- `GET /api/collaborators/me` : récupération du profil personnel.
+- `GET /api/collaborators/{id}` : récupération du profil consultable d'un collaborateur.
+- `GET /api/collaborators/search` : recherche de collaborateurs dans l'annuaire.
 
-La suite complète de tests du projet a été exécutée avec succès : **126 tests passés**.
+Les tests automatisés associés aux couches repository, service, mapper et controller sont validés.
 
-Les tests du contrôleur vérifient la délégation des requêtes
-au service et la propagation des exceptions.
-
-La validation complète des réponses HTTP et de l'intégration
-avec le mécanisme d'authentification reste à effectuer.
+La validation complète des réponses HTTP et de l'intégration avec le mécanisme d'authentification reste à effectuer.
 
 **Dépendance externe**
 
@@ -985,3 +1203,5 @@ La récupération du profil personnel repose actuellement sur l'hypothèse que `
 AD du collaborateur authentifié.
 
 L'intégration effective avec le mécanisme d'authentification externe reste à confirmer.
+
+
