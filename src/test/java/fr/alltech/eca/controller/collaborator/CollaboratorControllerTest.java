@@ -5,6 +5,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileRespon
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
@@ -237,5 +238,42 @@ class CollaboratorControllerTest {
 
         verify(principal).getName();
         verify(collaboratorService).addPersonalTool(adIdentifier, request);
+    }
+
+    @Test
+    void shouldUpdatePersonalToolOfAuthenticatedCollaborator() {
+        String adIdentifier = "user123";
+        String toolId = "tool123";
+
+        PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
+                JsonNullable.of("Updated Dashboard"),
+                JsonNullable.undefined(),
+                JsonNullable.of("https://example.com/updated"),
+                JsonNullable.of(false),
+                JsonNullable.of(3)
+        );
+
+        CollaboratorToolResponse expectedResponse = new CollaboratorToolResponse(
+                "PERSONAL",
+                toolId,
+                "Updated Dashboard",
+                "Personal project dashboard",
+                "https://example.com/updated",
+                false,
+                3
+        );
+
+        when(principal.getName()).thenReturn(adIdentifier);
+
+        when(collaboratorService.updatePersonalTool(adIdentifier, toolId, request))
+                .thenReturn(expectedResponse);
+
+        CollaboratorToolResponse result =
+                collaboratorController.updatePersonalTool(principal, toolId, request);
+
+        assertEquals(expectedResponse, result);
+
+        verify(principal).getName();
+        verify(collaboratorService).updatePersonalTool(adIdentifier, toolId, request);
     }
 }

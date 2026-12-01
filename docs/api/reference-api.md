@@ -1,6 +1,6 @@
 # Référence API — ECA Backend
 
-**Version :** 0.8  
+**Version :** 0.9  
 **Date :** 01/12/2026  
 **Statut :** En cours de développement
 
@@ -1350,7 +1350,146 @@ L'endpoint `POST /api/collaborators/me/personal-tools` est implémenté.
 
 Les tests automatisés du service et du contrôleur sont validés.
 
-### 5.6 DTO de réponse
+### 5.6 Modifier un outil personnel
+
+Cet endpoint permet au collaborateur authentifié de modifier un outil personnel associé à son profil.
+
+Seuls les outils personnels enregistrés dans le document du collaborateur peuvent être modifiés. Les outils du catalogue
+officiel ne sont pas modifiables via cet endpoint.
+
+**Endpoint**
+
+| Propriété             | Valeur                                                   |
+|-----------------------|----------------------------------------------------------|
+| Méthode HTTP          | `PATCH`                                                  |
+| Endpoint              | `/api/collaborators/me/personal-tools/{toolId}`          |
+| Description           | Modifier un outil personnel du collaborateur authentifié |
+| Paramètre de chemin   | `toolId` : identifiant de l'outil personnel              |
+| Paramètres de requête | Aucun                                                    |
+| Corps de la requête   | `PersonalToolUpdateRequest`                              |
+| Authentification      | Requise                                                  |
+| Réponse nominale      | `200 OK`                                                 |
+| Type de réponse       | `CollaboratorToolResponse`                               |
+
+**Exemple de requête**
+
+```http
+PATCH /api/collaborators/me/personal-tools/8f4a2c91-6d3e-4b75-9a12-1c8e5f7d203a
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Updated Dashboard",
+  "description": "Updated project dashboard",
+  "url": "https://example.com/updated-dashboard",
+  "visible": false,
+  "position": 3
+}
+```
+
+**Fonctionnement**
+
+L'identifiant AD du collaborateur est extrait du contexte d'authentification à partir de `Principal.getName()`.
+
+Cet identifiant permet de retrouver le document correspondant dans la collection MongoDB `collaborators`.
+
+Le service recherche ensuite l'outil dans la liste `personalTools` du collaborateur à partir de son identifiant
+`toolId`.
+
+Seul l'outil personnel correspondant est modifié. Les autres outils personnels et les préférences des outils officiels
+restent inchangés.
+
+**Gestion des champs facultatifs**
+
+La requête utilise une logique de mise à jour partielle :
+
+| Situation                                      | Comportement                            |
+|------------------------------------------------|-----------------------------------------|
+| Champ absent                                   | La valeur existante est conservée.      |
+| Champ fourni avec une valeur                   | La valeur est mise à jour.              |
+| `description` fourni explicitement avec `null` | La description existante est supprimée. |
+
+Les champs modifiables sont :
+
+- `name` : nom de l'outil.
+- `description` : description facultative.
+- `url` : URL de l'outil.
+- `visible` : visibilité de l'outil.
+- `position` : position de l'outil dans la liste.
+
+Le nom et l'URL ne peuvent pas être vides. La visibilité ne peut pas être nulle et la position doit être supérieure ou
+égale à zéro.
+
+L'identifiant de l'outil ne peut pas être modifié.
+
+**Exemple de réponse**
+
+```json
+{
+  "type": "PERSONAL",
+  "toolId": "8f4a2c91-6d3e-4b75-9a12-1c8e5f7d203a",
+  "name": "Updated Dashboard",
+  "description": "Updated project dashboard",
+  "url": "https://example.com/updated-dashboard",
+  "visible": false,
+  "position": 3
+}
+```
+
+**Codes de réponse**
+
+| Code HTTP         | Signification                                                                               |
+|-------------------|---------------------------------------------------------------------------------------------|
+| `200 OK`          | Outil personnel modifié avec succès.                                                        |
+| `400 Bad Request` | Requête invalide ou données non conformes aux validations.                                  |
+| `404 Not Found`   | Collaborateur introuvable, sous réserve de la configuration de gestion des exceptions HTTP. |
+
+Le traitement HTTP d'un identifiant d'outil personnel inexistant reste à préciser : le service déclenche actuellement
+une `IllegalArgumentException`.
+
+**Implémentation technique**
+
+L'endpoint utilise les composants suivants :
+
+- `CollaboratorController` pour exposer l'endpoint HTTP.
+- `CollaboratorService` pour appliquer les modifications à l'outil personnel.
+- `CollaboratorRepository` pour récupérer et sauvegarder le document MongoDB.
+- `PersonalToolUpdateRequest` pour définir les données reçues.
+- `CollaboratorToolResponse` pour définir la structure de réponse.
+
+Le service utilise `findById()` du `CollaboratorRepository` pour récupérer le collaborateur, recherche l'outil personnel
+dans sa liste `personalTools`, puis utilise `save()` pour persister les modifications.
+
+**Tests automatisés**
+
+Le comportement est couvert par :
+
+- `CollaboratorServiceTest`
+- `CollaboratorControllerTest`
+
+Les tests du service vérifient notamment :
+
+- La modification de tous les champs d'un outil personnel.
+- La modification de certains champs sans altérer les autres.
+- La suppression de la description par une valeur explicitement nulle.
+- Le rejet des noms et URL vides.
+- Le rejet d'une visibilité nulle et d'une position négative.
+- La gestion d'un outil personnel introuvable.
+- La gestion d'un collaborateur introuvable.
+- La sauvegarde du document du collaborateur.
+
+Les tests du contrôleur vérifient la délégation au service et l'utilisation de l'identifiant du collaborateur
+authentifié.
+
+**État actuel**
+
+L'endpoint `PATCH /api/collaborators/me/personal-tools/{toolId}` est implémenté et les tests automatisés du service et
+du contrôleur sont validés.
+
+La validation de la désérialisation JSON, des réponses HTTP réelles et de la gestion HTTP des erreurs reste à effectuer.
+
+### 5.7 DTO de réponse
 
 L'API utilise deux DTO distincts pour représenter les profils des collaborateurs, selon le contexte de consultation.
 
@@ -1445,29 +1584,49 @@ Utilisé par `POST /api/collaborators/me/personal-tools`.
 
 L'identifiant de l'outil (`id`) est généré automatiquement par le backend et ne fait pas partie du DTO de requête.
 
+**DTO de requête : `PersonalToolUpdateRequest`**
+
+Utilisé par `PATCH /api/collaborators/me/personal-tools/{toolId}`.
+
+| Champ         | Type                    | Description                                                                              |
+|---------------|-------------------------|------------------------------------------------------------------------------------------|
+| `name`        | `JsonNullable<String>`  | Nouveau nom de l'outil.                                                                  |
+| `description` | `JsonNullable<String>`  | Nouvelle description. Une valeur explicitement nulle permet de supprimer la description. |
+| `url`         | `JsonNullable<String>`  | Nouvelle URL de l'outil.                                                                 |
+| `visible`     | `JsonNullable<Boolean>` | Nouvelle visibilité de l'outil.                                                          |
+| `position`    | `JsonNullable<Integer>` | Nouvelle position dans la liste.                                                         |
+
+Tous les champs sont facultatifs. Un champ absent conserve sa valeur existante.
+
+Les champs `name` et `url` ne peuvent pas être vides. La valeur de `visible` ne peut pas être nulle et `position` doit
+être supérieure ou égale à zéro.
+
+L'identifiant `toolId` est fourni dans le chemin de la requête et ne peut pas être modifié.
+
 **Architecture technique**
 
 L'API Collaborators suit une architecture en couches :
 
-| Couche      | Classe                                | Responsabilité                                                                                                                                              |
-|-------------|---------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Controller  | `CollaboratorController`              | Expose les endpoints HTTP des profils, de la modification du profil personnel, de la recherche dans l'annuaire et de la gestion des outils personnels.      |
-| Service     | `CollaboratorService`                 | Récupère les profils, construit les listes d'outils, orchestre la recherche, gère la modification du profil personnel et la création des outils personnels. |
-| Repository  | `CollaboratorRepository`              | Assure l'accès aux documents MongoDB des collaborateurs et expose la recherche personnalisée.                                                               |
-| Repository  | `CollaboratorSearchRepository`        | Définit le contrat de recherche personnalisée des collaborateurs.                                                                                           |
-| Repository  | `CollaboratorSearchRepositoryImpl`    | Implémente les critères de recherche avec `MongoTemplate`.                                                                                                  |
-| Repository  | `ToolRepository`                      | Accède au catalogue officiel des outils.                                                                                                                    |
-| Mapper      | `CollaboratorMapper`                  | Convertit les modèles Collaborator en DTO de réponse.                                                                                                       |
-| DTO réponse | `CollaboratorPersonalProfileResponse` | Structure du profil personnel, incluant les informations modifiables et les outils du collaborateur.                                                        |
-| DTO réponse | `CollaboratorPublicProfileResponse`   | Structure du profil consultable par les autres collaborateurs.                                                                                              |
-| DTO réponse | `CollaboratorDirectoryResponse`       | Structure d'un résultat de recherche dans l'annuaire.                                                                                                       |
-| DTO réponse | `CollaboratorToolResponse`            | Structure des outils retournés dans les profils.                                                                                                            |
-| DTO réponse | `TagResponse`                         | Structure des tags retournés dans les profils.                                                                                                              |
-| DTO requête | `CollaboratorProfileUpdateRequest`    | Structure des données transmises pour modifier le profil personnel.                                                                                         |
-| DTO requête | `TagUpdateRequest`                    | Structure d'un tag à ajouter ou à supprimer lors de la modification du profil.                                                                              |
-| DTO requête | `PersonalToolCreateRequest`           | Structure des données transmises pour ajouter un outil personnel.                                                                                           |
-| Modèle      | `Collaborator`                        | Représente un collaborateur dans MongoDB, avec ses informations personnelles, ses tags, ses préférences et ses outils personnels.                           |
-| Modèle      | `Tool`                                | Représente un outil officiel dans MongoDB.                                                                                                                  |
+| Couche      | Classe                                | Responsabilité                                                                                                                                                                 |
+|-------------|---------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Controller  | `CollaboratorController`              | Expose les endpoints HTTP des profils, de la modification du profil personnel, de la recherche dans l'annuaire et de la gestion des outils personnels (ajout et modification). |
+| Service     | `CollaboratorService`                 | Récupère les profils, construit les listes d'outils, orchestre la recherche, gère la modification du profil personnel et l'ajout et la modification des outils personnels.     |
+| Repository  | `CollaboratorRepository`              | Assure l'accès aux documents MongoDB des collaborateurs et expose la recherche personnalisée.                                                                                  |
+| Repository  | `CollaboratorSearchRepository`        | Définit le contrat de recherche personnalisée des collaborateurs.                                                                                                              |
+| Repository  | `CollaboratorSearchRepositoryImpl`    | Implémente les critères de recherche avec `MongoTemplate`.                                                                                                                     |
+| Repository  | `ToolRepository`                      | Accède au catalogue officiel des outils.                                                                                                                                       |
+| Mapper      | `CollaboratorMapper`                  | Convertit les modèles Collaborator en DTO de réponse.                                                                                                                          |
+| DTO réponse | `CollaboratorPersonalProfileResponse` | Structure du profil personnel, incluant les informations modifiables et les outils du collaborateur.                                                                           |
+| DTO réponse | `CollaboratorPublicProfileResponse`   | Structure du profil consultable par les autres collaborateurs.                                                                                                                 |
+| DTO réponse | `CollaboratorDirectoryResponse`       | Structure d'un résultat de recherche dans l'annuaire.                                                                                                                          |
+| DTO réponse | `CollaboratorToolResponse`            | Structure des outils retournés dans les profils.                                                                                                                               |
+| DTO réponse | `TagResponse`                         | Structure des tags retournés dans les profils.                                                                                                                                 |
+| DTO requête | `CollaboratorProfileUpdateRequest`    | Structure des données transmises pour modifier le profil personnel.                                                                                                            |
+| DTO requête | `TagUpdateRequest`                    | Structure d'un tag à ajouter ou à supprimer lors de la modification du profil.                                                                                                 |
+| DTO requête | `PersonalToolCreateRequest`           | Structure des données transmises pour ajouter un outil personnel.                                                                                                              |
+| DTO requête | `PersonalToolUpdateRequest`           | Structure des données transmises pour modifier un outil personnel.                                                                                                             |
+| Modèle      | `Collaborator`                        | Représente un collaborateur dans MongoDB, avec ses informations personnelles, ses tags, ses préférences et ses outils personnels.                                              |
+| Modèle      | `Tool`                                | Représente un outil officiel dans MongoDB.                                                                                                                                     |
 
 **Collections MongoDB utilisées**
 
@@ -1480,12 +1639,12 @@ L'API Collaborators suit une architecture en couches :
 
 Les tests couvrent les couches suivantes :
 
-| Couche     | Classe de test               | Vérifications                                                                                                                                                                           |
-|------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Repository | `CollaboratorRepositoryTest` | Recherche des collaborateurs, critères textuels, tags, recherche multi-termes, exclusion des tags `EXPERTISE`, résultats vides et tri alphabétique.                                     |
-| Service    | `CollaboratorServiceTest`    | Récupération des profils, construction des listes d'outils, délégation de la recherche, modification des informations personnelles, gestion des tags et création des outils personnels. |
-| Mapper     | `CollaboratorMapperTest`     | Conversion des modèles en DTO de profils et d'annuaire, extraction des professions et des tags `SOLICITABLE`.                                                                           |
-| Controller | `CollaboratorControllerTest` | Délégation des requêtes au service, recherche dans l'annuaire, modification du profil personnel, création d'outils personnels et propagation des exceptions.                            |
+| Couche     | Classe de test               | Vérifications                                                                                                                                                                                         |
+|------------|------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Repository | `CollaboratorRepositoryTest` | Recherche des collaborateurs, critères textuels, tags, recherche multi-termes, exclusion des tags `EXPERTISE`, résultats vides et tri alphabétique.                                                   |
+| Service    | `CollaboratorServiceTest`    | Récupération des profils, construction des listes d'outils, délégation de la recherche, modification des informations personnelles, gestion des tags, création et modification des outils personnels. |
+| Mapper     | `CollaboratorMapperTest`     | Conversion des modèles en DTO de profils et d'annuaire, extraction des professions et des tags `SOLICITABLE`.                                                                                         |
+| Controller | `CollaboratorControllerTest` | Délégation des requêtes au service, recherche dans l'annuaire, modification du profil personnel, création et modification d'outils personnels et propagation des exceptions.                          |
 
 **État actuel**
 
@@ -1496,6 +1655,13 @@ Les endpoints suivants sont implémentés :
 - `GET /api/collaborators/search` : recherche de collaborateurs dans l'annuaire.
 - `PATCH /api/collaborators/me` : modification du profil personnel du collaborateur authentifié.
 - `POST /api/collaborators/me/personal-tools` : ajout d'un outil personnel au profil du collaborateur authentifié.
+- `PATCH /api/collaborators/me/personal-tools/{toolId}` : modification d'un outil personnel du collaborateur
+  authentifié.
+
+Les endpoints suivants restent à implémenter :
+
+- `DELETE /api/collaborators/me/personal-tools/{toolId}` : suppression d'un outil personnel.
+- `PUT /api/collaborators/me/tool-preferences` : gestion des préférences d'affichage et d'organisation des outils.
 
 La modification du profil personnel permet :
 
@@ -1517,16 +1683,16 @@ modifiables via cet endpoint.
 Les tests automatisés associés aux couches repository, service, mapper et controller couvrent les fonctionnalités
 actuellement implémentées.
 
-Les outils personnels sont gérés par des endpoints dédiés, indépendamment de la modification générale du profil.
+Les outils personnels sont gérés par des endpoints dédiés, indépendamment de la modification générale du profil. Leur
+gestion permet actuellement :
+
+- L'ajout d'un outil personnel au profil du collaborateur authentifié.
+- La modification d'un outil personnel existant.
+- La génération automatique de son identifiant lors de sa création.
+- La définition et la modification de sa visibilité et de sa position.
 
 La validation complète des réponses HTTP, de la désérialisation des requêtes `JsonNullable` et de l'intégration avec le
 mécanisme d'authentification reste à effectuer.
-
-La gestion des outils personnels permet actuellement :
-
-- L'ajout d'un outil personnel au profil du collaborateur authentifié.
-- La génération automatique de son identifiant.
-- La définition de sa visibilité et de sa position, avec des valeurs par défaut.
 
 **Dépendance externe**
 

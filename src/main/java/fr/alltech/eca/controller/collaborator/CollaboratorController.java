@@ -5,6 +5,7 @@ import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileRespon
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.tool.PersonalToolUpdateRequest;
 import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import jakarta.validation.Valid;
@@ -62,5 +63,20 @@ public class CollaboratorController {
         String adIdentifier = principal.getName();
 
         return collaboratorService.addPersonalTool(adIdentifier, request);
+    }
+
+    @PatchMapping("/me/personal-tools/{toolId}")
+    public CollaboratorToolResponse updatePersonalTool(
+            Principal principal,
+            @PathVariable String toolId,
+            @Valid @RequestBody PersonalToolUpdateRequest request
+    ) {
+        String adIdentifier = principal.getName();
+
+        return collaboratorService.updatePersonalTool(
+                adIdentifier,
+                toolId,
+                request
+        );
     }
 }
