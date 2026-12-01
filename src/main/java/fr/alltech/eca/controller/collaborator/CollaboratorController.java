@@ -4,6 +4,8 @@ import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
+import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -50,5 +52,15 @@ public class CollaboratorController {
         String adIdentifier = principal.getName();
 
         return collaboratorService.updateMyProfile(adIdentifier, request);
+    }
+
+    @PostMapping("/me/personal-tools")
+    public CollaboratorToolResponse addPersonalTool(
+            Principal principal,
+            @Valid @RequestBody PersonalToolCreateRequest request
+    ) {
+        String adIdentifier = principal.getName();
+
+        return collaboratorService.addPersonalTool(adIdentifier, request);
     }
 }

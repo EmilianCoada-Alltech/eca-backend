@@ -4,6 +4,8 @@ import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
 import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
+import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
+import fr.alltech.eca.dto.tool.PersonalToolCreateRequest;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import org.junit.jupiter.api.Test;
@@ -200,5 +202,40 @@ class CollaboratorControllerTest {
 
         verify(principal).getName();
         verify(collaboratorService).updateMyProfile(adIdentifier, request);
+    }
+
+    @Test
+    void shouldAddPersonalToolToAuthenticatedCollaborator() {
+        String adIdentifier = "user123";
+
+        PersonalToolCreateRequest request = new PersonalToolCreateRequest(
+                "My Dashboard",
+                "Personal project dashboard",
+                "https://example.com/dashboard",
+                true,
+                2
+        );
+
+        CollaboratorToolResponse expectedResponse = new CollaboratorToolResponse(
+                "PERSONAL",
+                "tool123",
+                "My Dashboard",
+                "Personal project dashboard",
+                "https://example.com/dashboard",
+                true,
+                2
+        );
+
+        when(principal.getName()).thenReturn(adIdentifier);
+        when(collaboratorService.addPersonalTool(adIdentifier, request))
+                .thenReturn(expectedResponse);
+
+        CollaboratorToolResponse result =
+                collaboratorController.addPersonalTool(principal, request);
+
+        assertEquals(expectedResponse, result);
+
+        verify(principal).getName();
+        verify(collaboratorService).addPersonalTool(adIdentifier, request);
     }
 }
