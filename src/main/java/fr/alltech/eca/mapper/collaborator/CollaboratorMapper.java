@@ -1,7 +1,8 @@
 
 package fr.alltech.eca.mapper.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.dto.collaborator.TagResponse;
 import fr.alltech.eca.model.collaborator.Collaborator;
@@ -12,11 +13,11 @@ import java.util.List;
 @Component
 public class CollaboratorMapper {
 
-    public CollaboratorProfileResponse toProfileResponse(
+    public CollaboratorPersonalProfileResponse toPersonalProfileResponse(
             Collaborator collaborator,
             List<CollaboratorToolResponse> tools
     ) {
-        return new CollaboratorProfileResponse(
+        return new CollaboratorPersonalProfileResponse(
                 collaborator.getAdIdentifier(),
                 collaborator.getFirstName(),
                 collaborator.getLastName(),
@@ -33,6 +34,24 @@ public class CollaboratorMapper {
                         ))
                         .toList(),
 
+                List.copyOf(tools)
+        );
+    }
+
+    public CollaboratorPublicProfileResponse toPublicProfileResponse(
+            Collaborator collaborator,
+            List<CollaboratorToolResponse> tools
+    ) {
+        return new CollaboratorPublicProfileResponse(
+                collaborator.getAdIdentifier(),
+                collaborator.getFirstName(),
+                collaborator.getLastName(),
+                collaborator.getAgencyCode(),
+                collaborator.getPresentation(),
+                collaborator.getPhotoUrl(),
+                collaborator.getTags().stream()
+                        .map(tag -> new TagResponse(tag.getType(), tag.getValue()))
+                        .toList(),
                 List.copyOf(tools)
         );
     }

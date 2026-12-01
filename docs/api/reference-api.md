@@ -688,7 +688,7 @@ L'endpoint utilise les composants suivants :
 - `CollaboratorRepository` pour accéder aux documents MongoDB.
 - `ToolRepository` pour récupérer le catalogue officiel des outils.
 - `CollaboratorMapper` pour convertir le modèle en DTO.
-- `CollaboratorProfileResponse` pour définir la structure du profil retourné.
+- `CollaboratorPersonalProfileResponse` pour définir la structure du profil retourné.
 - `CollaboratorToolResponse` pour représenter les outils.
 - `TagResponse` pour représenter les tags.
 

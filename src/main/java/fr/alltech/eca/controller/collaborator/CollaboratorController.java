@@ -1,6 +1,6 @@
 package fr.alltech.eca.controller.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +19,7 @@ public class CollaboratorController {
     }
 
     @GetMapping("/me")
-    public CollaboratorProfileResponse getMyProfile(Principal principal) {
+    public CollaboratorPersonalProfileResponse getMyProfile(Principal principal) {
         String adIdentifier = principal.getName();
 
         return collaboratorService.getCollaboratorProfile(adIdentifier);

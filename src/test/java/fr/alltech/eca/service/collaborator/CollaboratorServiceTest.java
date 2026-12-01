@@ -1,6 +1,6 @@
 package fr.alltech.eca.service.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
@@ -112,8 +112,8 @@ class CollaboratorServiceTest {
                 )
         );
 
-        CollaboratorProfileResponse expectedResponse =
-                new CollaboratorProfileResponse(
+        CollaboratorPersonalProfileResponse expectedResponse =
+                new CollaboratorPersonalProfileResponse(
                         adIdentifier,
                         "John",
                         "Doe",
@@ -132,10 +132,10 @@ class CollaboratorServiceTest {
         when(toolRepository.findAll())
                 .thenReturn(officialTools);
 
-        when(collaboratorMapper.toProfileResponse(collaborator, expectedTools))
+        when(collaboratorMapper.toPersonalProfileResponse(collaborator, expectedTools))
                 .thenReturn(expectedResponse);
 
-        CollaboratorProfileResponse result =
+        CollaboratorPersonalProfileResponse result =
                 collaboratorService.getCollaboratorProfile(adIdentifier);
 
         assertNotNull(result);
@@ -148,7 +148,7 @@ class CollaboratorServiceTest {
 
         verify(collaboratorRepository).findById(adIdentifier);
         verify(toolRepository).findAll();
-        verify(collaboratorMapper).toProfileResponse(collaborator, expectedTools);
+        verify(collaboratorMapper).toPersonalProfileResponse(collaborator, expectedTools);
     }
 
     @Test
@@ -213,11 +213,11 @@ class CollaboratorServiceTest {
 
             return null;
         }).when(collaboratorMapper)
-                .toProfileResponse(eq(collaborator), anyList());
+                .toPersonalProfileResponse(eq(collaborator), anyList());
 
         collaboratorService.getCollaboratorProfile(adIdentifier);
 
-        verify(collaboratorMapper).toProfileResponse(eq(collaborator), anyList());
+        verify(collaboratorMapper).toPersonalProfileResponse(eq(collaborator), anyList());
     }
 
     @Test
@@ -261,11 +261,11 @@ class CollaboratorServiceTest {
 
             return null;
         }).when(collaboratorMapper)
-                .toProfileResponse(eq(collaborator), anyList());
+                .toPersonalProfileResponse(eq(collaborator), anyList());
 
         collaboratorService.getCollaboratorProfile(adIdentifier);
 
-        verify(collaboratorMapper).toProfileResponse(eq(collaborator), anyList());
+        verify(collaboratorMapper).toPersonalProfileResponse(eq(collaborator), anyList());
     }
 
     @Test
@@ -302,10 +302,110 @@ class CollaboratorServiceTest {
 
             return null;
         }).when(collaboratorMapper)
-                .toProfileResponse(eq(collaborator), anyList());
+                .toPersonalProfileResponse(eq(collaborator), anyList());
 
         collaboratorService.getCollaboratorProfile(adIdentifier);
 
-        verify(collaboratorMapper).toProfileResponse(eq(collaborator), anyList());
+        verify(collaboratorMapper).toPersonalProfileResponse(eq(collaborator), anyList());
+    }
+
+    @Test
+    void shouldReturnPublicProfileWithOnlyVisibleOfficialTools() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator();
+        collaborator.setAdIdentifier(adIdentifier);
+        collaborator.setToolPreferences(List.of(
+                new ToolPreference("TEAMS", true, 1),
+                new ToolPreference("ELEVO", false, 2)
+        ));
+
+        Tool teams = new Tool("TEAMS", "Microsoft Teams", "Collaboration", "https://teams.microsoft.com");
+        Tool elevo = new Tool("ELEVO", "Elevo", "HR platform", "https://elevo.example.com");
+        Tool moocit = new Tool("MOOCIT", "MOOCit", "Learning platform", "https://moocit.example.com");
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+        when(toolRepository.findAll())
+                .thenReturn(List.of(teams, elevo, moocit));
+
+        doAnswer(invocation -> {
+            List<CollaboratorToolResponse> tools = invocation.getArgument(1);
+
+            assertEquals(2, tools.size());
+
+            assertTrue(tools.stream().anyMatch(tool -> tool.toolId().equals("TEAMS")));
+            assertTrue(tools.stream().anyMatch(tool -> tool.toolId().equals("MOOCIT")));
+            assertFalse(tools.stream().anyMatch(tool -> tool.toolId().equals("ELEVO")));
+
+            return null;
+        }).when(collaboratorMapper).toPublicProfileResponse(eq(collaborator), anyList());
+
+        collaboratorService.getCollaboratorPublicProfile(adIdentifier);
+
+        verify(collaboratorMapper).toPublicProfileResponse(eq(collaborator), anyList());
+    }
+
+    @Test
+    void shouldReturnPublicProfileWithOnlyVisiblePersonalTools() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator();
+        collaborator.setAdIdentifier(adIdentifier);
+        collaborator.setPersonalTools(List.of(
+                new PersonalTool(
+                        "My visible tool",
+                        "Visible description",
+                        "https://visible.example.com",
+                        true,
+                        1
+                ),
+                new PersonalTool(
+                        "My hidden tool",
+                        "Hidden description",
+                        "https://hidden.example.com",
+                        false,
+                        2
+                )
+        ));
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+        when(toolRepository.findAll()).thenReturn(List.of());
+
+        doAnswer(invocation -> {
+            List<CollaboratorToolResponse> tools = invocation.getArgument(1);
+
+            assertEquals(1, tools.size());
+
+            CollaboratorToolResponse visibleTool = tools.get(0);
+
+            assertEquals("PERSONAL", visibleTool.type());
+            assertEquals("My visible tool", visibleTool.name());
+            assertTrue(visibleTool.visible());
+
+            return null;
+        }).when(collaboratorMapper).toPublicProfileResponse(eq(collaborator), anyList());
+
+        collaboratorService.getCollaboratorPublicProfile(adIdentifier);
+
+        verify(collaboratorMapper).toPublicProfileResponse(eq(collaborator), anyList());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenPublicProfileCollaboratorNotFound() {
+        String adIdentifier = "unknown";
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorService.getCollaboratorPublicProfile(adIdentifier)
+        );
+
+        verify(collaboratorRepository).findById(adIdentifier);
+        verifyNoInteractions(toolRepository);
+        verifyNoInteractions(collaboratorMapper);
     }
 }

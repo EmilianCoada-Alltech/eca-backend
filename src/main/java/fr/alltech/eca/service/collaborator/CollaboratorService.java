@@ -1,10 +1,12 @@
 package fr.alltech.eca.service.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
 import fr.alltech.eca.model.collaborator.Collaborator;
+import fr.alltech.eca.model.collaborator.PersonalTool;
 import fr.alltech.eca.model.collaborator.ToolPreference;
 import fr.alltech.eca.model.tool.Tool;
 import fr.alltech.eca.repository.collaborator.CollaboratorRepository;
@@ -38,7 +40,7 @@ public class CollaboratorService {
                 .orElseThrow(() -> new CollaboratorNotFoundException(adIdentifier));
     }
 
-    public CollaboratorProfileResponse getCollaboratorProfile(String adIdentifier) {
+    public CollaboratorPersonalProfileResponse getCollaboratorProfile(String adIdentifier) {
         Collaborator collaborator = getCollaboratorById(adIdentifier);
 
         List<Tool> officialTools = toolRepository.findAll();
@@ -86,6 +88,61 @@ public class CollaboratorService {
                 java.util.stream.Stream.concat(tools.stream(), personalTools.stream())
                         .toList();
 
-        return collaboratorMapper.toProfileResponse(collaborator, mergedTools);
+        return collaboratorMapper.toPersonalProfileResponse(collaborator, mergedTools);
+    }
+
+    public CollaboratorPublicProfileResponse getCollaboratorPublicProfile(String adIdentifier) {
+        Collaborator collaborator = getCollaboratorById(adIdentifier);
+
+        List<Tool> officialTools = toolRepository.findAll();
+
+        Map<String, ToolPreference> preferencesByToolId =
+                collaborator.getToolPreferences().stream()
+                        .collect(Collectors.toMap(
+                                ToolPreference::getToolId,
+                                Function.identity()
+                        ));
+
+        List<CollaboratorToolResponse> officialToolResponses = officialTools.stream()
+                .map(tool -> {
+                    ToolPreference preference = preferencesByToolId.get(tool.getId());
+
+                    boolean visible = preference == null || preference.isVisible();
+                    int position = preference == null ? 0 : preference.getPosition();
+
+                    return new CollaboratorToolResponse(
+                            "OFFICIAL",
+                            tool.getId(),
+                            tool.getName(),
+                            tool.getDescription(),
+                            tool.getUrl(),
+                            visible,
+                            position
+                    );
+                })
+                .filter(CollaboratorToolResponse::visible)
+                .toList();
+
+        List<CollaboratorToolResponse> personalToolResponses =
+                collaborator.getPersonalTools().stream()
+                        .filter(PersonalTool::isVisible)
+                        .map(tool -> new CollaboratorToolResponse(
+                                "PERSONAL",
+                                null,
+                                tool.getName(),
+                                tool.getDescription(),
+                                tool.getUrl(),
+                                tool.isVisible(),
+                                tool.getPosition()
+                        ))
+                        .toList();
+
+        List<CollaboratorToolResponse> visibleTools =
+                java.util.stream.Stream.concat(
+                        officialToolResponses.stream(),
+                        personalToolResponses.stream()
+                ).toList();
+
+        return collaboratorMapper.toPublicProfileResponse(collaborator, visibleTools);
     }
 }

@@ -1,6 +1,6 @@
 package fr.alltech.eca.controller.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,8 +31,8 @@ class CollaboratorControllerTest {
     void shouldReturnAuthenticatedCollaboratorProfile() {
         String adIdentifier = "user123";
 
-        CollaboratorProfileResponse expectedResponse =
-                new CollaboratorProfileResponse(
+        CollaboratorPersonalProfileResponse expectedResponse =
+                new CollaboratorPersonalProfileResponse(
                         adIdentifier,
                         "John",
                         "Doe",
@@ -49,7 +49,7 @@ class CollaboratorControllerTest {
         when(collaboratorService.getCollaboratorProfile(adIdentifier))
                 .thenReturn(expectedResponse);
 
-        CollaboratorProfileResponse result =
+        CollaboratorPersonalProfileResponse result =
                 collaboratorController.getMyProfile(principal);
 
         assertEquals(expectedResponse, result);

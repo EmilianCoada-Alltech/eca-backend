@@ -1,6 +1,6 @@
 package fr.alltech.eca.mapper.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorProfileResponse;
+import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.model.collaborator.Collaborator;
 import fr.alltech.eca.model.collaborator.Tag;
@@ -71,8 +71,8 @@ class CollaboratorMapperTest {
         );
 
         // Act
-        CollaboratorProfileResponse response =
-                collaboratorMapper.toProfileResponse(collaborator, tools);
+        CollaboratorPersonalProfileResponse response =
+                collaboratorMapper.toPersonalProfileResponse(collaborator, tools);
 
         // Assert - identity and profile
         assertEquals("user123", response.adIdentifier());
@@ -134,8 +134,8 @@ class CollaboratorMapperTest {
         );
 
         // Act
-        CollaboratorProfileResponse response =
-                collaboratorMapper.toProfileResponse(collaborator, List.of());
+        CollaboratorPersonalProfileResponse response =
+                collaboratorMapper.toPersonalProfileResponse(collaborator, List.of());
 
         // Assert
         assertNotNull(response.tags());
@@ -157,8 +157,8 @@ class CollaboratorMapperTest {
         );
 
         // Act
-        CollaboratorProfileResponse response =
-                collaboratorMapper.toProfileResponse(collaborator, List.of());
+        CollaboratorPersonalProfileResponse response =
+                collaboratorMapper.toPersonalProfileResponse(collaborator, List.of());
 
         // Assert
         assertTrue(response.tools().isEmpty());
@@ -185,8 +185,8 @@ class CollaboratorMapperTest {
                 )
         );
 
-        CollaboratorProfileResponse response =
-                collaboratorMapper.toProfileResponse(collaborator, tools);
+        CollaboratorPersonalProfileResponse response =
+                collaboratorMapper.toPersonalProfileResponse(collaborator, tools);
 
         assertEquals(2, response.tools().size());
 
@@ -210,8 +210,8 @@ class CollaboratorMapperTest {
 
         List<CollaboratorToolResponse> tools = List.of();
 
-        CollaboratorProfileResponse response =
-                collaboratorMapper.toProfileResponse(collaborator, tools);
+        CollaboratorPersonalProfileResponse response =
+                collaboratorMapper.toPersonalProfileResponse(collaborator, tools);
 
         assertThrows(
                 UnsupportedOperationException.class,
