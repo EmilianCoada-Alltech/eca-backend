@@ -437,4 +437,58 @@ class CollaboratorRepositoryTest {
                 .contains(matching.getAdIdentifier())
                 .doesNotContain(wrongAgency.getAdIdentifier());
     }
+
+    @Test
+    void shouldFindCollaboratorByProfessionTag() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Jean",
+                "Dupont",
+                "NIORT",
+                "Software developer",
+                List.of(new Tag("profession", "Backend Developer"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Backend");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByClientTag() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Marie",
+                "Martin",
+                "NANTES",
+                "Software developer",
+                List.of(new Tag("client", "Airbus"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Airbus");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
+
+    @Test
+    void shouldFindCollaboratorByMissionTag() {
+        Collaborator collaborator = createSearchCollaborator(
+                "Paul",
+                "Bernard",
+                "NIORT",
+                "Java developer",
+                List.of(new Tag("mission", "Digital Transformation"))
+        );
+
+        List<Collaborator> results =
+                collaboratorRepository.search("Digital");
+
+        assertThat(results)
+                .extracting(Collaborator::getAdIdentifier)
+                .contains(collaborator.getAdIdentifier());
+    }
 }
