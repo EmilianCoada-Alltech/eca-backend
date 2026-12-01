@@ -1,7 +1,7 @@
 # Référence API — ECA Backend
 
-**Version :** 0.4  
-**Date :** 30/11/2026  
+**Version :** 0.5  
+**Date :** 01/12/2026  
 **Statut :** En cours de développement
 
 ---
@@ -563,3 +563,159 @@ Les tests sont répartis sur les couches suivantes :
 L'API Tools est implémentée et ses tests automatisés sont validés.
 
 La suite complète de tests du projet a été exécutée avec succès : **108 tests passés**.
+
+## 5. Collaborators
+
+Cette API permet de consulter les profils des collaborateurs enregistrés dans la collection MongoDB `collaborators`.
+
+Elle distingue deux types de consultation :
+
+- Récupérer son propre profil à partir de l'identité du collaborateur authentifié.
+- Récupérer le profil d'un autre collaborateur à partir de son identifiant.
+
+Les données retournées peuvent varier selon le contexte de consultation, notamment concernant les informations
+personnelles et les outils affichés.
+
+### 5.1 Récupérer son propre profil
+
+| Propriété             | Valeur                                           |
+|-----------------------|--------------------------------------------------|
+| Méthode HTTP          | `GET`                                            |
+| Endpoint              | `/api/collaborators/me`                          |
+| Description           | Récupérer le profil du collaborateur authentifié |
+| Paramètres de chemin  | Aucun                                            |
+| Paramètres de requête | Aucun                                            |
+| Corps de la requête   | Aucun                                            |
+| Authentification      | Requise                                          |
+| Réponse nominale      | `200 OK`                                         |
+
+**Exemple de requête**
+
+```http
+GET /api/collaborators/me
+```
+
+**Fonctionnement**
+
+L'endpoint récupère le profil du collaborateur actuellement authentifié.
+
+L'identifiant AD du collaborateur est extrait du contexte d'authentification à partir de `Principal.getName()`.
+
+Cet identifiant est utilisé pour rechercher le document correspondant dans la collection MongoDB `collaborators`.
+
+Le profil retourné contient les informations suivantes :
+
+- Les informations personnelles et professionnelles enregistrées dans le profil.
+- L'état d'avancement de l'onboarding (`onboardingCompleted`).
+- Les tags associés au collaborateur.
+- La liste fusionnée des outils officiels et personnels, y compris ceux qui sont masqués.
+
+**Gestion des outils**
+
+La liste des outils retournée combine deux sources :
+
+- Le catalogue officiel enregistré dans la collection `tools`.
+- Les outils personnels enregistrés directement dans le document du collaborateur.
+
+Pour les outils officiels, les préférences du collaborateur déterminent leur visibilité et leur position.
+
+Lorsqu'aucune préférence n'est enregistrée pour un outil officiel, les valeurs par défaut sont :
+
+- `visible = true`
+- `position = 0`
+
+Les préférences associées à des outils qui ne figurent plus dans le catalogue officiel ne sont pas retournées.
+
+Les outils personnels sont retournés avec leurs propres propriétés, notamment leur visibilité et leur position.
+
+**Exemple de réponse**
+
+```json
+{
+  "adIdentifier": "user123",
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@alltech.fr",
+  "agencyCode": "NIORT",
+  "presentation": "Présentation du collaborateur.",
+  "photoUrl": "https://example.com/photo.jpg",
+  "onboardingCompleted": true,
+  "tags": [
+    {
+      "type": "EXPERTISE",
+      "value": "Java"
+    }
+  ],
+  "tools": [
+    {
+      "type": "OFFICIAL",
+      "toolId": "TEAMS",
+      "name": "Microsoft Teams",
+      "description": "Collaboration platform",
+      "url": "https://teams.microsoft.com",
+      "visible": true,
+      "position": 1
+    },
+    {
+      "type": "PERSONAL",
+      "toolId": null,
+      "name": "My personal tool",
+      "description": "Personal description",
+      "url": "https://example.com",
+      "visible": false,
+      "position": 2
+    }
+  ]
+}
+```
+
+*Les données ci-dessus sont illustratives. La réponse réelle dépend des informations enregistrées pour le collaborateur
+et du catalogue officiel des outils.*
+
+**Codes de réponse**
+
+| Code HTTP       | Signification                                                  |
+|-----------------|----------------------------------------------------------------|
+| `200 OK`        | Profil du collaborateur récupéré avec succès.                  |
+| `404 Not Found` | Aucun collaborateur ne correspond à l'identifiant authentifié. |
+
+**Implémentation technique**
+
+L'endpoint utilise les composants suivants :
+
+- `CollaboratorController` pour exposer l'endpoint HTTP.
+- `CollaboratorService` pour récupérer et construire les données du profil.
+- `CollaboratorRepository` pour accéder aux documents MongoDB.
+- `ToolRepository` pour récupérer le catalogue officiel des outils.
+- `CollaboratorMapper` pour convertir le modèle en DTO.
+- `CollaboratorProfileResponse` pour définir la structure du profil retourné.
+- `CollaboratorToolResponse` pour représenter les outils.
+- `TagResponse` pour représenter les tags.
+
+Le service utilise `findById()` du `CollaboratorRepository` pour récupérer le collaborateur et `findAll()` du
+`ToolRepository` pour récupérer le catalogue officiel.
+
+**Tests automatisés**
+
+Le comportement est couvert par :
+
+- `CollaboratorServiceTest`
+- `CollaboratorMapperTest`
+- `CollaboratorControllerTest`
+
+Les tests vérifient notamment :
+
+- La récupération du profil du collaborateur.
+- La gestion d'un collaborateur introuvable.
+- L'application des préférences de visibilité et de position des outils officiels.
+- L'intégration des outils personnels.
+- L'ignorance des préférences associées aux outils absents du catalogue.
+- La conversion du profil en DTO.
+- La récupération du profil à partir de l'identité authentifiée.
+
+**État actuel**
+
+L'endpoint `GET /api/collaborators/me` est implémenté et les tests automatisés associés sont validés.
+
+L'intégration avec le mécanisme d'authentification externe reste à confirmer. L'implémentation suppose que
+`Principal.getName()` retourne l'identifiant AD du collaborateur.
