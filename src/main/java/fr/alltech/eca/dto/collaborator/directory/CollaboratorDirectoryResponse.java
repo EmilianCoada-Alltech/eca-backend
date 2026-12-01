@@ -1,4 +1,4 @@
-package fr.alltech.eca.dto.collaborator;
+package fr.alltech.eca.dto.collaborator.directory;
 
 import java.util.List;
 

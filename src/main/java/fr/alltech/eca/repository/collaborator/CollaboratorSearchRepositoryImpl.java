@@ -48,7 +48,6 @@ public class CollaboratorSearchRepositoryImpl
                 Criteria termMatch = new Criteria().orOperator(
                         nameCriteria,
                         Criteria.where("agencyCode").regex(searchTerm, "i"),
-                        Criteria.where("presentation").regex(searchTerm, "i"),
                         tagCriteria
                 );
 

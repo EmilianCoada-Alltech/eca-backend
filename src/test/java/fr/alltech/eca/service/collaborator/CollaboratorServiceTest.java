@@ -1,12 +1,15 @@
 package fr.alltech.eca.service.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
+import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
+import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
 import fr.alltech.eca.model.collaborator.Collaborator;
 import fr.alltech.eca.model.collaborator.PersonalTool;
+import fr.alltech.eca.model.collaborator.Tag;
 import fr.alltech.eca.model.collaborator.ToolPreference;
 import fr.alltech.eca.model.tool.Tool;
 import fr.alltech.eca.repository.collaborator.CollaboratorRepository;
@@ -16,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.openapitools.jackson.nullable.JsonNullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -478,5 +482,129 @@ class CollaboratorServiceTest {
         collaboratorService.searchCollaborators(query);
 
         verify(collaboratorRepository).search("Java NIORT");
+    }
+
+    @Test
+    void shouldUpdateCollaboratorProfileFields() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        CollaboratorPersonalProfileResponse expectedResponse =
+                mock(CollaboratorPersonalProfileResponse.class);
+
+        CollaboratorProfileUpdateRequest request =
+                new CollaboratorProfileUpdateRequest(
+                        JsonNullable.of("Updated presentation"),
+                        JsonNullable.of("https://example.com/new-photo.jpg"),
+                        null,
+                        null
+                );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        when(toolRepository.findAll()).thenReturn(List.of());
+
+        when(collaboratorMapper.toPersonalProfileResponse(
+                eq(collaborator), anyList()
+        )).thenReturn(expectedResponse);
+
+        CollaboratorPersonalProfileResponse result =
+                collaboratorService.updateMyProfile(adIdentifier, request);
+
+        assertEquals("Updated presentation", collaborator.getPresentation());
+        assertEquals(
+                "https://example.com/new-photo.jpg",
+                collaborator.getPhotoUrl()
+        );
+        assertEquals(expectedResponse, result);
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldAddAndRemoveCollaboratorTags() {
+        String adIdentifier = "user123";
+
+        Collaborator collaborator = new Collaborator(
+                adIdentifier, "John", "Doe",
+                "john.doe@alltech.fr", "NIORT"
+        );
+
+        collaborator.setTags(new java.util.ArrayList<>(List.of(
+                new Tag("EXPERTISE", "Java"),
+                new Tag("SOLICITABLE", "Spring Boot")
+        )));
+
+        CollaboratorProfileUpdateRequest request =
+                new CollaboratorProfileUpdateRequest(
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        List.of(
+                                new TagUpdateRequest("EXPERTISE", "Python"),
+                                new TagUpdateRequest("EXPERTISE", "Java")
+                        ),
+                        List.of(
+                                new TagUpdateRequest("SOLICITABLE", "Spring Boot")
+                        )
+                );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.of(collaborator));
+
+        when(collaboratorRepository.save(collaborator))
+                .thenReturn(collaborator);
+
+        when(toolRepository.findAll()).thenReturn(List.of());
+
+        when(collaboratorMapper.toPersonalProfileResponse(
+                eq(collaborator), anyList()
+        )).thenReturn(null);
+
+        collaboratorService.updateMyProfile(adIdentifier, request);
+
+        assertEquals(2, collaborator.getTags().size());
+
+        assertTrue(collaborator.getTags().stream()
+                .anyMatch(tag -> tag.getValue().equals("Java")));
+
+        assertTrue(collaborator.getTags().stream()
+                .anyMatch(tag -> tag.getValue().equals("Python")));
+
+        assertFalse(collaborator.getTags().stream()
+                .anyMatch(tag -> tag.getValue().equals("Spring Boot")));
+
+        verify(collaboratorRepository).save(collaborator);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingUnknownCollaborator() {
+        String adIdentifier = "unknown";
+
+        CollaboratorProfileUpdateRequest request =
+                new CollaboratorProfileUpdateRequest(
+                        JsonNullable.undefined(),
+                        JsonNullable.undefined(),
+                        null,
+                        null
+                );
+
+        when(collaboratorRepository.findById(adIdentifier))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                CollaboratorNotFoundException.class,
+                () -> collaboratorService.updateMyProfile(adIdentifier, request)
+        );
+
+        verify(collaboratorRepository, never()).save(any());
+        verifyNoInteractions(toolRepository, collaboratorMapper);
     }
 }

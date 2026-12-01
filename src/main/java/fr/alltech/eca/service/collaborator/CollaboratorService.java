@@ -1,13 +1,16 @@
 package fr.alltech.eca.service.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorProfileUpdateRequest;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
+import fr.alltech.eca.dto.collaborator.profile.TagUpdateRequest;
+import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
 import fr.alltech.eca.mapper.collaborator.CollaboratorMapper;
 import fr.alltech.eca.model.collaborator.Collaborator;
 import fr.alltech.eca.model.collaborator.PersonalTool;
+import fr.alltech.eca.model.collaborator.Tag;
 import fr.alltech.eca.model.collaborator.ToolPreference;
 import fr.alltech.eca.model.tool.Tool;
 import fr.alltech.eca.repository.collaborator.CollaboratorRepository;
@@ -151,5 +154,49 @@ public class CollaboratorService {
         return collaboratorRepository.search(query).stream()
                 .map(collaboratorMapper::toDirectoryResponse)
                 .toList();
+    }
+
+    public CollaboratorPersonalProfileResponse updateMyProfile(
+            String adIdentifier,
+            CollaboratorProfileUpdateRequest request
+    ) {
+        Collaborator collaborator = getCollaboratorById(adIdentifier);
+
+        if (request.presentation().isPresent()) {
+            collaborator.setPresentation(request.presentation().get());
+        }
+
+        if (request.photoUrl().isPresent()) {
+            collaborator.setPhotoUrl(request.photoUrl().get());
+        }
+
+        if (request.addTags() != null) {
+            request.addTags().stream()
+                    .map(this::toTag)
+                    .filter(tag -> collaborator.getTags().stream()
+                            .noneMatch(existing -> tagsMatch(existing, tag)))
+                    .forEach(collaborator.getTags()::add);
+        }
+
+        if (request.removeTags() != null) {
+            request.removeTags().stream()
+                    .map(this::toTag)
+                    .forEach(tag -> collaborator.getTags().removeIf(
+                            existing -> tagsMatch(existing, tag)
+                    ));
+        }
+
+        Collaborator savedCollaborator = collaboratorRepository.save(collaborator);
+
+        return getCollaboratorProfile(savedCollaborator.getAdIdentifier());
+    }
+
+    private Tag toTag(TagUpdateRequest request) {
+        return new Tag(request.type().trim(), request.value().trim());
+    }
+
+    private boolean tagsMatch(Tag first, Tag second) {
+        return first.getType().equalsIgnoreCase(second.getType())
+                && first.getValue().equalsIgnoreCase(second.getValue());
     }
 }

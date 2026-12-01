@@ -933,7 +933,6 @@ Les champs actuellement examinés sont :
 | `firstName`        | Recherche textuelle insensible à la casse |
 | `lastName`         | Recherche textuelle insensible à la casse |
 | `agencyCode`       | Recherche textuelle insensible à la casse |
-| `presentation`     | Recherche textuelle insensible à la casse |
 | Tags `SOLICITABLE` | Recherche sur la valeur du tag            |
 | Tags `profession`  | Recherche sur la valeur du tag            |
 | Tags `client`      | Recherche sur la valeur du tag            |

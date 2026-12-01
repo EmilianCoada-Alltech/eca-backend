@@ -1,8 +1,8 @@
 package fr.alltech.eca.controller.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
+import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.service.collaborator.CollaboratorService;
 import org.springframework.web.bind.annotation.*;
 

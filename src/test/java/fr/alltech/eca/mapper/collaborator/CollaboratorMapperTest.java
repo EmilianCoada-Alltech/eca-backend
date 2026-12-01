@@ -1,8 +1,8 @@
 package fr.alltech.eca.mapper.collaborator;
 
-import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
-import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
+import fr.alltech.eca.dto.collaborator.directory.CollaboratorDirectoryResponse;
+import fr.alltech.eca.dto.collaborator.profile.CollaboratorPersonalProfileResponse;
+import fr.alltech.eca.dto.collaborator.tool.CollaboratorToolResponse;
 import fr.alltech.eca.model.collaborator.Collaborator;
 import fr.alltech.eca.model.collaborator.Tag;
 import org.junit.jupiter.api.BeforeEach;
