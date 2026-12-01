@@ -1,5 +1,6 @@
 package fr.alltech.eca.service.collaborator;
 
+import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
 import fr.alltech.eca.exception.CollaboratorNotFoundException;
@@ -407,5 +408,75 @@ class CollaboratorServiceTest {
         verify(collaboratorRepository).findById(adIdentifier);
         verifyNoInteractions(toolRepository);
         verifyNoInteractions(collaboratorMapper);
+    }
+
+    @Test
+    void shouldReturnDirectoryResponsesWhenCollaboratorsAreFound() {
+        String query = "Java NIORT";
+
+        Collaborator collaborator = new Collaborator(
+                "user123",
+                "John",
+                "Doe",
+                "john.doe@alltech.fr",
+                "NIORT"
+        );
+
+        CollaboratorDirectoryResponse expectedResponse =
+                new CollaboratorDirectoryResponse(
+                        "user123",
+                        "John",
+                        "Doe",
+                        "NIORT",
+                        List.of("Backend Developer"),
+                        "https://example.com/photo.jpg",
+                        "Java developer",
+                        List.of("Java", "Spring Boot")
+                );
+
+        when(collaboratorRepository.search(query))
+                .thenReturn(List.of(collaborator));
+
+        when(collaboratorMapper.toDirectoryResponse(collaborator))
+                .thenReturn(expectedResponse);
+
+        List<CollaboratorDirectoryResponse> result =
+                collaboratorService.searchCollaborators(query);
+
+        assertEquals(1, result.size());
+        assertEquals(expectedResponse, result.get(0));
+
+        verify(collaboratorRepository).search(query);
+        verify(collaboratorMapper).toDirectoryResponse(collaborator);
+        verifyNoInteractions(toolRepository);
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoCollaboratorsMatch() {
+        String query = "UnknownSubject";
+
+        when(collaboratorRepository.search(query))
+                .thenReturn(List.of());
+
+        List<CollaboratorDirectoryResponse> result =
+                collaboratorService.searchCollaborators(query);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        verify(collaboratorRepository).search(query);
+        verifyNoInteractions(toolRepository, collaboratorMapper);
+    }
+
+    @Test
+    void shouldPassSearchQueryUnchangedToRepository() {
+        String query = "Java NIORT";
+
+        when(collaboratorRepository.search(query))
+                .thenReturn(List.of());
+
+        collaboratorService.searchCollaborators(query);
+
+        verify(collaboratorRepository).search("Java NIORT");
     }
 }

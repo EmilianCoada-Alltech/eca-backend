@@ -1,5 +1,6 @@
 package fr.alltech.eca.service.collaborator;
 
+import fr.alltech.eca.dto.collaborator.CollaboratorDirectoryResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorPersonalProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorPublicProfileResponse;
 import fr.alltech.eca.dto.collaborator.CollaboratorToolResponse;
@@ -144,5 +145,11 @@ public class CollaboratorService {
                 ).toList();
 
         return collaboratorMapper.toPublicProfileResponse(collaborator, visibleTools);
+    }
+
+    public List<CollaboratorDirectoryResponse> searchCollaborators(String query) {
+        return collaboratorRepository.search(query).stream()
+                .map(collaboratorMapper::toDirectoryResponse)
+                .toList();
     }
 }
