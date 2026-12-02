@@ -16,6 +16,12 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests d'intégration du repository {@link CollaboratorRepository}.
+ * Vérifie les opérations de persistance et de recherche des collaborateurs
+ * dans MongoDB, y compris les structures embarquées et les critères
+ * utilisés pour la recherche dans l'annuaire.
+ */
 @DataMongoTest
 class CollaboratorRepositoryTest {
 
@@ -26,11 +32,20 @@ class CollaboratorRepositoryTest {
 
     private final List<String> createdSearchIds = new ArrayList<>();
 
+    /**
+     * Génère un identifiant unique pour le collaborateur utilisé
+     * dans les tests de persistance.
+     */
     @BeforeEach
     void setUp() {
         adIdentifier = "TEST-" + UUID.randomUUID();
     }
 
+    /**
+     * Supprime les collaborateurs créés pendant le test.
+     * Les identifiants de recherche sont nettoyés séparément afin
+     * de ne pas laisser de données susceptibles d'affecter les autres tests.
+     */
     @AfterEach
     void tearDown() {
         collaboratorRepository.deleteById(adIdentifier);
@@ -38,7 +53,12 @@ class CollaboratorRepositoryTest {
         createdSearchIds.clear();
     }
 
-
+    /**
+     * Crée un collaborateur de référence avec les informations
+     * nécessaires aux tests de persistance et de mise à jour.
+     *
+     * @return un collaborateur non encore enregistré dans MongoDB
+     */
     private Collaborator createCollaborator() {
         Collaborator collaborator = new Collaborator(
                 adIdentifier,
@@ -55,6 +75,18 @@ class CollaboratorRepositoryTest {
         return collaborator;
     }
 
+    /**
+     * Crée et enregistre un collaborateur destiné aux tests de recherche.
+     * Chaque collaborateur reçoit un identifiant unique, conservé pour
+     * permettre son nettoyage après le test.
+     *
+     * @param firstName    prénom du collaborateur
+     * @param lastName     nom du collaborateur
+     * @param agencyCode   code de son agence
+     * @param presentation présentation du collaborateur
+     * @param tags         liste des tags associés au collaborateur
+     * @return le collaborateur enregistré dans MongoDB
+     */
     private Collaborator createSearchCollaborator(
             String firstName,
             String lastName,
@@ -80,6 +112,10 @@ class CollaboratorRepositoryTest {
         return collaboratorRepository.save(collaborator);
     }
 
+    /**
+     * Vérifie qu'un collaborateur peut être enregistré puis récupéré
+     * à partir de son identifiant Active Directory.
+     */
     @Test
     void shouldSaveAndRetrieveCollaborator() {
         Collaborator collaborator = createCollaborator();
@@ -96,11 +132,19 @@ class CollaboratorRepositoryTest {
         assertThat(result.get().getAgencyCode()).isEqualTo("NIORT");
     }
 
+    /**
+     * Vérifie que la recherche par identifiant retourne un résultat vide
+     * lorsqu'aucun collaborateur ne correspond à cet identifiant.
+     */
     @Test
     void shouldReturnEmptyWhenCollaboratorDoesNotExist() {
         assertThat(collaboratorRepository.findById(adIdentifier)).isEmpty();
     }
 
+    /**
+     * Vérifie que les modifications apportées à un collaborateur
+     * sont bien enregistrées et retrouvées après une nouvelle lecture.
+     */
     @Test
     void shouldUpdateCollaborator() {
         Collaborator collaborator = createCollaborator();
@@ -118,6 +162,10 @@ class CollaboratorRepositoryTest {
         assertThat(result.get().isOnboardingCompleted()).isFalse();
     }
 
+    /**
+     * Vérifie qu'un collaborateur peut être supprimé par son identifiant
+     * et qu'il n'est ensuite plus présent dans la collection.
+     */
     @Test
     void shouldDeleteCollaborator() {
         collaboratorRepository.save(createCollaborator());
@@ -127,6 +175,10 @@ class CollaboratorRepositoryTest {
         assertThat(collaboratorRepository.findById(adIdentifier)).isEmpty();
     }
 
+    /**
+     * Vérifie que le repository permet de contrôler l'existence
+     * d'un collaborateur à partir de son identifiant.
+     */
     @Test
     void shouldCheckIfCollaboratorExists() {
         collaboratorRepository.save(createCollaborator());
@@ -134,19 +186,27 @@ class CollaboratorRepositoryTest {
         assertThat(collaboratorRepository.existsById(adIdentifier)).isTrue();
     }
 
+    /**
+     * Vérifie que les structures embarquées d'un collaborateur
+     * (tags, préférences d'outils officiels et outils personnels)
+     * sont correctement persistées et récupérées depuis MongoDB.
+     */
     @Test
     void shouldPersistEmbeddedStructures() {
         Collaborator collaborator = createCollaborator();
 
+        // Préparation d'un tag représentant une compétence.
         Tag tag = new Tag();
         tag.setType("competence");
         tag.setValue("Java");
 
+        // Préparation d'une préférence pour un outil officiel.
         ToolPreference preference = new ToolPreference();
         preference.setToolId("TEAMS");
         preference.setVisible(true);
         preference.setPosition(0);
 
+        // Préparation d'un outil personnel ajouté par le collaborateur.
         PersonalTool personalTool = new PersonalTool();
         personalTool.setName("Personal Dashboard");
         personalTool.setDescription("Project tracking dashboard");
@@ -157,6 +217,7 @@ class CollaboratorRepositoryTest {
         collaborator.setToolPreferences(List.of(preference));
         collaborator.setPersonalTools(List.of(personalTool));
 
+        // Enregistrement du collaborateur et de ses structures embarquées.
         collaboratorRepository.save(collaborator);
 
         var result = collaboratorRepository.findById(adIdentifier);
@@ -165,6 +226,7 @@ class CollaboratorRepositoryTest {
 
         Collaborator saved = result.get();
 
+        // Vérification de la persistance du tag et de ses propriétés.
         assertThat(saved.getTags())
                 .hasSize(1)
                 .first()
@@ -173,6 +235,7 @@ class CollaboratorRepositoryTest {
                     assertThat(savedTag.getValue()).isEqualTo("Java");
                 });
 
+        // Vérification de la préférence d'outil officiel.
         assertThat(saved.getToolPreferences())
                 .hasSize(1)
                 .first()
@@ -182,6 +245,7 @@ class CollaboratorRepositoryTest {
                     assertThat(savedPreference.getPosition()).isZero();
                 });
 
+        // Vérification des informations de l'outil personnel.
         assertThat(saved.getPersonalTools())
                 .hasSize(1)
                 .first()
@@ -194,6 +258,10 @@ class CollaboratorRepositoryTest {
                 });
     }
 
+    /**
+     * Vérifie que la recherche retrouve un collaborateur à partir
+     * de son prénom.
+     */
     @Test
     void shouldFindCollaboratorByFirstName() {
         Collaborator collaborator = createSearchCollaborator(
@@ -212,6 +280,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche retrouve un collaborateur à partir
+     * de son nom de famille.
+     */
     @Test
     void shouldFindCollaboratorByLastName() {
         Collaborator collaborator = createSearchCollaborator(
@@ -230,6 +302,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche retrouve un collaborateur à partir
+     * du code de son agence.
+     */
     @Test
     void shouldFindCollaboratorByAgency() {
         Collaborator collaborator = createSearchCollaborator(
@@ -248,6 +324,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que le contenu de la présentation n'est pas utilisé
+     * comme critère de recherche par le repository.
+     */
     @Test
     void shouldNotFindCollaboratorByPresentation() {
         Collaborator collaborator = createSearchCollaborator(
@@ -266,6 +346,10 @@ class CollaboratorRepositoryTest {
                 .doesNotContain(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche peut retrouver un collaborateur
+     * à partir de la valeur d'un de ses tags.
+     */
     @Test
     void shouldFindCollaboratorByTagValue() {
         Collaborator collaborator = createSearchCollaborator(
@@ -284,6 +368,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche ne distingue pas les majuscules
+     * et les minuscules dans les termes recherchés.
+     */
     @Test
     void shouldSearchWithoutCaseSensitivity() {
         Collaborator collaborator = createSearchCollaborator(
@@ -302,6 +390,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie qu'une recherche vide retourne l'ensemble des collaborateurs
+     * enregistrés dans le périmètre de recherche du repository.
+     */
     @Test
     void shouldReturnAllCollaboratorsWhenSearchIsEmpty() {
         Collaborator first = createSearchCollaborator(
@@ -320,9 +412,14 @@ class CollaboratorRepositoryTest {
                 .contains(first.getAdIdentifier(), second.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que les résultats de recherche sont retournés
+     * dans l'ordre alphabétique attendu.
+     */
     @Test
     void shouldReturnCollaboratorsInAlphabeticalOrder() {
-        // Deliberately create them in a different order from the expected result.
+        // Les collaborateurs sont volontairement créés dans un ordre
+        // différent de celui attendu dans les résultats.
         Collaborator third = createSearchCollaborator(
                 "Alice", "Martin", "NIORT",
                 "directory-search-order-marker", List.of()
@@ -346,6 +443,7 @@ class CollaboratorRepositoryTest {
         List<Collaborator> results =
                 collaboratorRepository.search("NIORT");
 
+        // Vérifie l'ordre exact des collaborateurs retournés.
         assertThat(results)
                 .extracting(Collaborator::getAdIdentifier)
                 .containsExactly(
@@ -356,6 +454,10 @@ class CollaboratorRepositoryTest {
                 );
     }
 
+    /**
+     * Vérifie que la recherche par sujet retrouve un collaborateur
+     * possédant un tag de type « solicitable » correspondant au terme.
+     */
     @Test
     void shouldFindCollaboratorWithSolicitableTag() {
         Collaborator collaborator = createSearchCollaborator(
@@ -374,6 +476,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie qu'un tag de type « EXPERTISE » ne suffit pas à faire
+     * apparaître un collaborateur dans une recherche par sujet.
+     */
     @Test
     void shouldNotFindCollaboratorWithExpertiseTagOnly() {
         Collaborator collaborator = createSearchCollaborator(
@@ -392,6 +498,10 @@ class CollaboratorRepositoryTest {
                 .doesNotContain(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie qu'une recherche combinant un sujet et un code d'agence
+     * ne retourne que les collaborateurs correspondant aux deux critères.
+     */
     @Test
     void shouldFindCollaboratorBySolicitableTagAndAgency() {
         Collaborator matching = createSearchCollaborator(
@@ -419,6 +529,10 @@ class CollaboratorRepositoryTest {
                 .doesNotContain(wrongAgency.getAdIdentifier());
     }
 
+    /**
+     * Vérifie qu'une recherche combinant un nom et un code d'agence
+     * exclut les collaborateurs qui ne correspondent pas aux deux critères.
+     */
     @Test
     void shouldFindCollaboratorByNameAndAgency() {
         Collaborator matching = createSearchCollaborator(
@@ -446,6 +560,10 @@ class CollaboratorRepositoryTest {
                 .doesNotContain(wrongAgency.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche retrouve un collaborateur à partir
+     * de la valeur de son tag de type « profession ».
+     */
     @Test
     void shouldFindCollaboratorByProfessionTag() {
         Collaborator collaborator = createSearchCollaborator(
@@ -464,6 +582,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche retrouve un collaborateur à partir
+     * de la valeur de son tag de type « client ».
+     */
     @Test
     void shouldFindCollaboratorByClientTag() {
         Collaborator collaborator = createSearchCollaborator(
@@ -482,6 +604,10 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie que la recherche retrouve un collaborateur à partir
+     * de la valeur de son tag de type « mission ».
+     */
     @Test
     void shouldFindCollaboratorByMissionTag() {
         Collaborator collaborator = createSearchCollaborator(
@@ -500,6 +626,11 @@ class CollaboratorRepositoryTest {
                 .contains(collaborator.getAdIdentifier());
     }
 
+    /**
+     * Vérifie qu'une recherche par sujet retourne uniquement les
+     * collaborateurs possédant un tag « solicitable » correspondant,
+     * et exclut ceux qui possèdent uniquement un tag « EXPERTISE ».
+     */
     @Test
     void shouldOnlyReturnSolicitableCollaboratorsForSubjectSearch() {
         Collaborator solicitable = createSearchCollaborator(

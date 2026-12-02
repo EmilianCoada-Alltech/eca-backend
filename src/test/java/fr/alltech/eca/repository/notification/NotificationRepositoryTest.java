@@ -1,4 +1,3 @@
-
 package fr.alltech.eca.repository.notification;
 
 import fr.alltech.eca.model.notification.Notification;
@@ -10,8 +9,9 @@ import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Integration tests for the Notification repository.
- * Verifies notification persistence and standard CRUD operations.
+ * Tests d'intégration du repository {@link NotificationRepository}.
+ * Vérifie la persistance des notifications et les opérations CRUD
+ * standard dans MongoDB.
  */
 @DataMongoTest
 class NotificationRepositoryTest {
@@ -20,8 +20,8 @@ class NotificationRepositoryTest {
     private NotificationRepository notificationRepository;
 
     /**
-     * Removes test data after each test to avoid interference
-     * between test executions.
+     * Supprime les données de la collection après chaque test
+     * afin d'éviter toute interférence entre les exécutions.
      */
     @AfterEach
     void cleanUp() {
@@ -29,12 +29,12 @@ class NotificationRepositoryTest {
     }
 
     /**
-     * Verifies that a notification can be saved and retrieved
-     * with all its information intact.
+     * Vérifie qu'une notification peut être enregistrée puis récupérée
+     * avec toutes ses informations intactes.
      */
     @Test
     void shouldSaveAndRetrieveNotification() {
-        // Preparation
+        // Préparation : crée une notification destinée à un collaborateur.
         Notification notification = new Notification(
                 "NOTIF-001",
                 "COLLAB-001",
@@ -42,13 +42,14 @@ class NotificationRepositoryTest {
                 "Your profile has been updated."
         );
 
-        // Execution
+        // Exécution : enregistre la notification dans MongoDB.
         Notification savedNotification =
                 notificationRepository.save(notification);
 
-        // Verification
+        // Vérification : contrôle l'identifiant attribué à la notification.
         assertThat(savedNotification.getId()).isEqualTo("NOTIF-001");
 
+        // Récupération et vérification des informations persistées.
         assertThat(notificationRepository.findById("NOTIF-001"))
                 .isPresent()
                 .get()
@@ -65,12 +66,12 @@ class NotificationRepositoryTest {
     }
 
     /**
-     * Verifies that multiple notifications can be stored
-     * and retrieved from the collection.
+     * Vérifie que plusieurs notifications peuvent être enregistrées
+     * et retrouvées dans la collection.
      */
     @Test
     void shouldSaveAndRetrieveMultipleNotifications() {
-        // Preparation
+        // Préparation : crée deux notifications destinées à des collaborateurs différents.
         Notification firstNotification = new Notification(
                 "NOTIF-001",
                 "COLLAB-001",
@@ -85,21 +86,22 @@ class NotificationRepositoryTest {
                 "You have received a new message."
         );
 
-        // Execution
+        // Exécution : enregistre les deux notifications.
         notificationRepository.save(firstNotification);
         notificationRepository.save(secondNotification);
 
-        // Verification
+        // Vérification : les deux documents sont présents dans la collection.
         assertThat(notificationRepository.findAll())
                 .hasSize(2);
     }
 
     /**
-     * Verifies that a notification can be updated.
+     * Vérifie qu'une notification peut être mise à jour et que
+     * les modifications sont correctement persistées dans MongoDB.
      */
     @Test
     void shouldUpdateNotification() {
-        // Preparation
+        // Préparation : crée et enregistre une notification non lue.
         Notification notification = new Notification(
                 "NOTIF-001",
                 "COLLAB-001",
@@ -109,11 +111,11 @@ class NotificationRepositoryTest {
 
         notificationRepository.save(notification);
 
-        // Execution
+        // Exécution : marque la notification comme lue puis enregistre la modification.
         notification.setRead(true);
         notificationRepository.save(notification);
 
-        // Verification
+        // Vérification : contrôle le nouvel état et la conservation du message.
         assertThat(notificationRepository.findById("NOTIF-001"))
                 .isPresent()
                 .get()
@@ -125,11 +127,12 @@ class NotificationRepositoryTest {
     }
 
     /**
-     * Verifies that a notification can be deleted by its identifier.
+     * Vérifie qu'une notification peut être supprimée à partir
+     * de son identifiant et qu'elle n'est ensuite plus accessible.
      */
     @Test
     void shouldDeleteNotificationById() {
-        // Preparation
+        // Préparation : crée et enregistre une notification.
         Notification notification = new Notification(
                 "NOTIF-001",
                 "COLLAB-001",
@@ -139,21 +142,21 @@ class NotificationRepositoryTest {
 
         notificationRepository.save(notification);
 
-        // Execution
+        // Exécution : supprime la notification à partir de son identifiant.
         notificationRepository.deleteById("NOTIF-001");
 
-        // Verification
+        // Vérification : confirme que la notification n'existe plus.
         assertThat(notificationRepository.findById("NOTIF-001"))
                 .isEmpty();
     }
 
     /**
-     * Verifies that the repository can determine whether
-     * a notification exists.
+     * Vérifie que le repository permet de déterminer si une notification
+     * existe ou non à partir de son identifiant.
      */
     @Test
     void shouldCheckIfNotificationExists() {
-        // Preparation
+        // Préparation : crée et enregistre une notification.
         Notification notification = new Notification(
                 "NOTIF-001",
                 "COLLAB-001",
@@ -163,7 +166,7 @@ class NotificationRepositoryTest {
 
         notificationRepository.save(notification);
 
-        // Verification
+        // Vérification : distingue un identifiant existant d'un identifiant absent.
         assertThat(notificationRepository.existsById("NOTIF-001"))
                 .isTrue();
 

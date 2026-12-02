@@ -1,4 +1,3 @@
-
 package fr.alltech.eca.repository.audit;
 
 import fr.alltech.eca.model.audit.AuditLog;
@@ -12,9 +11,10 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests d'intégration du repository AuditLog.
- * Vérifie la persistance et la récupération des journaux d'audit
- * ainsi que la conservation des informations relatives aux modifications.
+ * Tests d'intégration du repository {@link AuditLogRepository}.
+ * Vérifie la persistance, la récupération et la suppression des journaux
+ * d'audit dans MongoDB, ainsi que la conservation des informations
+ * relatives aux modifications enregistrées.
  */
 @DataMongoTest
 class AuditLogRepositoryTest {
@@ -84,8 +84,8 @@ class AuditLogRepositoryTest {
     }
 
     /**
-     * Vérifie qu'aucun journal n'est retourné lorsqu'un identifiant
-     * ne correspond à aucun document.
+     * Vérifie que le repository retourne un résultat vide
+     * lorsqu'aucun journal ne correspond à l'identifiant recherché.
      */
     @Test
     void shouldReturnEmptyWhenAuditLogDoesNotExist() {
@@ -94,7 +94,8 @@ class AuditLogRepositoryTest {
     }
 
     /**
-     * Vérifie qu'un journal d'audit peut être supprimé par son identifiant.
+     * Vérifie qu'un journal d'audit peut être supprimé par son identifiant
+     * et qu'il n'est ensuite plus accessible dans la collection.
      */
     @Test
     void shouldDeleteAuditLog() {
@@ -110,10 +111,13 @@ class AuditLogRepositoryTest {
                 "UPDATE"
         );
 
+        // Enregistre le journal avant de tester sa suppression.
         auditLogRepository.save(auditLog);
 
+        // Supprime le document à partir de son identifiant.
         auditLogRepository.deleteById("audit-456");
 
+        // Vérifie que le journal n'existe plus dans la collection.
         assertThat(auditLogRepository.findById("audit-456"))
                 .isEmpty();
     }

@@ -1,4 +1,3 @@
-
 package fr.alltech.eca.repository.tool;
 
 import fr.alltech.eca.model.tool.Tool;
@@ -10,7 +9,7 @@ import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests d'intégration du repository Tool.
+ * Tests d'intégration du repository {@link ToolRepository}.
  * Vérifie la persistance, la récupération et la suppression
  * des outils dans MongoDB.
  */
@@ -31,7 +30,7 @@ class ToolRepositoryTest {
 
     /**
      * Vérifie qu'un outil peut être enregistré puis récupéré
-     * avec toutes ses informations.
+     * avec son identifiant, son nom, sa description et son URL.
      */
     @Test
     void shouldSaveAndRetrieveTool() {
@@ -42,10 +41,13 @@ class ToolRepositoryTest {
                 "https://example.com"
         );
 
+        // Enregistre l'outil dans MongoDB.
         Tool savedTool = toolRepository.save(tool);
 
+        // Vérifie que l'identifiant est conservé après l'enregistrement.
         assertThat(savedTool.getId()).isEqualTo("CONFLUENCE");
 
+        // Récupère l'outil par son identifiant et vérifie ses informations.
         assertThat(toolRepository.findById("CONFLUENCE"))
                 .isPresent()
                 .get()
@@ -59,7 +61,8 @@ class ToolRepositoryTest {
     }
 
     /**
-     * Vérifie qu'un outil peut être enregistré sans description.
+     * Vérifie qu'un outil peut être enregistré sans description,
+     * celle-ci étant facultative.
      */
     @Test
     void shouldSaveToolWithoutDescription() {
@@ -72,6 +75,7 @@ class ToolRepositoryTest {
 
         toolRepository.save(tool);
 
+        // Vérifie que l'outil est présent et que sa description reste nulle.
         assertThat(toolRepository.findById("TEAMS"))
                 .isPresent()
                 .get()
@@ -85,7 +89,7 @@ class ToolRepositoryTest {
 
     /**
      * Vérifie qu'un outil peut être supprimé directement
-     * à partir de son identifiant.
+     * à partir de son identifiant et qu'il n'est ensuite plus retrouvé.
      */
     @Test
     void shouldDeleteToolById() {
@@ -96,10 +100,13 @@ class ToolRepositoryTest {
                 "https://example.com"
         );
 
+        // Enregistre l'outil avant de tester sa suppression.
         toolRepository.save(tool);
 
+        // Supprime l'outil à partir de son identifiant.
         toolRepository.deleteById("CONFLUENCE");
 
+        // Vérifie que l'outil n'existe plus dans la collection.
         assertThat(toolRepository.findById("CONFLUENCE")).isEmpty();
     }
 }

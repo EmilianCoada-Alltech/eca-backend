@@ -1,4 +1,3 @@
-
 package fr.alltech.eca.repository.agency;
 
 import fr.alltech.eca.model.agency.Agency;
@@ -14,9 +13,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests d'intégration du repository Agency.
- * Vérifie la persistance et la récupération des informations
- * relatives aux agences dans MongoDB.
+ * Tests d'intégration du repository {@link AgencyRepository}.
+ * Vérifie la persistance et la récupération des agences dans MongoDB,
+ * notamment de leurs adresses et de leurs coordonnées géographiques.
  */
 @DataMongoTest
 class AgencyRepositoryTest {
@@ -40,7 +39,7 @@ class AgencyRepositoryTest {
     @Test
     void shouldSaveAndRetrieveAgency() {
 
-        // Préparation
+        // Préparation des données de l'agence à enregistrer.
         AgencyAddress address = new AgencyAddress(
                 "7 Esp. de la République",
                 "79000",
@@ -59,21 +58,24 @@ class AgencyRepositoryTest {
                 location
         );
 
-        // Exécution
+        // Enregistrement de l'agence dans MongoDB.
         Agency savedAgency = agencyRepository.save(agency);
 
+        // Recherche de l'agence à partir de son identifiant.
         Optional<Agency> result =
                 agencyRepository.findById("NIORT");
 
-        // Vérification
+        // Vérification de l'identifiant et de la présence du résultat.
         assertThat(savedAgency.getId()).isEqualTo("NIORT");
         assertThat(result).isPresent();
 
         Agency retrievedAgency = result.orElseThrow();
 
+        // Vérification des informations de l'agence récupérée.
         assertThat(retrievedAgency.getName())
                 .isEqualTo("Agence de Niort");
 
+        // Vérification de l'adresse enregistrée.
         assertThat(retrievedAgency.getAddress())
                 .isNotNull();
 
@@ -86,6 +88,7 @@ class AgencyRepositoryTest {
         assertThat(retrievedAgency.getAddress().getCity())
                 .isEqualTo("Niort");
 
+        // Vérification de la persistance des coordonnées géographiques.
         assertThat(retrievedAgency.getLocation())
                 .isNotNull();
 
@@ -97,7 +100,8 @@ class AgencyRepositoryTest {
     }
 
     /**
-     * Vérifie qu'une agence peut être enregistrée sans coordonnées GPS.
+     * Vérifie qu'une agence peut être enregistrée et récupérée
+     * même lorsque ses coordonnées GPS ne sont pas renseignées.
      */
     @Test
     void shouldSaveAgencyWithoutGeoLocation() {
@@ -115,11 +119,13 @@ class AgencyRepositoryTest {
                 null
         );
 
+        // Enregistrement puis récupération de l'agence sans coordonnées GPS.
         Agency savedAgency = agencyRepository.save(agency);
 
         Optional<Agency> result =
                 agencyRepository.findById("NIORT");
 
+        // Vérification de la persistance et de l'absence de coordonnées GPS.
         assertThat(result).isPresent();
         assertThat(result.orElseThrow().getLocation()).isNull();
         assertThat(savedAgency.getId()).isEqualTo("NIORT");
