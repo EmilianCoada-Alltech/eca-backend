@@ -411,6 +411,17 @@ Cette vérification valide le comportement de suivi des migrations et l'opérati
 MongoDB 9.0.8 et Liquibase MongoDB 5.0.4. Elle ne constitue pas une validation exhaustive de toutes les opérations
 proposées par l'extension MongoDB ni de l'ensemble des migrations du projet.
 
+## 6.4 Scripts d'administration de la base de données
+
+Des scripts PowerShell ont également été créés afin de faciliter les opérations courantes liées à l'initialisation et à
+la gestion des bases de données du projet.
+
+Ces scripts permettent notamment d'automatiser certaines opérations de vérification, d'initialisation et de gestion des
+données de test.
+
+Leur description, leur rôle et leurs modalités d'utilisation sont détaillés dans le document scripts-bdd.md, disponible
+dans le même répertoire que le présent document.
+
 ## 7. Conventions pour les évolutions futures
 
 Afin de conserver un historique fiable et cohérent des évolutions de la base de données, les changements futurs doivent
@@ -496,19 +507,10 @@ La collection `audit_logs` est créée, mais ne dispose pas encore de données i
 
 Les points suivants restent à traiter avant de considérer l'initialisation comme entièrement validée :
 
-- Vérifier l'exécution complète de tous les changesets sur une base de test dédiée.
-- Vérifier que les huit index sont effectivement créés et correspondent aux définitions du changelog.
-- Vérifier la cohérence des données initiales avec les modèles Java et les règles de validation de l'application.
 - Vérifier le type BSON réellement utilisé pour les dates des données initiales, notamment `createdAt` dans les
   notifications.
-- Clarifier la correspondance entre `Collaborator.agencyCode` et l'identifiant `_id` de la collection `agencies`.
-- Vérifier la configuration effective des bases `eca`, `eca_test` et `eca_automated_test`, ainsi que l'isolation des
-  tests automatisés.
-- Vérifier le comportement de l'application lorsque l'initialisation Liquibase échoue.
-- Améliorer les messages de journalisation de la configuration Liquibase si nécessaire.
 - Confirmer avec Alltech les règles métier et les données de référence qui restent à valider.
 - Réévaluer les index lorsque les requêtes de l'API seront définies et implémentées.
-- Vérifier que la description de `LiquibaseConfiguration` correspond à son implémentation réelle.
 
 Ces vérifications permettront de confirmer que l'initialisation est cohérente avec les modèles persistants et les
 besoins réels de l'application.
