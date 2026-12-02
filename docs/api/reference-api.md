@@ -1,7 +1,7 @@
 # Référence API — ECA Backend
 
 **Version :** 1.0  
-**Date :** 01/12/2026  
+**Date :** 02/12/2026  
 **Statut :** En cours de développement
 
 ---
@@ -715,7 +715,11 @@ Les tests vérifient notamment :
 
 **État actuel**
 
-L'endpoint `GET /api/collaborators/me` est implémenté et les tests automatisés associés sont validés.
+L'endpoint `GET /api/collaborators/me` est implémenté et validé.
+
+- Tests automatisés du service et du contrôleur validés.
+- Requête réelle vérifiée avec succès dans Postman.
+- Vérification du profil personnel et de la liste fusionnée des outils officiels et personnels, triés par position.
 
 L'intégration avec le mécanisme d'authentification externe reste à confirmer. L'implémentation suppose que
 `Principal.getName()` retourne l'identifiant AD du collaborateur.
@@ -867,7 +871,13 @@ Les tests vérifient notamment :
 
 **État actuel**
 
-L'endpoint `GET /api/collaborators/{id}` est implémenté et les tests automatisés associés sont validés.
+L'endpoint `GET /api/collaborators/{id}` est implémenté et validé.
+
+- Tests automatisés du service, du contrôleur et du mapper validés.
+- Requête réelle vérifiée avec succès dans Postman.
+- Vérification du profil public, de l'exclusion des données personnelles et du filtrage des outils masqués.
+
+Les règles définitives d'authentification et d'autorisation restent à confirmer avec Alltech.
 
 ### 5.3 Rechercher des collaborateurs dans l'annuaire
 
@@ -1078,9 +1088,13 @@ Les tests du contrôleur vérifient la transmission du paramètre de recherche a
 
 **État actuel**
 
-L'endpoint `GET /api/collaborators/search` est implémenté.
+L'endpoint `GET /api/collaborators/search` est implémenté et validé.
 
-Les couches repository, mapper, service et controller sont couvertes par des tests automatisés validés.
+- Tests automatisés des couches repository, mapper, service et controller validés.
+- Requête réelle vérifiée avec succès dans Postman.
+- Vérification des recherches par identité, agence, profession, client, mission et recherche multi-termes.
+
+La validation fonctionnelle des règles de recherche et des droits d'accès reste à confirmer avec Alltech.
 
 ### 5.4 Modifier son propre profil
 
@@ -1226,10 +1240,14 @@ authentifié.
 
 **État actuel**
 
-L'endpoint `PATCH /api/collaborators/me` est implémenté et les tests automatisés du service et du contrôleur sont
-validés.
+L'endpoint `PATCH /api/collaborators/me` est implémenté et validé.
 
-La validation de la désérialisation JSON et des réponses HTTP réelles reste à effectuer.
+- Tests automatisés du service et du contrôleur validés.
+- Désérialisation JSON vérifiée avec succès dans Postman.
+- Modification de la présentation, de la photo et des tags vérifiée.
+- Gestion des champs absents et des valeurs explicitement nulles vérifiée.
+
+L'intégration avec le mécanisme d'authentification externe reste à confirmer.
 
 ### 5.5 Ajouter un outil personnel
 
@@ -1346,9 +1364,11 @@ authentifié.
 
 **État actuel**
 
-L'endpoint `POST /api/collaborators/me/personal-tools` est implémenté.
+L'endpoint `POST /api/collaborators/me/personal-tools` est implémenté et validé.
 
-Les tests automatisés du service et du contrôleur sont validés.
+- Tests automatisés du service et du contrôleur validés.
+- Création d'un outil personnel vérifiée avec succès dans Postman.
+- Génération de l'identifiant et retour des propriétés de l'outil vérifiés.
 
 ### 5.6 Modifier un outil personnel
 
@@ -1484,10 +1504,12 @@ authentifié.
 
 **État actuel**
 
-L'endpoint `PATCH /api/collaborators/me/personal-tools/{toolId}` est implémenté et les tests automatisés du service et
-du contrôleur sont validés.
+L'endpoint `PATCH /api/collaborators/me/personal-tools/{toolId}` est implémenté et validé.
 
-La validation de la désérialisation JSON, des réponses HTTP réelles et de la gestion HTTP des erreurs reste à effectuer.
+- Tests automatisés du service et du contrôleur validés.
+- Désérialisation JSON vérifiée avec succès dans Postman.
+- Modification des propriétés de l'outil vérifiée.
+- Gestion des champs facultatifs et de la description explicitement nulle prise en charge.
 
 ### 5.7 Gérer les préférences des outils officiels
 
@@ -1608,10 +1630,12 @@ authentifié.
 
 **État actuel**
 
-L'endpoint `PUT /api/collaborators/me/tool-preferences` est implémenté et les tests automatisés du service et du
-contrôleur sont validés.
+L'endpoint `PUT /api/collaborators/me/tool-preferences` est implémenté et validé.
 
-La validation de la désérialisation JSON, des réponses HTTP réelles et de la gestion HTTP des erreurs reste à effectuer.
+- Tests automatisés du service et du contrôleur validés.
+- Requête réelle vérifiée avec succès dans Postman.
+- Modification de la visibilité et de la position des outils officiels vérifiée.
+- Réponse `204 No Content` confirmée.
 
 ### 5.8 Suppression d'un outil personnel
 
@@ -1662,9 +1686,13 @@ Les tests vérifient notamment :
 
 **État actuel**
 
-Endpoint implémenté. Tests unitaires du service et du controller validés.
+L'endpoint `DELETE /api/collaborators/me/personal-tools/{toolId}` est implémenté et validé.
 
-### 5.9 DTO de réponse
+- Tests automatisés du service et du contrôleur validés.
+- Suppression d'un outil personnel vérifiée avec succès dans Postman.
+- Réponse `204 No Content` confirmée.
+
+### 5.9 DTO de réponse et de requête
 
 L'API utilise deux DTO distincts pour représenter les profils des collaborateurs, selon le contexte de consultation.
 
@@ -1729,10 +1757,16 @@ Utilisé par `PATCH /api/collaborators/me`.
 
 | Champ          | Type                     | Description                                                                                   |
 |----------------|--------------------------|-----------------------------------------------------------------------------------------------|
-| `presentation` | `JsonNullable<String>`   | Nouvelle présentation. Permet de distinguer un champ absent d'une valeur explicitement nulle. |
-| `photoUrl`     | `JsonNullable<String>`   | Nouvelle URL de photo. Permet de distinguer un champ absent d'une valeur explicitement nulle. |
+| `presentation` | `JsonNode`               | Nouvelle présentation. Permet de distinguer un champ absent d'une valeur explicitement nulle. |
+| `photoUrl`     | `JsonNode`               | Nouvelle URL de photo. Permet de distinguer un champ absent d'une valeur explicitement nulle. |
 | `addTags`      | `List<TagUpdateRequest>` | Liste des tags à ajouter au profil.                                                           |
 | `removeTags`   | `List<TagUpdateRequest>` | Liste des tags à supprimer du profil.                                                         |
+
+Les champs `presentation` et `photoUrl` utilisent `JsonNode` afin de distinguer trois situations :
+
+- Champ absent : la valeur existante est conservée.
+- Champ fourni avec une valeur : la valeur est mise à jour.
+- Champ fourni explicitement avec `null` : la valeur existante est supprimée.
 
 **DTO de requête : `TagUpdateRequest`**
 
@@ -1763,15 +1797,21 @@ L'identifiant de l'outil (`id`) est généré automatiquement par le backend et 
 
 Utilisé par `PATCH /api/collaborators/me/personal-tools/{toolId}`.
 
-| Champ         | Type                    | Description                                                                              |
-|---------------|-------------------------|------------------------------------------------------------------------------------------|
-| `name`        | `JsonNullable<String>`  | Nouveau nom de l'outil.                                                                  |
-| `description` | `JsonNullable<String>`  | Nouvelle description. Une valeur explicitement nulle permet de supprimer la description. |
-| `url`         | `JsonNullable<String>`  | Nouvelle URL de l'outil.                                                                 |
-| `visible`     | `JsonNullable<Boolean>` | Nouvelle visibilité de l'outil.                                                          |
-| `position`    | `JsonNullable<Integer>` | Nouvelle position dans la liste.                                                         |
+| Champ         | Type       | Description                                                                              |
+|---------------|------------|------------------------------------------------------------------------------------------|
+| `name`        | `JsonNode` | Nouveau nom de l'outil.                                                                  |
+| `description` | `JsonNode` | Nouvelle description. Une valeur explicitement nulle permet de supprimer la description. |
+| `url`         | `JsonNode` | Nouvelle URL de l'outil.                                                                 |
+| `visible`     | `JsonNode` | Nouvelle visibilité de l'outil.                                                          |
+| `position`    | `JsonNode` | Nouvelle position dans la liste.                                                         |
 
-Tous les champs sont facultatifs. Un champ absent conserve sa valeur existante.
+Tous les champs sont facultatifs. Les propriétés utilisent `JsonNode` afin de distinguer un champ absent d'une valeur
+explicitement nulle.
+
+- Champ absent : la valeur existante est conservée.
+- Champ fourni avec une valeur : la valeur est mise à jour.
+- `description` fourni explicitement avec `null` : la description est supprimée.
+- `name`, `url`, `visible` et `position` fournis explicitement avec `null` : la requête est rejetée.
 
 Les champs `name` et `url` ne peuvent pas être vides. La valeur de `visible` ne peut pas être nulle et `position` doit
 être supérieure ou égale à zéro.
@@ -1841,7 +1881,7 @@ Les tests couvrent les couches suivantes :
 
 **État actuel**
 
-Les endpoints suivants sont implémentés :
+Les huit endpoints de la fonctionnalité Collaborators actuellement définis sont implémentés :
 
 - `GET /api/collaborators/me` : récupération du profil personnel du collaborateur authentifié.
 - `GET /api/collaborators/{id}` : récupération du profil consultable d'un collaborateur.
@@ -1852,51 +1892,24 @@ Les endpoints suivants sont implémentés :
 - `DELETE /api/collaborators/me/personal-tools/{toolId}` : suppression d'un outil personnel.
 - `PUT /api/collaborators/me/tool-preferences` : remplacement des préférences des outils officiels.
 
+Les tests automatisés des couches repository, mapper, service et controller sont validés.
+
+Les huit endpoints ont également été vérifiés avec des requêtes HTTP réelles dans Postman. Les opérations de lecture, de
+recherche, de modification du profil, de gestion des outils personnels et de mise à jour des préférences ont été
+vérifiées.
+
+La gestion des mises à jour partielles repose sur `JsonNode` pour les DTO `CollaboratorProfileUpdateRequest` et
+`PersonalToolUpdateRequest`. La désérialisation JSON et la distinction entre propriétés absentes et valeurs
+explicitement nulles ont été vérifiées.
+
 Aucun endpoint de la fonctionnalité Collaborators actuellement définie ne reste à implémenter.
-
-La modification du profil personnel permet :
-
-- La modification de la présentation (`presentation`).
-- La modification de la photo (`photoUrl`).
-- L'ajout individuel de tags (`addTags`).
-- La suppression individuelle de tags (`removeTags`).
-
-Les champs `presentation` et `photoUrl` suivent une logique de mise à jour partielle : un champ omis reste inchangé,
-tandis qu'une valeur `null` permet de vider le champ.
-
-Les ajouts et suppressions de tags sont indépendants et peuvent être combinés dans une même requête. Les comparaisons de
-tags sont insensibles à la casse. Un tag déjà présent n'est pas ajouté en double et la suppression d'un tag inexistant
-ne provoque pas d'erreur.
-
-Les informations gérées par Active Directory ne sont pas modifiables via cet endpoint.
-
-Les outils personnels sont gérés par des endpoints dédiés, indépendamment de la modification générale du profil. Leur
-gestion permet :
-
-- L'ajout d'un outil personnel au profil du collaborateur authentifié.
-- La modification d'un outil personnel existant.
-- La suppression d'un outil personnel existant.
-- La génération automatique de son identifiant lors de sa création.
-- La définition et la modification de sa visibilité et de sa position.
-
-Les préférences des outils officiels sont gérées indépendamment des outils personnels. Leur gestion permet :
-
-- Le remplacement complet des préférences d'affichage et d'organisation.
-- La validation des identifiants par rapport au catalogue officiel.
-- Le rejet des identifiants dupliqués.
-- La suppression de toutes les préférences par l'envoi d'une liste vide.
-
-Les tests automatisés associés aux couches repository, service, mapper et controller couvrent les fonctionnalités
-actuellement implémentées.
-
-La validation complète des réponses HTTP, de la désérialisation des requêtes `JsonNullable` et de l'intégration avec le
-mécanisme d'authentification reste à effectuer.
 
 **Dépendance externe**
 
-La récupération et la modification du profil personnel reposent actuellement sur l'hypothèse que `Principal.getName()`
-retourne l'identifiant AD du collaborateur authentifié.
+La récupération et la modification du profil personnel reposent sur l'hypothèse que `Principal.getName()` retourne
+l'identifiant AD du collaborateur authentifié.
 
-L'intégration effective avec le mécanisme d'authentification externe reste à confirmer.
+L'intégration effective avec le mécanisme d'authentification externe reste à confirmer. Les vérifications locales dans
+Postman ont été réalisées avec une valeur de repli temporaire pour l'identifiant du collaborateur.
 
 

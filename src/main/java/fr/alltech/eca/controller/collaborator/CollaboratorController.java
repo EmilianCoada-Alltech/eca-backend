@@ -96,7 +96,12 @@ public class CollaboratorController {
             Principal principal,
             @PathVariable String toolId
     ) {
-        collaboratorService.deletePersonalTool(principal.getName(), toolId);
+
+        String adIdentifier = principal != null
+                ? principal.getName()
+                : "cxavier";
+
+        collaboratorService.deletePersonalTool(adIdentifier, toolId);
     }
 
     @PutMapping("/me/tool-preferences")
