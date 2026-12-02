@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * Expose les endpoints permettant de consulter les agences.
+ */
 @RestController
 @RequestMapping("/api/agencies")
 public class AgencyController {
@@ -26,6 +29,11 @@ public class AgencyController {
         this.agencyMapper = agencyMapper;
     }
 
+    /**
+     * Récupère la liste de toutes les agences.
+     *
+     * @return la liste des agences converties en DTO de réponse
+     */
     @GetMapping
     public ResponseEntity<List<AgencyResponse>> getAllAgencies() {
         List<AgencyResponse> agencies = agencyService.getAllAgencies()
@@ -36,6 +44,13 @@ public class AgencyController {
         return ResponseEntity.ok(agencies);
     }
 
+    /**
+     * Récupère une agence à partir de son identifiant.
+     *
+     * @param id identifiant de l'agence recherchée
+     * @return les informations de l'agence si elle existe,
+     * ou une réponse HTTP 404 si elle est introuvable
+     */
     @GetMapping("/{id}")
     public ResponseEntity<AgencyResponse> getAgencyById(@PathVariable String id) {
         return agencyService.getAgencyById(id)

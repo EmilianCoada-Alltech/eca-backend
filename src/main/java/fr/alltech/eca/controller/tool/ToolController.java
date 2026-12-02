@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * Expose les endpoints permettant de consulter le catalogue des outils officiels.
+ */
 @RestController
 @RequestMapping("/api/tools")
 public class ToolController {
@@ -26,6 +29,11 @@ public class ToolController {
         this.toolMapper = toolMapper;
     }
 
+    /**
+     * Récupère la liste de tous les outils enregistrés dans le catalogue.
+     *
+     * @return la liste des outils convertis en DTO de réponse
+     */
     @GetMapping
     public ResponseEntity<List<ToolResponse>> getTools() {
         List<ToolResponse> tools = toolService.getAllTools()
@@ -36,6 +44,13 @@ public class ToolController {
         return ResponseEntity.ok(tools);
     }
 
+    /**
+     * Récupère un outil à partir de son identifiant.
+     *
+     * @param id identifiant de l'outil recherché
+     * @return les informations de l'outil si celui-ci existe,
+     * ou une réponse HTTP 404 s'il est introuvable
+     */
     @GetMapping("/{id}")
     public ResponseEntity<ToolResponse> getToolById(@PathVariable String id) {
         return toolService.getToolById(id)
