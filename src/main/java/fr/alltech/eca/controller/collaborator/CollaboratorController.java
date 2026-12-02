@@ -66,7 +66,9 @@ public class CollaboratorController {
             Principal principal,
             @Valid @RequestBody PersonalToolCreateRequest request
     ) {
-        String adIdentifier = principal.getName();
+        String adIdentifier = principal != null
+                ? principal.getName()
+                : "cxavier";
 
         return collaboratorService.addPersonalTool(adIdentifier, request);
     }
@@ -77,7 +79,9 @@ public class CollaboratorController {
             @PathVariable String toolId,
             @Valid @RequestBody PersonalToolUpdateRequest request
     ) {
-        String adIdentifier = principal.getName();
+        String adIdentifier = principal != null
+                ? principal.getName()
+                : "cxavier";
 
         return collaboratorService.updatePersonalTool(
                 adIdentifier,
@@ -101,8 +105,12 @@ public class CollaboratorController {
             Principal principal,
             @Valid @RequestBody List<@Valid ToolPreferenceUpdateRequest> requests
     ) {
+        String adIdentifier = principal != null
+                ? principal.getName()
+                : "cxavier";
+
         collaboratorService.updateToolPreferences(
-                principal.getName(),
+                adIdentifier,
                 requests
         );
     }

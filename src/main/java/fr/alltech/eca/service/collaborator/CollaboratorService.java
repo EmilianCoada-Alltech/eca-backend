@@ -243,6 +243,7 @@ public class CollaboratorService {
         );
     }
 
+
     public CollaboratorToolResponse updatePersonalTool(
             String adIdentifier,
             String toolId,
@@ -257,8 +258,10 @@ public class CollaboratorService {
                         "Personal tool not found: " + toolId
                 ));
 
-        if (request.name().isPresent()) {
-            String name = request.name().get();
+        if (request.name() != null) {
+            String name = request.name().isNull()
+                    ? null
+                    : request.name().asString();
 
             if (name == null || name.isBlank()) {
                 throw new IllegalArgumentException("Personal tool name cannot be blank");
@@ -267,12 +270,18 @@ public class CollaboratorService {
             personalTool.setName(name.trim());
         }
 
-        if (request.description().isPresent()) {
-            personalTool.setDescription(request.description().get());
+        if (request.description() != null) {
+            personalTool.setDescription(
+                    request.description().isNull()
+                            ? null
+                            : request.description().asString()
+            );
         }
 
-        if (request.url().isPresent()) {
-            String url = request.url().get();
+        if (request.url() != null) {
+            String url = request.url().isNull()
+                    ? null
+                    : request.url().asString();
 
             if (url == null || url.isBlank()) {
                 throw new IllegalArgumentException("Personal tool URL cannot be blank");
@@ -281,21 +290,25 @@ public class CollaboratorService {
             personalTool.setUrl(url.trim());
         }
 
-        if (request.visible().isPresent()) {
-            Boolean visible = request.visible().get();
-
-            if (visible == null) {
+        if (request.visible() != null) {
+            if (request.visible().isNull()) {
                 throw new IllegalArgumentException("Visibility cannot be null");
             }
 
-            personalTool.setVisible(visible);
+            personalTool.setVisible(request.visible().booleanValue());
         }
 
-        if (request.position().isPresent()) {
-            Integer position = request.position().get();
+        if (request.position() != null) {
+            if (request.position().isNull()) {
+                throw new IllegalArgumentException("Position cannot be null");
+            }
 
-            if (position == null || position < 0) {
-                throw new IllegalArgumentException("Position must be greater than or equal to zero");
+            int position = request.position().intValue();
+
+            if (position < 0) {
+                throw new IllegalArgumentException(
+                        "Position must be greater than or equal to zero"
+                );
             }
 
             personalTool.setPosition(position);
@@ -313,6 +326,7 @@ public class CollaboratorService {
                 personalTool.getPosition()
         );
     }
+
 
     public void deletePersonalTool(String adIdentifier, String toolId) {
         Collaborator collaborator = getCollaboratorById(adIdentifier);

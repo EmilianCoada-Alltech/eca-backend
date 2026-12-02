@@ -22,7 +22,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.openapitools.jackson.nullable.JsonNullable;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.util.ArrayList;
@@ -748,11 +747,11 @@ class CollaboratorServiceTest {
         collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
 
         PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
-                JsonNullable.of("New name"),
-                JsonNullable.of("New description"),
-                JsonNullable.of("https://new.example.com"),
-                JsonNullable.of(false),
-                JsonNullable.of(5)
+                JsonNodeFactory.instance.stringNode("New name"),
+                JsonNodeFactory.instance.stringNode("New description"),
+                JsonNodeFactory.instance.stringNode("https://new.example.com"),
+                JsonNodeFactory.instance.booleanNode(false),
+                JsonNodeFactory.instance.numberNode(5)
         );
 
         when(collaboratorRepository.findById(adIdentifier))
@@ -793,11 +792,11 @@ class CollaboratorServiceTest {
         collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
 
         PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
-                JsonNullable.of("Updated name"),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined()
+                JsonNodeFactory.instance.stringNode("Updated name"),
+                null,
+                null,
+                null,
+                null
         );
 
         when(collaboratorRepository.findById(adIdentifier))
@@ -836,11 +835,11 @@ class CollaboratorServiceTest {
         collaborator.setPersonalTools(new ArrayList<>(List.of(personalTool)));
 
         PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
-                JsonNullable.undefined(),
-                JsonNullable.of(null),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined()
+                null,
+                JsonNodeFactory.instance.nullNode(),
+                null,
+                null,
+                null
         );
 
         when(collaboratorRepository.findById(adIdentifier))
@@ -879,32 +878,22 @@ class CollaboratorServiceTest {
 
         List<PersonalToolUpdateRequest> invalidRequests = List.of(
                 new PersonalToolUpdateRequest(
-                        JsonNullable.of(" "),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined()
+                        JsonNodeFactory.instance.stringNode(" "),
+                        null, null, null, null
                 ),
                 new PersonalToolUpdateRequest(
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.of(" "),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined()
+                        null, null,
+                        JsonNodeFactory.instance.stringNode(" "),
+                        null, null
                 ),
                 new PersonalToolUpdateRequest(
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.of(null),
-                        JsonNullable.undefined()
+                        null, null, null,
+                        JsonNodeFactory.instance.nullNode(),
+                        null
                 ),
                 new PersonalToolUpdateRequest(
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
-                        JsonNullable.of(-1)
+                        null, null, null, null,
+                        JsonNodeFactory.instance.numberNode(-1)
                 )
         );
 
@@ -932,11 +921,8 @@ class CollaboratorServiceTest {
         collaborator.setPersonalTools(new ArrayList<>());
 
         PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
-                JsonNullable.of("Updated name"),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined()
+                JsonNodeFactory.instance.stringNode("Updated name"),
+                null, null, null, null
         );
 
         when(collaboratorRepository.findById(adIdentifier))
@@ -957,11 +943,8 @@ class CollaboratorServiceTest {
         String adIdentifier = "unknown";
 
         PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
-                JsonNullable.of("Updated name"),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined(),
-                JsonNullable.undefined()
+                JsonNodeFactory.instance.stringNode("Updated name"),
+                null, null, null, null
         );
 
         when(collaboratorRepository.findById(adIdentifier))

@@ -15,7 +15,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.openapitools.jackson.nullable.JsonNullable;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.security.Principal;
@@ -248,11 +247,11 @@ class CollaboratorControllerTest {
         String toolId = "tool123";
 
         PersonalToolUpdateRequest request = new PersonalToolUpdateRequest(
-                JsonNullable.of("Updated Dashboard"),
-                JsonNullable.undefined(),
-                JsonNullable.of("https://example.com/updated"),
-                JsonNullable.of(false),
-                JsonNullable.of(3)
+                JsonNodeFactory.instance.stringNode("Updated Dashboard"),
+                null,
+                JsonNodeFactory.instance.stringNode("https://example.com/updated"),
+                JsonNodeFactory.instance.booleanNode(false),
+                JsonNodeFactory.instance.numberNode(3)
         );
 
         CollaboratorToolResponse expectedResponse = new CollaboratorToolResponse(
