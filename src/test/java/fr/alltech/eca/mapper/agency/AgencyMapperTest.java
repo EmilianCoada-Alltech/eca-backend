@@ -8,10 +8,22 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests unitaires du mapper des agences.
+ *
+ * <p>Vérifie la conversion d'une entité {@link Agency} en {@link AgencyResponse},
+ * notamment la gestion de l'adresse, de la géolocalisation et des valeurs nulles.</p>
+ */
 class AgencyMapperTest {
 
     private final AgencyMapper agencyMapper = new AgencyMapper();
 
+    /**
+     * Vérifie la conversion d'une agence disposant d'une adresse et de coordonnées géographiques.
+     *
+     * <p>Les propriétés de l'agence et les coordonnées doivent être correctement
+     * reproduites dans l'objet de réponse.</p>
+     */
     @Test
     void shouldMapAgencyWithLocationToResponse() {
         Agency agency = new Agency(
@@ -35,6 +47,12 @@ class AgencyMapperTest {
         assertThat(result.location().longitude()).isEqualTo(-0.4648);
     }
 
+    /**
+     * Vérifie la conversion d'une agence sans coordonnées géographiques.
+     *
+     * <p>L'absence de géolocalisation doit être conservée dans l'objet de réponse,
+     * sans empêcher la conversion des autres propriétés.</p>
+     */
     @Test
     void shouldMapAgencyWithoutLocationToResponse() {
         Agency agency = new Agency(
@@ -51,6 +69,9 @@ class AgencyMapperTest {
         assertThat(result.location()).isNull();
     }
 
+    /**
+     * Vérifie que le mapper retourne null lorsqu'aucune agence n'est fournie.
+     */
     @Test
     void shouldReturnNullWhenAgencyIsNull() {
         AgencyResponse result = agencyMapper.toResponse(null);

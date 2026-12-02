@@ -12,18 +12,33 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Tests unitaires du mapper des collaborateurs.
+ *
+ * <p>Vérifie la conversion des données d'un collaborateur vers les DTO de son
+ * profil personnel et de l'annuaire, notamment la gestion des tags et des outils.</p>
+ */
 class CollaboratorMapperTest {
 
     private CollaboratorMapper collaboratorMapper;
 
+    /**
+     * Initialise une nouvelle instance du mapper avant chaque test.
+     */
     @BeforeEach
     void setUp() {
         collaboratorMapper = new CollaboratorMapper();
     }
 
+    /**
+     * Vérifie la conversion complète d'un collaborateur vers son profil personnel.
+     *
+     * <p>Le test contrôle les informations d'identité, les données du profil,
+     * les tags et la liste combinée des outils officiels et personnels.</p>
+     */
     @Test
     void shouldMapCollaboratorProfileCorrectly() {
-        // Arrange
+        // Préparation d'un collaborateur avec ses informations de profil et ses tags.
         Collaborator collaborator = new Collaborator(
                 "user123",
                 "John",
@@ -41,6 +56,7 @@ class CollaboratorMapperTest {
                 new Tag("competence", "Java")
         ));
 
+        // Préparation d'une liste contenant deux outils officiels et un outil personnel.
         List<CollaboratorToolResponse> tools = List.of(
                 new CollaboratorToolResponse(
                         "OFFICIAL",
@@ -71,11 +87,11 @@ class CollaboratorMapperTest {
                 )
         );
 
-        // Act
+        // Conversion du collaborateur en DTO de profil personnel.
         CollaboratorPersonalProfileResponse response =
                 collaboratorMapper.toPersonalProfileResponse(collaborator, tools);
 
-        // Assert - identity and profile
+        // Vérification des informations d'identité et du profil.
         assertEquals("user123", response.adIdentifier());
         assertEquals("John", response.firstName());
         assertEquals("Doe", response.lastName());
@@ -85,17 +101,17 @@ class CollaboratorMapperTest {
         assertEquals("https://example.com/photo.jpg", response.photoUrl());
         assertTrue(response.onboardingCompleted());
 
-        // Assert - tags
+        // Vérification de la présence et du contenu des tags.
         assertEquals(2, response.tags().size());
         assertEquals("profession", response.tags().get(0).type());
         assertEquals("Developer", response.tags().get(0).value());
         assertEquals("competence", response.tags().get(1).type());
         assertEquals("Java", response.tags().get(1).value());
 
-        // Assert - merged tools
+        // Vérification de la liste combinée des outils.
         assertEquals(3, response.tools().size());
 
-        // Official tool
+        // Vérification d'un outil officiel visible dans le profil.
         CollaboratorToolResponse teams = response.tools().get(0);
         assertEquals("OFFICIAL", teams.type());
         assertEquals("teams", teams.toolId());
@@ -105,14 +121,14 @@ class CollaboratorMapperTest {
         assertTrue(teams.visible());
         assertEquals(0, teams.position());
 
-        // Hidden official tool (still present in own profile)
+        // Un outil officiel masqué reste présent dans le profil personnel du collaborateur.
         CollaboratorToolResponse moocit = response.tools().get(1);
         assertEquals("OFFICIAL", moocit.type());
         assertEquals("moocit", moocit.toolId());
         assertFalse(moocit.visible());
         assertEquals(1, moocit.position());
 
-        // Personal tool
+        // Vérification d'un outil personnel, qui ne possède pas d'identifiant d'outil officiel.
         CollaboratorToolResponse personalTool = response.tools().get(2);
         assertEquals("PERSONAL", personalTool.type());
         assertNull(personalTool.toolId());
@@ -123,9 +139,15 @@ class CollaboratorMapperTest {
         assertEquals(0, personalTool.position());
     }
 
+    /**
+     * Vérifie que les listes de tags et d'outils sont initialisées lorsqu'aucune
+     * donnée embarquée n'est présente sur le collaborateur.
+     *
+     * <p>Les listes retournées doivent être non nulles et vides.</p>
+     */
     @Test
     void shouldReturnEmptyListsWhenCollaboratorHasNoEmbeddedData() {
-        // Arrange
+        // Préparation d'un collaborateur sans tags ni autres données embarquées.
         Collaborator collaborator = new Collaborator(
                 "user123",
                 "John",
@@ -134,11 +156,11 @@ class CollaboratorMapperTest {
                 "NIORT"
         );
 
-        // Act
+        // Conversion avec une liste d'outils vide.
         CollaboratorPersonalProfileResponse response =
                 collaboratorMapper.toPersonalProfileResponse(collaborator, List.of());
 
-        // Assert
+        // Vérification que les listes sont initialisées et ne sont pas nulles.
         assertNotNull(response.tags());
         assertNotNull(response.tools());
 
@@ -146,9 +168,13 @@ class CollaboratorMapperTest {
         assertTrue(response.tools().isEmpty());
     }
 
+    /**
+     * Vérifie que le profil personnel contient une liste d'outils vide lorsqu'aucun
+     * outil n'est fourni au mapper.
+     */
     @Test
     void shouldReturnEmptyToolsWhenNoToolsAreProvided() {
-        // Arrange
+        // Préparation d'un collaborateur sans données d'outils.
         Collaborator collaborator = new Collaborator(
                 "user123",
                 "John",
@@ -157,14 +183,18 @@ class CollaboratorMapperTest {
                 "NIORT"
         );
 
-        // Act
+        // Conversion avec une liste d'outils vide.
         CollaboratorPersonalProfileResponse response =
                 collaboratorMapper.toPersonalProfileResponse(collaborator, List.of());
 
-        // Assert
         assertTrue(response.tools().isEmpty());
     }
 
+    /**
+     * Vérifie que le mapper conserve l'ordre des outils ainsi que leur visibilité.
+     *
+     * <p>Un outil masqué doit rester présent dans la liste et conserver sa position.</p>
+     */
     @Test
     void shouldPreserveToolOrderAndVisibility() {
         Collaborator collaborator = new Collaborator(
@@ -191,14 +221,22 @@ class CollaboratorMapperTest {
 
         assertEquals(2, response.tools().size());
 
+        // Le premier outil conserve son type, sa visibilité et sa position.
         assertEquals("PERSONAL", response.tools().get(0).type());
         assertFalse(response.tools().get(0).visible());
         assertEquals(2, response.tools().get(0).position());
 
+        // Le second outil conserve son type et son identifiant.
         assertEquals("OFFICIAL", response.tools().get(1).type());
         assertEquals("teams", response.tools().get(1).toolId());
     }
 
+    /**
+     * Vérifie que la liste d'outils retournée dans le profil n'est pas modifiable.
+     *
+     * <p>Toute tentative d'ajout d'un élément doit provoquer une
+     * {@link UnsupportedOperationException}.</p>
+     */
     @Test
     void shouldReturnImmutableToolsList() {
         Collaborator collaborator = new Collaborator(
@@ -225,9 +263,15 @@ class CollaboratorMapperTest {
         );
     }
 
+    /**
+     * Vérifie la conversion d'un collaborateur vers le DTO utilisé dans l'annuaire.
+     *
+     * <p>Le test contrôle notamment l'extraction des professions et des sujets
+     * sur lesquels le collaborateur accepte d'être sollicité.</p>
+     */
     @Test
     void shouldMapCollaboratorToDirectoryResponse() {
-        // Arrange
+        // Préparation d'un collaborateur avec plusieurs catégories de tags.
         Collaborator collaborator = new Collaborator(
                 "user123",
                 "John",
@@ -247,11 +291,11 @@ class CollaboratorMapperTest {
                 new Tag("client", "Airbus")
         ));
 
-        // Act
+        // Conversion du collaborateur en DTO d'annuaire.
         CollaboratorDirectoryResponse response =
                 collaboratorMapper.toDirectoryResponse(collaborator);
 
-        // Assert - identity and profile
+        // Vérification des informations d'identité et de profil exposées dans l'annuaire.
         assertEquals("user123", response.adIdentifier());
         assertEquals("John", response.firstName());
         assertEquals("Doe", response.lastName());
@@ -259,22 +303,26 @@ class CollaboratorMapperTest {
         assertEquals("Java developer", response.presentation());
         assertEquals("https://example.com/photo.jpg", response.photoUrl());
 
-        // Assert - professions
+        // Seuls les tags de type profession sont repris dans la liste des professions.
         assertEquals(
                 List.of("Backend Developer"),
                 response.professions()
         );
 
-        // Assert - solicitable subjects
+        // Seuls les tags de type SOLICITABLE sont repris dans les sujets de sollicitation.
         assertEquals(
                 List.of("Java", "Spring Boot"),
                 response.solicitableTags()
         );
     }
 
+    /**
+     * Vérifie que les listes de professions et de sujets de sollicitation sont
+     * initialisées lorsqu'un collaborateur ne possède aucun tag.
+     */
     @Test
     void shouldReturnEmptyDirectoryListsWhenCollaboratorHasNoTags() {
-        // Arrange
+        // Préparation d'un collaborateur sans tags.
         Collaborator collaborator = new Collaborator(
                 "user123",
                 "John",
@@ -283,11 +331,11 @@ class CollaboratorMapperTest {
                 "NIORT"
         );
 
-        // Act
+        // Conversion du collaborateur en DTO d'annuaire.
         CollaboratorDirectoryResponse response =
                 collaboratorMapper.toDirectoryResponse(collaborator);
 
-        // Assert
+        // Les listes doivent être non nulles, même en l'absence de tags correspondants.
         assertNotNull(response.professions());
         assertNotNull(response.solicitableTags());
 
