@@ -653,8 +653,12 @@ encore d'une API métier complète.
 Les évolutions restantes concernent notamment l'intégration de l'authentification, la définition des règles
 d'autorisation et les vérifications d'intégration HTTP.
 
-Toute évolution des endpoints ou de leur comportement doit être répercutée dans le document **API Reference** afin de
-maintenir la cohérence entre la documentation et l'implémentation.
+Les huit endpoints Collaborators ont été vérifiés manuellement à l'aide de Postman. Les échanges JSON, la
+désérialisation des requêtes et le comportement des mises à jour partielles, y compris la gestion des valeurs `null`
+explicites, ont également été vérifiés.
+
+Ces vérifications manuelles complètent les tests automatisés, sans remplacer d'éventuels futurs tests d'intégration HTTP
+automatisés.
 
 ## Tests automatisés
 
@@ -709,8 +713,14 @@ automatisés.
 Les tests doivent rester indépendants et reproductibles : leur exécution ne doit pas dépendre de données laissées par
 une exécution précédente.
 
-Certaines vérifications d'intégration restent à compléter, notamment la validation des réponses HTTP et de leur
-désérialisation, l'intégration de l'authentification et la gestion des erreurs HTTP.
+La suite de tests automatisés comprend actuellement **175 tests**, tous validés lors de la dernière vérification du
+projet.
+
+Les endpoints Collaborators ont également fait l'objet de vérifications manuelles avec Postman, notamment pour contrôler
+les réponses HTTP, la désérialisation JSON et le comportement des mises à jour partielles.
+
+La couverture automatisée pourra être complétée ultérieurement par des tests d'intégration HTTP plus approfondis,
+notamment pour la gestion des erreurs HTTP et l'intégration de l'authentification.
 
 ## Périmètre actuel et évolutions
 
@@ -748,9 +758,10 @@ Les prochaines étapes concernent principalement :
 - La définition et la mise en œuvre des règles d'accès aux fonctionnalités de l'API.
 - La définition du périmètre fonctionnel de la journalisation et l'intégration éventuelle des événements d'audit.
 - La conception et l'implémentation de l'API de gestion des notifications.
-- Les vérifications d'intégration HTTP, notamment la validation des réponses et de leur désérialisation, ainsi que la
-  gestion des erreurs HTTP.
-- La préparation de l'intégration avec les systèmes externes et du futur frontend.
+- La validation des règles métier restant à confirmer avec Alltech.
+- Le complément éventuel de la couverture automatisée par des tests d'intégration HTTP.
+
+Les vérifications manuelles des endpoints Collaborators avec Postman ont déjà été réalisées.
 
 Les fonctionnalités frontend et le déploiement en production seront traités dans les phases ultérieures du projet.
 
@@ -773,12 +784,20 @@ confirmés.
 
 La documentation du projet est organisée dans le répertoire `docs/`.
 
-Elle couvre notamment :
+Elle comprend notamment :
 
-- La conception du modèle de données MongoDB.
-- L'initialisation de la base et le fonctionnement de Liquibase.
-- Les scripts PowerShell de gestion de la base de données.
-- L'architecture technique et les choix d'implémentation.
-- Les contrats et comportements de l'API REST dans le document API Reference.
+- [Documentation de modélisation de la base de données](docs/architecture/modelisation-bdd.md) — Description des
+  collections, modèles, attributs et relations.
+- [Documentation de la refonte de l'architecture](docs/architecture/architecture-bdd.md) — Présentation des choix de
+  conception et de l'architecture actuelle.
+- [Initialisation de la base de données](docs/implementation/initialisation-bdd.md) — Fonctionnement de Liquibase et
+  initialisation MongoDB.
+- [Documentation des scripts de base de données](docs/implementation/scripts-bdd.md) — Utilisation des scripts
+  PowerShell.
+- [Référence de l'API REST](docs/api/reference-api.md) — Documentation détaillée des endpoints, DTO, paramètres,
+  réponses et règles métier.
+- [Architecture technique initiale (archive)](docs/archive/architecture-technique.md) — Documentation historique de la
+  première architecture du projet.
 
-Les documents seront maintenus à jour au fur et à mesure de l'évolution du backend.
+Ces documents sont maintenus à jour au fur et à mesure de l'évolution du backend. La référence API constitue notamment
+la source de vérité pour les contrats et comportements des endpoints.
