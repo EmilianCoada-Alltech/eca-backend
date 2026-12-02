@@ -1,4 +1,3 @@
-
 package fr.alltech.eca.model.collaborator;
 
 import jakarta.validation.constraints.Min;
@@ -7,28 +6,59 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.UUID;
 
 /**
- * Represents a personal tool added by a collaborator.
+ * Représente un outil personnel ajouté par un collaborateur à son profil ECA.
  */
 public class PersonalTool {
 
+    /**
+     * Nom de l'outil personnel.
+     */
     @NotBlank
     private String name;
 
+    /**
+     * Description facultative de l'outil et de son utilité.
+     */
     private String description;
 
+    /**
+     * URL permettant d'accéder à l'outil personnel.
+     */
     @NotBlank
     private String url;
 
+    /**
+     * Indique si l'outil est affiché sur le profil public du collaborateur.
+     */
     private boolean visible = true;
 
+    /**
+     * Identifiant unique généré automatiquement lors de la création de l'outil.
+     */
     private String id = UUID.randomUUID().toString();
 
+    /**
+     * Position de l'outil dans l'ordre d'affichage défini par le collaborateur.
+     */
     @Min(0)
     private int position = 0;
 
+    /**
+     * Constructeur par défaut utilisé notamment lors de la désérialisation.
+     */
     public PersonalTool() {
     }
 
+    /**
+     * Crée un outil personnel à partir de ses propriétés.
+     *
+     * @param id          identifiant unique de l'outil
+     * @param name        nom de l'outil
+     * @param description description de l'outil
+     * @param url         URL permettant d'accéder à l'outil
+     * @param visible     indique si l'outil doit être affiché sur le profil public
+     * @param position    position de l'outil dans l'ordre d'affichage
+     */
     public PersonalTool(String id, String name, String description, String url, boolean visible, int position) {
         this.id = id;
         this.name = name;
