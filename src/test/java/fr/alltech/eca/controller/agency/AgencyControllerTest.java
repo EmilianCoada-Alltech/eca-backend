@@ -21,6 +21,10 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Tests d'intégration du contrôleur des agences.
+ * Vérifie les réponses HTTP et le contenu JSON des endpoints à l'aide de MockMvc.
+ */
 @WebMvcTest(AgencyController.class)
 class AgencyControllerTest {
 
@@ -33,6 +37,10 @@ class AgencyControllerTest {
     @MockitoBean
     private AgencyMapper agencyMapper;
 
+    /**
+     * Vérifie que la récupération de toutes les agences retourne une réponse HTTP 200
+     * contenant les informations attendues d'une agence.
+     */
     @Test
     void shouldReturnAllAgencies() throws Exception {
         Agency agency = new Agency(
@@ -49,6 +57,7 @@ class AgencyControllerTest {
                 new GeoLocationResponse(46.3237, -0.4648)
         );
 
+        // Simule la récupération de l'agence et sa conversion en objet de réponse.
         when(agencyService.getAllAgencies()).thenReturn(List.of(agency));
         when(agencyMapper.toResponse(agency)).thenReturn(response);
 
@@ -60,6 +69,10 @@ class AgencyControllerTest {
                 .andExpect(jsonPath("$[0].location.latitude").value(46.3237));
     }
 
+    /**
+     * Vérifie que la récupération des agences retourne une liste vide
+     * lorsque le service ne trouve aucune agence.
+     */
     @Test
     void shouldReturnEmptyListWhenNoAgenciesExist() throws Exception {
         when(agencyService.getAllAgencies()).thenReturn(List.of());
@@ -69,6 +82,10 @@ class AgencyControllerTest {
                 .andExpect(content().json("[]"));
     }
 
+    /**
+     * Vérifie que la récupération d'une agence existante retourne une réponse HTTP 200
+     * et que les champs facultatifs absents ne sont pas présents dans le JSON.
+     */
     @Test
     void shouldReturnAgencyWhenIdExists() throws Exception {
         Agency agency = new Agency(
@@ -85,6 +102,7 @@ class AgencyControllerTest {
                 null
         );
 
+        // Simule la recherche de l'agence par identifiant et sa conversion en réponse.
         when(agencyService.getAgencyById("NIORT")).thenReturn(Optional.of(agency));
         when(agencyMapper.toResponse(agency)).thenReturn(response);
 
@@ -95,6 +113,9 @@ class AgencyControllerTest {
                 .andExpect(jsonPath("$.location").doesNotExist());
     }
 
+    /**
+     * Vérifie que la récupération d'une agence inexistante retourne une réponse HTTP 404.
+     */
     @Test
     void shouldReturnNotFoundWhenAgencyDoesNotExist() throws Exception {
         when(agencyService.getAgencyById("UNKNOWN")).thenReturn(Optional.empty());
