@@ -48,9 +48,10 @@ Les outils officiels sont définis dans un catalogue commun (`tools`). Chaque co
 leur visibilité et leur position dans son espace personnel, sans modifier le catalogue partagé.
 
 L'identifiant du collaborateur correspond à son identifiant Active Directory. Le rattachement à une agence est effectué
-à l'aide de son code d'agence (`agencyCode`).
+à l'aide de son code d'agence (`agencyCode`). La synchronisation avec Active Directory et l'intégration avec Keycloak ne
+font toutefois pas partie du périmètre actuel.
 
-### Schéma  de la base de données
+### Schéma de la base de données
 
 ![Schéma de la base de données ECA](images/complete_schema.png)
 
@@ -126,19 +127,35 @@ Le code source du projet est disponible sur GitHub.
 Le projet ECA s'accompagne de plusieurs ressources permettant de comprendre son fonctionnement et d'étudier son
 implémentation.
 
-| Ressource                                                                 | Contenu                                                                                        |
-|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [Schéma complet de la base de données](images/complete_schema.png)        | Structure des collections, champs, types et relations.                                         |
-| [Schéma simplifié de la base de données](images/simplified_schema.png)    | Vue d'ensemble des collections et de leur organisation.                                        |
-| [Documentation de modélisation](architecture/modelisation-bdd.md)         | Description détaillée des collections, modèles, champs, types et règles de validation.         |
-| [Documentation de la refonte](architecture/architecture-bdd.md)           | Explication des choix de conception et des décisions ayant conduit à la nouvelle architecture. |
-| [Documentation d'initialisation](implementation/initialisation-bdd.md)    | Présentation de l'initialisation MongoDB avec Liquibase.                                       |
-| [Documentation des scripts](implementation/scripts-bdd.md)                | Présentation des scripts utilisés pour gérer la base de données.                               |
-| [Référence de l'API ](api/reference-api.md)                               | Liste des endpoints, paramètres et formats d'échange.                                          |
-| [Projet Spring Boot](https://github.com/EmilianCoada-Alltech/eca-backend) | Code source de l'application et implémentation technique.                                      |
+| Ressource                                                                     | Contenu                                                                                        |
+|-------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [Schéma complet de la base de données](images/complete_schema.png)            | Structure des collections, champs, types et relations.                                         |
+| [Schéma simplifié de la base de données](images/simplified_schema.png)        | Vue d'ensemble des collections et de leur organisation.                                        |
+| [Documentation de l'ancienne architecture](archive/architecture-technique.md) | Documentation de la conception technique du modèle de données initial.                         |
+| [Documentation de modélisation](architecture/modelisation-bdd.md)             | Description détaillée des collections, modèles, champs, types et règles de validation.         |
+| [Documentation de la refonte](architecture/architecture-bdd.md)               | Explication des choix de conception et des décisions ayant conduit à la nouvelle architecture. |
+| [Documentation d'initialisation](implementation/initialisation-bdd.md)        | Présentation de l'initialisation MongoDB avec Liquibase.                                       |
+| [Documentation des scripts](implementation/scripts-bdd.md)                    | Présentation des scripts utilisés pour gérer la base de données.                               |
+| [Référence de l'API](api/reference-api.md)                                    | Liste des endpoints, paramètres et formats d'échange.                                          |
+| [Projet Spring Boot](https://github.com/EmilianCoada-Alltech/eca-backend)     | Code source de l'application et implémentation technique.                                      |
 
 Ces ressources peuvent être consultées indépendamment, mais elles sont complémentaires : le schéma présente la structure
 des données, Liquibase permet de la mettre en place et le projet Spring Boot fournit les composants nécessaires pour
 exploiter ces données.
+
+## 6. Points restant à préciser et limites actuelles
+
+Le socle technique et les principales fonctionnalités prévues dans le cadre de cette première livraison sont en place.
+Certains éléments nécessitent toutefois encore des décisions ou des précisions de la part d'Alltech.
+
+| Sujet                         | État actuel                                                                                                                                                                                           |
+|-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Journalisation (AuditLog)** | La collection et le modèle `AuditLog` existent. En revanche, les événements à enregistrer, les règles de génération et le fonctionnement complet de la journalisation restent à définir avec Fabrice. |
+| **Notifications**             | Le modèle et le repository sont présents, mais l'API et le fonctionnement complet des notifications ne sont pas encore implémentés.                                                                   |
+| **Authentification**          | L'intégration avec Active Directory et Keycloak n'est pas incluse dans le périmètre actuel.                                                                                                           |
+| **Règles métier**             | Certaines règles de fonctionnement doivent encore être confirmées et validées par Alltech avant de pouvoir être considérées comme définitives.                                                        |
+
+Ces points ne remettent pas en cause le socle livré. Ils identifient les sujets qui pourront être précisés ou développés
+dans une prochaine étape du projet.
 
 
