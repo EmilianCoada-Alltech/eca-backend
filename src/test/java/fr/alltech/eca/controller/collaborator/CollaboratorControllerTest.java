@@ -16,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.openapitools.jackson.nullable.JsonNullable;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.security.Principal;
 import java.util.List;
@@ -172,10 +173,10 @@ class CollaboratorControllerTest {
 
         CollaboratorProfileUpdateRequest request =
                 new CollaboratorProfileUpdateRequest(
-                        JsonNullable.of("Updated presentation"),
-                        JsonNullable.undefined(),
-                        List.of(),
-                        List.of()
+                        JsonNodeFactory.instance.stringNode("Updated presentation"),
+                        JsonNodeFactory.instance.stringNode("https://example.com/new-photo.jpg"),
+                        null,
+                        null
                 );
 
         CollaboratorPersonalProfileResponse expectedResponse =

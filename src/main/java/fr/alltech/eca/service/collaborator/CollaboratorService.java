@@ -92,6 +92,7 @@ public class CollaboratorService {
 
         List<CollaboratorToolResponse> mergedTools =
                 java.util.stream.Stream.concat(tools.stream(), personalTools.stream())
+                        .sorted(Comparator.comparingInt(CollaboratorToolResponse::position))
                         .toList();
 
         return collaboratorMapper.toPersonalProfileResponse(collaborator, mergedTools);
@@ -164,12 +165,20 @@ public class CollaboratorService {
     ) {
         Collaborator collaborator = getCollaboratorById(adIdentifier);
 
-        if (request.presentation().isPresent()) {
-            collaborator.setPresentation(request.presentation().get());
+        if (request.presentation() != null) {
+            collaborator.setPresentation(
+                    request.presentation().isNull()
+                            ? null
+                            : request.presentation().asText()
+            );
         }
 
-        if (request.photoUrl().isPresent()) {
-            collaborator.setPhotoUrl(request.photoUrl().get());
+        if (request.photoUrl() != null) {
+            collaborator.setPhotoUrl(
+                    request.photoUrl().isNull()
+                            ? null
+                            : request.photoUrl().asText()
+            );
         }
 
         if (request.addTags() != null) {

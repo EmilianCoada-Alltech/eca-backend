@@ -23,6 +23,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.openapitools.jackson.nullable.JsonNullable;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -210,15 +211,17 @@ class CollaboratorServiceTest {
 
             assertEquals(2, tools.size());
 
-            CollaboratorToolResponse teamsResponse = tools.get(0);
-            assertEquals("teams", teamsResponse.toolId());
-            assertFalse(teamsResponse.visible());
-            assertEquals(3, teamsResponse.position());
-
-            CollaboratorToolResponse moocitResponse = tools.get(1);
+// MOOCit: default visible tool, position 0
+            CollaboratorToolResponse moocitResponse = tools.get(0);
             assertEquals("moocit", moocitResponse.toolId());
             assertTrue(moocitResponse.visible());
             assertEquals(0, moocitResponse.position());
+
+// Teams: hidden by preference, position 3
+            CollaboratorToolResponse teamsResponse = tools.get(1);
+            assertEquals("teams", teamsResponse.toolId());
+            assertFalse(teamsResponse.visible());
+            assertEquals(3, teamsResponse.position());
 
             return null;
         }).when(collaboratorMapper)
@@ -506,8 +509,8 @@ class CollaboratorServiceTest {
 
         CollaboratorProfileUpdateRequest request =
                 new CollaboratorProfileUpdateRequest(
-                        JsonNullable.of("Updated presentation"),
-                        JsonNullable.of("https://example.com/new-photo.jpg"),
+                        JsonNodeFactory.instance.stringNode("Updated presentation"),
+                        JsonNodeFactory.instance.stringNode("https://example.com/new-photo.jpg"),
                         null,
                         null
                 );
@@ -553,8 +556,8 @@ class CollaboratorServiceTest {
 
         CollaboratorProfileUpdateRequest request =
                 new CollaboratorProfileUpdateRequest(
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
+                        null,
+                        null,
                         List.of(
                                 new TagUpdateRequest("EXPERTISE", "Python"),
                                 new TagUpdateRequest("EXPERTISE", "Java")
@@ -598,8 +601,8 @@ class CollaboratorServiceTest {
 
         CollaboratorProfileUpdateRequest request =
                 new CollaboratorProfileUpdateRequest(
-                        JsonNullable.undefined(),
-                        JsonNullable.undefined(),
+                        null,
+                        null,
                         null,
                         null
                 );

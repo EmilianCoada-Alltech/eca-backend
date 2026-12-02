@@ -273,7 +273,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Backend developer",
-                List.of(new Tag("SOLICITABLE", "Java"))
+                List.of(new Tag("solicitable", "Java"))
         );
 
         List<Collaborator> results =
@@ -291,7 +291,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Backend developer",
-                List.of(new Tag("SOLICITABLE", "Java"))
+                List.of(new Tag("solicitable", "Java"))
         );
 
         List<Collaborator> results =
@@ -363,7 +363,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Backend developer",
-                List.of(new Tag("SOLICITABLE", "Java"))
+                List.of(new Tag("solicitable", "Java"))
         );
 
         List<Collaborator> results =
@@ -399,7 +399,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Backend developer",
-                List.of(new Tag("SOLICITABLE", "Java"))
+                List.of(new Tag("solicitable", "Java"))
         );
 
         Collaborator wrongAgency = createSearchCollaborator(
@@ -407,7 +407,7 @@ class CollaboratorRepositoryTest {
                 "Martin",
                 "NANTES",
                 "Backend developer",
-                List.of(new Tag("SOLICITABLE", "Java"))
+                List.of(new Tag("solicitable", "Java"))
         );
 
         List<Collaborator> results =
@@ -507,7 +507,7 @@ class CollaboratorRepositoryTest {
                 "Dupont",
                 "NIORT",
                 "Software developer",
-                List.of(new Tag("SOLICITABLE", "Java"))
+                List.of(new Tag("solicitable", "Java"))
         );
 
         Collaborator expertiseOnly = createSearchCollaborator(

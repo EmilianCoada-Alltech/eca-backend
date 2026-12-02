@@ -73,7 +73,8 @@
                 ],
                 "toolPreferences": [
                 {"toolId": "TEAMS", "visible": true, "position": 0},
-                {"toolId": "MOOCIT", "visible": true, "position": 1}
+                {"toolId": "ELEVO", "visible": true, "position": 1},
+                {"toolId": "MOOCIT", "visible": false, "position": 2}
                 ],
                 "personalTools": [
                 {

@@ -41,7 +41,7 @@ public class CollaboratorSearchRepositoryImpl
                 Criteria tagCriteria = Criteria.where("tags")
                         .elemMatch(
                                 Criteria.where("type")
-                                        .in("SOLICITABLE", "profession", "client", "mission")
+                                        .in("solicitable", "profession", "client", "mission")
                                         .and("value").regex(searchTerm, "i")
                         );
 
