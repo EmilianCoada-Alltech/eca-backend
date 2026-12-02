@@ -6,25 +6,51 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Représente une agence Alltech enregistrée dans la collection MongoDB "agencies".
+ */
 @Document(collection = "agencies")
 public class Agency {
 
+    /**
+     * Identifiant unique de l'agence dans MongoDB.
+     */
     @Id
     private String id;
 
+    /**
+     * Nom de l'agence.
+     */
     @NotBlank
     private String name;
 
+    /**
+     * Adresse postale de l'agence, qui doit être renseignée et valide.
+     */
     @NotNull
     @Valid
     private AgencyAddress address;
 
+    /**
+     * Coordonnées géographiques de l'agence, lorsqu'elles sont disponibles.
+     */
     @Valid
     private GeoLocation location;
 
+    /**
+     * Constructeur par défaut utilisé notamment par les mécanismes de persistance.
+     */
     public Agency() {
     }
 
+    /**
+     * Crée une agence à partir de ses informations principales.
+     *
+     * @param id       identifiant de l'agence
+     * @param name     nom de l'agence
+     * @param address  adresse postale de l'agence
+     * @param location coordonnées géographiques de l'agence
+     */
     public Agency(String id, String name, AgencyAddress address, GeoLocation location) {
         this.id = id;
         this.name = name;

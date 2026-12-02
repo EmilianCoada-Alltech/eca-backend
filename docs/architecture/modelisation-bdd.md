@@ -3,7 +3,7 @@
 **Projet :** ECA — Espace Collaborateur Alltech  
 **Document :** Conception de la base de données  
 **Version :** 2.0 — Document de travail  
-**Date :** 30 novembre 2026  
+**Date :** 1 décembre 2026  
 **Statut :** Architecture cible simplifiée — en cours de validation
 
 ## 1. Objectif et périmètre de la conception
@@ -22,7 +22,7 @@ Il constitue la référence technique pour la structure des données utilisées 
 - Les règles de validation des données.
 - Les conventions de modélisation retenues.
 
-Il complète `architecture-bdd.md`, qui présente le contexte, les motivations et les décisions ayant conduit à la
+Il complète `refonte-bdd.md`, qui présente le contexte, les motivations et les décisions ayant conduit à la
 simplification du modèle initial.
 
 ### 1.2 Périmètre fonctionnel des données
@@ -721,7 +721,8 @@ Le modèle `Tool` représente un outil officiel mis à disposition des collabora
 Les outils officiels sont gérés centralement par les ressources humaines (RH) et stockés dans une collection
 indépendante.
 
-Cette collection constitue le catalogue commun des outils disponibles dans ECA.
+Cette collection constitue le catalogue commun des outils disponibles dans ECA. Tous les collaborateurs ont accès à
+l'ensemble de ce catalogue.
 
 #### Choix de conception
 
@@ -733,8 +734,8 @@ Cette collection constitue le catalogue commun des outils disponibles dans ECA.
 - Aucun champ `active` n'est nécessaire.
 - Un outil officiel peut être supprimé directement du catalogue.
 - Les outils personnels ajoutés par les collaborateurs ne font pas partie de cette collection.
-- Les informations propres à l'affichage par collaborateur, notamment la visibilité et la position, sont conservées dans
-  les objets `ToolPreference` du document `Collaborator`.
+- Les préférences individuelles d'affichage des outils officiels, notamment leur visibilité et leur position, sont
+  conservées dans les objets `ToolPreference` du document `Collaborator`.
 
 #### Structure du document
 
@@ -764,17 +765,22 @@ Cet exemple est uniquement illustratif.
 
 #### Association avec les collaborateurs
 
-Les informations officielles d'un outil sont conservées dans la collection `tools`.
+Les informations officielles des outils sont conservées dans la collection `tools`, qui constitue un catalogue commun à
+tous les collaborateurs.
 
-Lorsqu'un collaborateur utilise ou souhaite afficher un outil officiel, son document `Collaborator` peut contenir un
-objet `ToolPreference` avec le champ `toolId`.
+Chaque collaborateur dispose de l'ensemble des outils officiels de ce catalogue. Son document `Collaborator` peut
+contenir des objets `ToolPreference` permettant de personnaliser l'affichage de ces outils.
 
-Ce champ correspond à l'identifiant `_id` de l'outil dans la collection `tools`.
+Chaque objet `ToolPreference` contient le champ `toolId`, qui correspond à l'identifiant `_id` de l'outil dans la
+collection `tools`.
 
-Les préférences individuelles, telles que la visibilité et la position d'affichage, ne sont donc pas stockées dans le
-document `Tool`.
+Les préférences individuelles permettent notamment de définir la visibilité et la position d'affichage de chaque outil.
+Elles ne modifient pas les informations officielles conservées dans le document `Tool`.
 
-Cette séparation évite de dupliquer les informations officielles du catalogue dans chaque profil collaborateur.
+Cette séparation évite de dupliquer les informations du catalogue officiel dans chaque profil collaborateur.
+
+Les outils personnels ajoutés par un collaborateur sont conservés séparément dans sa liste `personalTools` et ne font
+pas partie du catalogue officiel.
 
 #### Validation
 
@@ -1162,8 +1168,8 @@ Les champs suivants doivent être renseignés lors de la création des documents
 | `PersonalTool`   | `name`, `url`                                                  |
 | `Agency`         | `name`, `address`                                              |
 | `AgencyAddress`  | `streetAddress`, `postalCode`, `city`                          |
-| `Tool`           | Identifiant(`_id`), `name`, `url`                              |
-| `Notification`   | `id`, `collaboratorId`, `type`, `message`, `createdAt`         |
+| `Tool`           | `_id`, `name`, `url`                                           |
+| `Notification`   | `_id`, `collaboratorId`, `type`, `message`, `createdAt`        |
 | `AuditLog`       | À définir                                                      |
 
 Les champs facultatifs ne doivent pas être renseignés artificiellement lorsqu'aucune valeur n'est disponible.
@@ -1409,7 +1415,7 @@ validées.
 
 ### 8.3 Outils
 
-- **Catalogue officiel :** confirmer les informations administrées par les ressources humaines.
+- **Catalogue officiel :** préciser les modalités de gestion et de mise à jour du catalogue par les ressources humaines.
 - **Préférences individuelles :** préciser les règles de visibilité et d'ordre d'affichage des outils pour chaque
   collaborateur.
 - **Outils personnels :** confirmer les éventuelles règles de validation et de présentation des outils ajoutés

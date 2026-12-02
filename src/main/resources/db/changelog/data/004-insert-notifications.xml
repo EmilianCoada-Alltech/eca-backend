@@ -9,6 +9,9 @@
             http://www.liquibase.org/xml/ns/mongodb
             http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
 
+    <!-- Initialise une notification de démonstration destinée à un collaborateur.
+         Cet exemple permet de tester le rappel d'onboarding pour un profil
+         dont la configuration n'est pas encore terminée. -->
     <changeSet id="017-insert-notifications" author="eca">
         <mongodb:insertMany collectionName="notifications">
             <mongodb:documents>

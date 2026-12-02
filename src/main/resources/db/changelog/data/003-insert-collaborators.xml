@@ -9,6 +9,13 @@
             http://www.liquibase.org/xml/ns/mongodb
             http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
 
+    <!-- Initialise un jeu de données de démonstration pour tester les fonctionnalités
+     de l'annuaire et des profils collaborateurs.
+     Les profils couvrent différentes agences, professions, compétences, clients,
+     missions et expertises. Certains collaborateurs disposent également de
+     préférences pour les outils officiels et d'outils personnels.
+     Le dernier profil permet notamment de tester un collaborateur dont
+     l'onboarding n'est pas encore terminé. -->
     <changeSet id="016-insert-collaborators" author="eca">
         <mongodb:insertMany collectionName="collaborators">
             <mongodb:documents>
@@ -40,6 +47,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "8f4a2c91-6d3e-4b75-9a12-1c8e5f7d203a",
                 "name": "Strategic Planning Dashboard",
                 "description": "Personal dashboard for tracking strategic initiatives, priorities and team objectives.",
                 "url": "https://example.com/strategic-planning",
@@ -72,10 +80,12 @@
                 ],
                 "toolPreferences": [
                 {"toolId": "TEAMS", "visible": true, "position": 0},
-                {"toolId": "MOOCIT", "visible": true, "position": 1}
+                {"toolId": "ELEVO", "visible": true, "position": 1},
+                {"toolId": "MOOCIT", "visible": false, "position": 2}
                 ],
                 "personalTools": [
                 {
+                "id": "2b7e9d43-1a6c-4f82-b5d0-9e3a7c1f6048",
                 "name": "Project Roadmap",
                 "description": "Personal workspace for planning milestones, monitoring deadlines and coordinating
                 project tasks.",
@@ -112,6 +122,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "c5d1a8e7-3f92-4b60-8a14-7e2c9d5f1036",
                 "name": "Talent Development Tracker",
                 "description": "Personal tracker for recruitment activities, employee development and follow-up
                 actions.",
@@ -149,6 +160,7 @@
                 ],
                 "personalTools": [
                 {
+                "id": "6a3f0b82-9d14-4c57-a1e6-5b8d2f7c9034",
                 "name": "Security Incident Notebook",
                 "description": "Personal workspace for documenting security alerts, investigations and remediation
                 actions.",

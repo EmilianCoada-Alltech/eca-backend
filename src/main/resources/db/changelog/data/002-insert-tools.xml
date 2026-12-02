@@ -9,8 +9,10 @@
             http://www.liquibase.org/xml/ns/mongodb
             http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
 
+    <!-- Initialise le catalogue des outils officiels mis à disposition des collaborateurs. -->
     <changeSet id="015-insert-tools" author="eca">
 
+        <!-- Insère les outils avec leur nom, leur description et leur adresse d'accès. -->
         <mongodb:insertMany collectionName="tools">
             <mongodb:documents>
                 [

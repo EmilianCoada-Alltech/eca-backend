@@ -84,7 +84,7 @@ Il regroupe les informations propres à un collaborateur, notamment :
 - Sa présentation et sa photo.
 - L'état d'avancement de son onboarding.
 - Ses tags professionnels et fonctionnels.
-- Ses préférences d'affichage des outils officiels.
+- Son accès à l'ensemble du catalogue officiel et ses préférences individuelles d'affichage et d'organisation.
 - Ses outils personnels.
 
 Un collaborateur peut ainsi être consulté avec l'essentiel des informations nécessaires à la présentation de son profil,
@@ -120,7 +120,8 @@ La nouvelle architecture conserve les collections suivantes :
 - **`agencies`** : informations relatives aux agences Alltech.
 - **`tools`** : catalogue officiel des outils internes, géré centralement.
 - **`notifications`** : notifications individuelles destinées aux collaborateurs.
-- **`audit_logs`** : entrées de journalisation des modifications.
+- **`audit_logs`** : collection destinée à accueillir les entrées de journalisation. Son périmètre fonctionnel et les
+  règles de génération des événements restent à définir.
 
 La collection `collaborators` complète cet ensemble et constitue le document central de l'application.
 
@@ -133,7 +134,8 @@ Les principales références sont :
 - `Collaborator.agencyCode` vers une agence de la collection `agencies`.
 - `ToolPreference.toolId` vers un outil officiel de la collection `tools`.
 - `Notification.collaboratorId` vers le collaborateur destinataire dans `collaborators`.
-- `AuditLog.entityType` et `AuditLog.entityId` pour identifier génériquement l'entité concernée par une modification.
+- `AuditLog.entityType` et `AuditLog.entityId` pour permettre d'identifier l'entité concernée par une éventuelle entrée
+  de journalisation.
 
 Ces références ne constituent pas des clés étrangères. Leur cohérence devra être contrôlée par la logique applicative.
 
@@ -221,13 +223,13 @@ par des mécanismes externes, soit retirées du périmètre actuel.
 
 La nouvelle architecture repose sur les cinq collections suivantes :
 
-| Collection      | Responsabilité                                           |
-|-----------------|----------------------------------------------------------|
-| `collaborators` | Profils collaborateurs et informations associées         |
-| `agencies`      | Informations relatives aux agences Alltech               |
-| `tools`         | Catalogue officiel des outils internes                   |
-| `notifications` | Notifications individuelles destinées aux collaborateurs |
-| `audit_logs`    | Journalisation des modifications                         |
+| Collection      | Responsabilité                                                              |
+|-----------------|-----------------------------------------------------------------------------|
+| `collaborators` | Profils collaborateurs et informations associées                            |
+| `agencies`      | Informations relatives aux agences Alltech                                  |
+| `tools`         | Catalogue officiel des outils internes                                      |
+| `notifications` | Notifications individuelles destinées aux collaborateurs                    |
+| `audit_logs`    | Collection prévue pour la journalisation, dont le périmètre reste à définir |
 
 Les collections `agencies`, `tools`, `notifications` et `audit_logs` restent indépendantes du document `Collaborator`.
 
@@ -299,8 +301,12 @@ cohérente avec les données de référence utilisées par Alltech.
 
 **Décision**
 
-Les outils officiels sont conservés dans la collection `tools`, tandis que les préférences individuelles sont intégrées
-dans `Collaborator` au moyen de `ToolPreference`.
+Les outils officiels sont conservés dans la collection `tools` et constituent un catalogue commun à tous les
+collaborateurs. Chaque collaborateur dispose de l'ensemble de ce catalogue.
+
+Ses préférences individuelles sont intégrées dans `Collaborator` au moyen de `ToolPreference`, afin de gérer la
+visibilité
+et l'organisation des outils dans son espace personnel.
 
 Les outils personnels sont également embarqués dans le document collaborateur sous la forme de `PersonalTool`.
 
@@ -328,9 +334,10 @@ Les notifications restent stockées dans `notifications`, chaque document étant
 
 **Décision**
 
-Les entrées de journalisation sont conservées dans `audit_logs`.
+La collection `audit_logs` est prévue pour accueillir les entrées de journalisation.
 
-Chaque entrée identifie génériquement l'entité concernée et les informations relatives à la modification.
+Chaque entrée pourra identifier génériquement l'entité concernée et contenir les informations relatives à la
+modification.
 
 **Justification**
 

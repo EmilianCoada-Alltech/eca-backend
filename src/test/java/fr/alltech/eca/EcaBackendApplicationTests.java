@@ -13,6 +13,9 @@ class EcaBackendApplicationTests {
 
     /**
      * Vérifie que le contexte de l'application se charge sans erreur.
+     * <p>
+     * Aucun composant n'est testé individuellement ici :
+     * le démarrage réussi du contexte Spring Boot suffit à valider ce test.
      */
     @Test
     void contextLoads() {

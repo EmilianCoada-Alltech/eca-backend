@@ -1,3 +1,14 @@
+# Architecture technique initiale – ECA Backend
+
+> **Document archivé – Architecture initiale**
+>
+> Ce document présente une version antérieure de l'architecture technique du projet ECA Backend, fondée sur un modèle de
+> 17 collections.
+>
+> Cette conception a été remplacée par une architecture simplifiée reposant sur cinq collections principales. Ce
+> document est conservé à titre historique afin de retracer les choix de conception initiaux. Il ne constitue pas une
+> référence pour l'architecture actuellement implémentée.
+
 ## 1. Présentation et périmètre
 
 ### 1.1 Contexte et objectif

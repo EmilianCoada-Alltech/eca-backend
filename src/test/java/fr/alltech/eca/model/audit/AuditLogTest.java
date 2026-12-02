@@ -1,4 +1,3 @@
-
 package fr.alltech.eca.model.audit;
 
 import org.junit.jupiter.api.Test;
@@ -7,8 +6,20 @@ import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests unitaires du modèle {@link AuditLog}.
+ *
+ * <p>Vérifie l'initialisation des propriétés d'une entrée d'audit,
+ * la gestion des champs facultatifs et la mise à jour de la date de modification.</p>
+ */
 class AuditLogTest {
 
+    /**
+     * Vérifie qu'une entrée d'audit est créée avec toutes ses propriétés renseignées.
+     *
+     * <p>Les informations sur l'entité, le champ modifié, les anciennes et nouvelles
+     * valeurs, l'auteur, la date et le type d'action doivent être conservées.</p>
+     */
     @Test
     void shouldCreateAuditLogWithAllFields() {
         Instant changedAt = Instant.parse("2026-11-25T10:30:00Z");
@@ -36,6 +47,12 @@ class AuditLogTest {
         assertThat(auditLog.getAction()).isEqualTo("UPDATE");
     }
 
+    /**
+     * Vérifie que les champs facultatifs peuvent être initialisés à null.
+     *
+     * <p>Dans ce cas, le champ concerné et les valeurs avant/après modification
+     * doivent rester null.</p>
+     */
     @Test
     void shouldAllowOptionalFieldsToBeNull() {
         AuditLog auditLog = new AuditLog(
@@ -55,6 +72,9 @@ class AuditLogTest {
         assertThat(auditLog.getNewValue()).isNull();
     }
 
+    /**
+     * Vérifie que la date de modification d'une entrée d'audit peut être mise à jour.
+     */
     @Test
     void shouldUpdateChangedAt() {
         AuditLog auditLog = new AuditLog();
