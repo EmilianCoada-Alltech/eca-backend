@@ -9,8 +9,10 @@
             http://www.liquibase.org/xml/ns/mongodb
             http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
 
+    <!-- Initialise les données de référence des agences Alltech. -->
     <changeSet id="014-insert-agencies" author="eca">
 
+        <!-- Insère les agences avec leur adresse et leurs coordonnées géographiques. -->
         <mongodb:insertMany collectionName="agencies">
             <mongodb:documents>
                 [

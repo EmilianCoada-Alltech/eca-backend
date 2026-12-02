@@ -6,16 +6,16 @@
             http://www.liquibase.org/xml/ns/dbchangelog
             http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- Agencies -->
+    <!-- Données de référence des agences. -->
     <include file="001-insert-agencies.xml" relativeToChangelogFile="true"/>
 
-    <!-- Tools -->
+    <!-- Catalogue des outils officiels. -->
     <include file="002-insert-tools.xml" relativeToChangelogFile="true"/>
 
-    <!-- Collaborators -->
+    <!-- Profils et données de démonstration des collaborateurs. -->
     <include file="003-insert-collaborators.xml" relativeToChangelogFile="true"/>
 
-    <!-- Notifications -->
+    <!-- Notifications de démonstration associées aux collaborateurs. -->
     <include file="004-insert-notifications.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

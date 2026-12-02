@@ -9,6 +9,13 @@
             http://www.liquibase.org/xml/ns/mongodb
             http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
 
+    <!-- Initialise un jeu de données de démonstration pour tester les fonctionnalités
+     de l'annuaire et des profils collaborateurs.
+     Les profils couvrent différentes agences, professions, compétences, clients,
+     missions et expertises. Certains collaborateurs disposent également de
+     préférences pour les outils officiels et d'outils personnels.
+     Le dernier profil permet notamment de tester un collaborateur dont
+     l'onboarding n'est pas encore terminé. -->
     <changeSet id="016-insert-collaborators" author="eca">
         <mongodb:insertMany collectionName="collaborators">
             <mongodb:documents>
